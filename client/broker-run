@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# broker-run — the agent's client to the agent credential broker.
+#
+# The agent (agent) has NO ambient credentials post-cutover. To do anything
+# credentialed it calls this instead of running the command directly:
+#
+#   broker-run [--profile P] [--cred KEY[,KEY2]] [--aws AWS_PROFILE] [--reason "..."] -- <command> [args...]
+#
+# --aws: mint short-lived STS creds for that ~/.aws/config profile (broker-side)
+# and inject AWS_* into this one command. `broker-run --aws-profiles` lists what
+# exists and the policy tier each one carries. Credentials are never returned.
+#
+# This POSTs the argv to the broker's unix socket. The broker (running as nate)
+# applies policy.yaml, may hold the command for approval, injects the
+# requested 1Password creds, runs it AS nate, and returns stdout/stderr/exit.
+# No credentials ever touch this script or agent's environment.
+#
+# WRITE MODE:
+#
+#   <something> | broker-run --write <destPath> [--reason "..."]
+#
+# Reads the new file content from STDIN and asks the broker to write it (as its
+# own user) to <destPath> after an approval that shows a diff. Boundary
+# files (the broker dir, /etc, .ssh, *.env, policy.yaml, …) are HARD-refused.
+set -uo pipefail
+SOCK="${BROKER_SOCKET:-/run/the-broker/exec.sock}"
+
+usage() {
+  echo "usage: broker-run [--profile P] [--cred K[,K2]] [--aws AWS_PROFILE] [--reason R] -- <cmd> [args...]" >&2
+  echo "   or: broker-run --queue [--reason R] [--profile P --cred K ...] -- <cmd> [args...]   # queue it for Approve/Deny in broker-web; prints the queued id" >&2
+  echo "   or: broker-run --aws-profiles" >&2
+  echo "   or: broker-run --aws-login SSO_SESSION   # watch broker-web for the device code" >&2
+  echo "   or: broker-run --sudo [--reason R] -- <cmd> [abs-path args...]   # as root, in /; approval on every call" >&2
+  echo "   or: ... | broker-run --write <destPath> [--reason R]" >&2
+  exit 2
+}
+
+profile=""; creds=""; reason=""; write_dest=""; policy_write=""; notify=""; ask=""; ask_show=""; aws_profile=""; aws_list=""; aws_login=""; sudo=""; queue=""; max_time=600
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sudo) sudo="1"; shift ;;
+    --queue) queue="1"; shift ;;
+    --profile) profile="$2"; shift 2 ;;
+    --aws) aws_profile="$2"; shift 2 ;;
+    --aws-profiles) aws_list="1"; shift ;;
+    --aws-login)
+      if [ $# -ge 2 ] && [ "${2#-}" = "$2" ]; then aws_login="$2"; shift 2; else usage; fi ;;
+    --cred|--credentials) creds="$2"; shift 2 ;;
+    --reason) reason="$2"; shift 2 ;;
+    --cwd)
+      echo "broker-run: --cwd is not supported; every brokered command runs in the broker's empty pinned directory. Pass the directory as an absolute-path argument instead, e.g. 'fly deploy /abs/dir', 'terraform -chdir=/abs/dir plan', 'git -C /abs/dir status', 'rwx ... --output /abs/path'." >&2
+      exit 2 ;;
+    --write) write_dest="$2"; shift 2 ;;
+    --policy) policy_write="1"; shift ;;
+    --notify) notify="1"; shift ;;
+    --ask) ask="1"; shift ;;
+    --ask-show)
+      if [ $# -lt 2 ] || ! [[ "$2" =~ ^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$ ]]; then
+        echo "broker-run: --ask-show needs a 4-character ask id (uppercase letters and digits, no 0 1 I L O)" >&2
+        exit 2
+      fi
+      ask_show="$2"; shift 2 ;;
+    --) shift; break ;;
+    -*) echo "broker-run: unknown flag $1" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+
+if [ -n "$sudo" ] && [ -n "$profile$creds$aws_profile$aws_list$aws_login$write_dest$policy_write$notify$ask$ask_show" ]; then
+  echo "broker-run: --sudo cannot be combined with --profile, --cred, --aws*, --write, --policy, --notify, --ask or --ask-show (root runs in /; use absolute paths)" >&2
+  exit 2
+fi
+
+if [ -n "$queue" ] && [ -n "$sudo$write_dest$policy_write$notify$ask$ask_show$aws_list$aws_login" ]; then
+  echo "broker-run: --queue cannot be combined with --sudo, --write, --policy, --notify, --ask, --ask-show, --aws-profiles or --aws-login" >&2
+  exit 2
+fi
+
+if [ -n "$ask$ask_show" ] && { [ $# -gt 0 ] || [ -n "$profile$creds$reason$aws_profile$aws_list$aws_login$write_dest$policy_write$notify$sudo" ] || { [ -n "$ask" ] && [ -n "$ask_show" ]; }; }; then
+  echo "broker-run: --ask and --ask-show take no other flags or arguments" >&2
+  exit 2
+fi
+
+if [ ! -S "$SOCK" ]; then
+  echo "broker-run: broker socket not found at $SOCK (is the broker running?)" >&2
+  exit 3
+fi
+
+# --aws-profiles: what the broker can mint, and the tier policy gives each one.
+if [ -n "$aws_list" ]; then
+  curl -s --max-time 30 --unix-socket "$SOCK" http://localhost/aws/profiles | python3 -c '
+import sys, json
+try: d = json.load(sys.stdin)
+except Exception: sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if d.get("error"):
+    sys.stderr.write("broker-run: %s\n" % d["error"])
+    if "not found" in str(d["error"]).lower():
+        sys.stderr.write("the running broker has no /aws/profiles route — it predates --aws support\n")
+    sys.exit(1)
+ps = d.get("profiles") or []
+if not ps:
+    sys.stderr.write("broker reachable, but its ~/.aws/config lists no usable SSO profiles\n"); sys.exit(1)
+w = max(len(p["name"]) for p in ps)
+for p in ps:
+    print("%-*s  %-12s  %-28s  %s" % (w, p["name"], p["accountId"], p["roleName"], p.get("policy","?")))
+'
+  exit $?
+fi
+
+# --notify: send a plain message to the operator's alerts in broker-web via the broker.
+# Message = joined args, or STDIN if no args. POSTs to /notify.
+if [ -n "$notify" ]; then
+  if [ $# -gt 0 ]; then msg="$*"; else msg="$(cat)"; fi
+  payload=$(MSG="$msg" python3 -c 'import json,os; print(json.dumps({"text": os.environ["MSG"]}))')
+  resp=$(curl -s --max-time 30 --unix-socket "$SOCK" http://localhost/notify \
+    -H 'content-type: application/json' -d "$payload")
+  printf '%s' "$resp" | python3 -c '
+import sys, json
+try: d=json.load(sys.stdin)
+except Exception: sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if d.get("stored") and d.get("delivered"): sys.stderr.write("notified the operator (%s chars)\n" % d.get("chars")); sys.exit(0)
+if d.get("stored"): sys.stderr.write("stored (%s chars); broker-web is not connected, so the operator sees it when it reconnects\n" % d.get("chars")); sys.exit(0)
+sys.stderr.write((d.get("error") or json.dumps(d)) + "\n"); sys.exit(1)
+'
+  exit $?
+fi
+
+if [ -n "$ask" ]; then
+  resp=$(curl -s --max-time 30 --unix-socket "$SOCK" http://localhost/ask \
+    -H 'content-type: application/json' --data-binary @-)
+  printf '%s' "$resp" | python3 -c '
+import sys, json
+try: d=json.load(sys.stdin)
+except Exception: sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if d.get("id"): print(d["id"]); sys.exit(0)
+sys.stderr.write((d.get("error") or json.dumps(d)) + "\n"); sys.exit(1)
+'
+  exit $?
+fi
+
+if [ -n "$ask_show" ]; then
+  curl -s --max-time 30 --unix-socket "$SOCK" "http://localhost/ask/$ask_show" | python3 -c '
+import sys, json
+try: d=json.load(sys.stdin)
+except Exception: sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if d.get("id"): print(json.dumps(d, separators=(",", ":"))); sys.exit(0)
+sys.stderr.write((d.get("error") or json.dumps(d)) + "\n"); sys.exit(1)
+'
+  exit $?
+fi
+
+# --policy and --write both read the new content from STDIN. Capture it to a
+# temp file FIRST, then have python read it by PATH. We cannot pipe it straight
+# into `python3 - <<'PY'` because the heredoc IS python's stdin (so sys.stdin
+# would read the script, not the content); and `$(cat)` would strip the trailing
+# newline. The temp-file read preserves the exact bytes.
+if [ -n "$policy_write" ] || [ -n "$write_dest" ]; then
+  stdin_tmp="$(mktemp "${TMPDIR:-/tmp}/broker-run.XXXXXX")"
+  trap 'rm -f "$stdin_tmp"' EXIT
+  cat > "$stdin_tmp"
+fi
+
+if [ -n "$policy_write" ]; then
+  # --policy mode: full candidate policy.yaml. Broker lints it (canary battery)
+  # BEFORE offering a diff approval; only an approved, lint-clean
+  # candidate is persisted (previous version saved to policy.yaml.prev).
+  payload=$(FILE="$stdin_tmp" REASON="$reason" python3 - <<'PY'
+import json, os
+content = open(os.environ["FILE"], "r").read()
+body = {"policyWrite": {"content": content}}
+if os.environ.get("REASON"): body["reason"] = os.environ["REASON"]
+print(json.dumps(body))
+PY
+)
+elif [ -n "$write_dest" ]; then
+  # --write mode: read new content from STDIN, POST a writeFile request.
+  payload=$(FILE="$stdin_tmp" DEST="$write_dest" REASON="$reason" python3 - <<'PY'
+import json, os
+content = open(os.environ["FILE"], "r").read()
+body = {"writeFile": {"path": os.environ["DEST"], "content": content}}
+if os.environ.get("REASON"): body["reason"] = os.environ["REASON"]
+print(json.dumps(body))
+PY
+)
+elif [ -n "$aws_login" ]; then
+  max_time=900
+  payload=$(SESSION="$aws_login" REASON="$reason" python3 - <<'PY'
+import json, os
+body = {"awsLogin": os.environ["SESSION"]}
+if os.environ.get("REASON"): body["reason"] = os.environ["REASON"]
+print(json.dumps(body))
+PY
+)
+else
+  if [ $# -lt 1 ]; then
+    usage
+  fi
+  payload=$(PROFILE="$profile" CREDS="$creds" REASON="$reason" AWS="$aws_profile" SUDO="$sudo" QUEUE="$queue" python3 - "$@" <<'PY'
+import json, os, sys
+argv = sys.argv[1:]
+body = {"command": argv[0]}
+if os.environ.get("SUDO"):    body["sudo"] = True
+if os.environ.get("QUEUE"):   body["autonomous"] = True
+if argv[1:]:               body["args"] = argv[1:]
+if os.environ.get("PROFILE"): body["profile"] = os.environ["PROFILE"]
+if os.environ.get("AWS"):     body["awsProfile"] = os.environ["AWS"]
+if os.environ.get("CREDS"):   body["credentials"] = os.environ["CREDS"].split(",")
+if os.environ.get("REASON"):  body["reason"] = os.environ["REASON"]
+print(json.dumps(body))
+PY
+)
+fi
+
+# Labels only. The broker pins the session from the connecting process, not
+# from these strings. Empty values are left off so a cron run stays unlabeled.
+payload=$(printf '%s' "$payload" | SESSION_ID="${CLAUDE_CODE_SESSION_ID:-}" HERDR_PANE="${HERDR_PANE_ID:-${REX_BLOCK:-}}" python3 -c '
+import json, os, sys
+body = json.loads(sys.stdin.read())
+sid = os.environ.get("SESSION_ID") or ""
+pane = os.environ.get("HERDR_PANE") or ""
+if sid:
+    body["session"] = sid
+if pane:
+    body["herdrPane"] = pane
+print(json.dumps(body))
+')
+
+resp=$(curl -s --max-time "$max_time" --unix-socket "$SOCK" http://localhost/exec \
+  -H 'content-type: application/json' -d "$payload")
+
+# Surface stdout (or the broker's error/queued message) and propagate exit code.
+printf '%s' "$resp" | QUEUE="$queue" python3 -c '
+import os, sys, json
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if "stdout" in d:
+    sys.stdout.write(d["stdout"]); sys.stderr.write(d.get("stderr", "")); sys.exit(d.get("exitCode", 0))
+if d.get("written"):
+    sys.stderr.write("wrote %s (%s bytes)\n" % (d.get("path"), d.get("bytes")))
+    sys.exit(0)
+if d.get("policyWritten"):
+    sys.stderr.write("policy updated: %s (%s bytes, backup %s)\n" % (d.get("path"), d.get("bytes"), d.get("backup")))
+    sys.exit(0)
+if d.get("unchanged"):
+    sys.stderr.write((d.get("message") or "policy unchanged") + "\n")
+    sys.exit(0)
+if d.get("queued") and os.environ.get("QUEUE") and d.get("requestId") is not None:
+    print(d["requestId"])
+msg = d.get("error") or d.get("message") or json.dumps(d)
+# The broker sends a `detail` alongside the headline error (currently only on a
+# 502 credential-fetch failure). Without it, "keys missing from the Environment"
+# and "the Environment would not read at all" are indistinguishable here.
+if d.get("detail"):
+    msg += "\n  detail: %s" % d["detail"]
+sys.stderr.write(msg + "\n")
+sys.exit(0 if d.get("queued") else 1)
+'

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# composio-api — thin, keyless client for the Composio v3 REST API.
+# --------------------------------------------------------------------------
+# Usage:  composio-api <METHOD> <path> [-d <json-body>]
+#   composio-api GET  "/tools?toolkit_slug=gmail&limit=5"
+#   composio-api GET  "/tools/GMAIL_SEND_EMAIL"
+#   composio-api POST "/tools/execute/COMPOSIO_SEARCH_TOOLS" -d '{"arguments":{"queries":[{"use_case":"send an email"}]}}'
+#   composio-api POST "/tools/execute/GMAIL_SEND_EMAIL"      -d '{"user_id":"default","arguments":{...}}'
+#   composio-api GET  "/connected_accounts?toolkit_slugs=gmail&user_ids=default"
+#
+# Auth: COMPOSIO_API_KEY is injected per-call by the broker from 1Password
+# (x-api-key header). Nothing is read from or written to disk; no CLI, no login.
+# The host is HARD-PINNED to backend.composio.dev — this helper cannot be used to
+# reach any other URL. The broker gates each call via policy.yaml on the argv
+# (METHOD + path + tool slug), so reads allow and writes ask for approval.
+set -euo pipefail
+
+BASE="https://backend.composio.dev/api/v3"
+
+[ -n "${COMPOSIO_API_KEY:-}" ] || {
+  echo "composio-api: COMPOSIO_API_KEY not set — call via 'broker-run --cred COMPOSIO_API_KEY'." >&2
+  exit 2
+}
+[ $# -ge 2 ] || { echo "usage: composio-api <METHOD> <path> [-d <json>]" >&2; exit 2; }
+
+method="$1"; path="$2"; shift 2
+data=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d|--data) data="${2:-}"; shift 2 ;;
+    *) echo "composio-api: unknown arg '$1'" >&2; exit 2 ;;
+  esac
+done
+
+# Path is always appended after the fixed base — the Composio host can't be escaped.
+case "$path" in /*) ;; *) path="/$path" ;; esac
+
+case "$COMPOSIO_API_KEY" in
+  *'"'*|*\\*|*$'\n'*|*$'\r'*) echo "composio-api: COMPOSIO_API_KEY contains a quote, backslash or newline; refusing to build a curl config with it" >&2; exit 2 ;;
+esac
+
+curl_args=( -q -K - -sS -X "$method" "${BASE}${path}" )
+if [ -n "$data" ]; then
+  curl_args+=( -H "Content-Type: application/json" --data "$data" )
+fi
+# Append the HTTP status on its own line so callers can see 200 vs 401, etc.
+curl_args+=( -w $'\n[HTTP %{http_code}]\n' )
+
+printf 'header = "x-api-key: %s"\n' "$COMPOSIO_API_KEY" | curl "${curl_args[@]}"

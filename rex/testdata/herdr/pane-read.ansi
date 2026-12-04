@@ -1,0 +1,5 @@
+
+    [1m[38;2;10;20;30mBuild finished[0m in 3.2s
+    [2mgo test ./...[0m
+
+    ok  	brokerrex	0.1s[0m

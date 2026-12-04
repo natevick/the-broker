@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# gemini-image — thin, keyless client for Gemini image generation (Nano Banana Pro).
+# --------------------------------------------------------------------------
+# Usage:  gemini-image <json-request-body> [model-id]
+#   (the caller builds the :generateContent body; this signs + sends it)
+#
+# Auth: GEMINI_API_KEY injected per-call by the broker from 1Password
+# (x-goog-api-key header). Nothing read/written to disk; the key never reaches the
+# agent — it calls this via broker-run and gets back the raw JSON response.
+# Host HARD-PINNED to generativelanguage.googleapis.com; the model id is validated
+# to a safe slug so it can't escape the URL.
+set -euo pipefail
+
+[ -n "${GEMINI_API_KEY:-}" ] || {
+  echo "gemini-image: GEMINI_API_KEY not set — call via 'broker-run --cred GEMINI_API_KEY'." >&2
+  exit 2
+}
+[ $# -ge 1 ] || { echo "usage: gemini-image <json-body> [model-id]" >&2; exit 2; }
+
+MODEL="${2:-gemini-3-pro-image}"
+case "$MODEL" in
+  *[!a-zA-Z0-9._-]*) echo "gemini-image: invalid model id" >&2; exit 2 ;;
+esac
+
+case "$GEMINI_API_KEY" in
+  *'"'*|*\\*|*$'\n'*|*$'\r'*) echo "gemini-image: GEMINI_API_KEY contains a quote, backslash or newline; refusing to build a curl config with it" >&2; exit 2 ;;
+esac
+
+printf 'header = "x-goog-api-key: %s"\n' "$GEMINI_API_KEY" \
+  | curl -q -K - -sS --max-time 120 \
+    "https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent" \
+    -H "Content-Type: application/json" \
+    --data "$1"

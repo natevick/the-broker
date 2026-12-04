@@ -1,0 +1,10 @@
+[
+  {
+    "id": "b84a8a8a92bf14bfac62853905991735",
+    "label": "agent",
+    "target": "agent-local",
+    "session": "default",
+    "enabled": true,
+    "selected": false
+  }
+]

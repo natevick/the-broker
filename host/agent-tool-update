@@ -1,0 +1,296 @@
+#!/usr/bin/python3 -I
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+
+API = "https://api.github.com"
+DEST = "/usr/local/bin"
+STATE = "/var/lib/agent-tool-update/state.json"
+TAG_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
+MAX_BYTES = 200 * 1024 * 1024
+
+TOOLS = {
+    "rwx": {"repo": "rwx-cloud/cli", "asset": re.compile(r"rwx-linux-x86_64"), "member": None},
+    "gog": {"repo": "openclaw/gogcli", "asset": re.compile(r"gogcli_[0-9.]+_linux_amd64\.tar\.gz"), "member": "gog"},
+    "himalaya": {"repo": "pimalaya/himalaya", "asset": re.compile(r"himalaya\.x86_64-linux\.tgz"), "member": "himalaya"},
+}
+
+
+class UpdateError(Exception):
+    pass
+
+
+def log(message):
+    print(f"agent-tool-update: {message}", flush=True)
+
+
+def fetch(url, limit=MAX_BYTES, accept="application/octet-stream"):
+    request = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "agent-tool-update"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise UpdateError(f"download over {limit} bytes: {url}")
+    return data
+
+
+def tag_version(tag):
+    match = TAG_RE.fullmatch(tag or "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def reported_version(text):
+    match = TAG_RE.search(text or "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def unprivileged():
+    if os.geteuid() != 0:
+        return {}
+    return {"user": "nobody", "group": "nogroup", "extra_groups": [], "env": {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent"}, "cwd": "/"}
+
+
+def installed_version(path):
+    if not os.path.exists(path):
+        return None
+    try:
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL, start_new_session=True, **unprivileged()).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return reported_version(out.splitlines()[0] if out else "")
+
+
+def shown(version):
+    return "none" if version is None else ".".join(map(str, version))
+
+
+def asset_for(release, spec):
+    assets = [a for a in release.get("assets", []) if spec["asset"].fullmatch(a.get("name", ""))]
+    return assets[0] if len(assets) == 1 else None
+
+
+def stable_releases(releases, spec):
+    out = []
+    for release in releases:
+        version = tag_version(release.get("tag_name", ""))
+        asset = asset_for(release, spec)
+        if version and asset and not release.get("draft") and not release.get("prerelease"):
+            out.append((version, release, asset))
+    return out
+
+
+def pick_release(releases, current, spec, allow_major):
+    candidates = [c for c in stable_releases(releases, spec) if c[0] > current and (allow_major or c[0][0] == current[0])]
+    return max(candidates, key=lambda c: c[0]) if candidates else None
+
+
+def release_for(releases, version, spec):
+    for candidate in stable_releases(releases, spec):
+        if candidate[0] == version:
+            return candidate
+    return None
+
+
+def held_majors(releases, current, spec):
+    return [c[1]["tag_name"] for c in stable_releases(releases, spec) if c[0][0] != current[0] and c[0] > current]
+
+
+def verified_bytes(asset):
+    digest = asset.get("digest") or ""
+    if not digest.startswith("sha256:") or not re.fullmatch(r"[0-9a-f]{64}", digest[7:]):
+        raise UpdateError(f"no sha256 digest published for {asset.get('name')}")
+    data = fetch(asset["browser_download_url"])
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != digest[7:]:
+        raise UpdateError(f"sha256 mismatch for {asset['name']}: got {actual}")
+    return data
+
+
+def extract_binary(data, member):
+    if member is None:
+        return data
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        wanted = [m for m in archive.getmembers() if (m.name[2:] if m.name.startswith("./") else m.name) == member]
+        if len(wanted) != 1 or not wanted[0].isreg():
+            raise UpdateError(f"archive has no single regular file named {member}")
+        binary = archive.extractfile(wanted[0]).read(MAX_BYTES + 1)
+    if len(binary) > MAX_BYTES:
+        raise UpdateError(f"{member} is over {MAX_BYTES} bytes")
+    return binary
+
+
+def write_new(path, data, mode, chown):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        view = memoryview(data)
+        while view:
+            view = view[os.write(fd, view):]
+        os.fsync(fd)
+        if chown:
+            os.fchown(fd, 0, 0)
+        os.fchmod(fd, mode)
+    finally:
+        os.close(fd)
+
+
+def install(name, binary, version, dest, chown):
+    workdir = tempfile.mkdtemp(prefix="agent-tool-update-")
+    os.chmod(workdir, 0o755)
+    try:
+        staged = os.path.join(workdir, name)
+        write_new(staged, binary, 0o755, chown)
+        reported = installed_version(staged)
+        if reported != version:
+            raise UpdateError(f"new {name} reports version {shown(reported)}, expected {shown(version)}")
+        temp_target = os.path.join(dest, f".{name}.new")
+        write_new(temp_target, binary, 0o755, chown)
+        os.replace(temp_target, os.path.join(dest, name))
+    finally:
+        for leftover in os.listdir(workdir):
+            os.unlink(os.path.join(workdir, leftover))
+        os.rmdir(workdir)
+    return hashlib.sha256(binary).hexdigest()
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_state(path):
+    try:
+        with open(path) as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(path, state):
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    write_new(path + ".new", json.dumps(state, indent=2, sort_keys=True).encode(), 0o600, False)
+    os.replace(path + ".new", path)
+
+
+def reinstall_current(name, spec, path, current, releases, dest, dry_run, reinstall, chown, state):
+    on_disk = file_sha256(path)
+    recorded = state.get(name, {})
+    if not reinstall and recorded.get("sha256") == on_disk and recorded.get("version") == shown(current):
+        log(f"{name}: up to date at {shown(current)} within major {current[0]}, matches the verified release")
+        return
+    match = release_for(releases, current, spec)
+    if match is None:
+        raise UpdateError(f"no stable release matches installed {shown(current)}; cannot verify it")
+    if dry_run:
+        log(f"{name}: would {'reinstall' if reinstall else 'verify'} {shown(current)} from {match[2]['name']}")
+        return
+    binary = extract_binary(verified_bytes(match[2]), spec["member"])
+    expected = hashlib.sha256(binary).hexdigest()
+    if not reinstall and expected == on_disk:
+        state[name] = {"version": shown(current), "sha256": on_disk}
+        log(f"{name}: verified {shown(current)} against the release digest")
+        return
+    if not reinstall:
+        log(f"{name}: on-disk {shown(current)} does not match the release (sha256 {on_disk[:12]} vs {expected[:12]}); reinstalling")
+    state[name] = {"version": shown(current), "sha256": install(name, binary, current, dest, chown)}
+    log(f"{name}: reinstalled {shown(current)} from the verified release")
+
+
+def install_pinned(name, spec, dest, version, dry_run, chown, state):
+    releases = json.loads(fetch(f"{API}/repos/{spec['repo']}/releases?per_page=50", limit=5 * 1024 * 1024, accept="application/vnd.github+json"))
+    match = release_for(releases, version, spec)
+    if match is None:
+        raise UpdateError(f"no stable release {shown(version)} with a matching asset")
+    if dry_run:
+        log(f"{name}: would install pinned {shown(version)} from {match[2]['name']}")
+        return
+    binary = extract_binary(verified_bytes(match[2]), spec["member"])
+    state[name] = {"version": shown(version), "sha256": install(name, binary, version, dest, chown)}
+    log(f"{name}: installed pinned {shown(version)} from the verified release, without running the old file")
+
+
+def update_tool(name, spec, dest, allow_major, dry_run, reinstall, chown, state, pin=None):
+    if pin is not None:
+        install_pinned(name, spec, dest, pin, dry_run, chown, state)
+        return
+    path = os.path.join(dest, name)
+    current = installed_version(path)
+    if current is None:
+        if os.path.exists(path):
+            raise UpdateError(f"{path} exists but its version could not be read; refusing to guess")
+        if not allow_major:
+            raise UpdateError(f"{path} is missing; install it with --allow-major {name}")
+    releases = json.loads(fetch(f"{API}/repos/{spec['repo']}/releases?per_page=50", limit=5 * 1024 * 1024, accept="application/vnd.github+json"))
+    if current is None:
+        candidates = stable_releases(releases, spec)
+        choice = max(candidates, key=lambda c: c[0]) if candidates else None
+    else:
+        held = held_majors(releases, current, spec)
+        if held and not allow_major:
+            log(f"{name}: holding {', '.join(held[:3])} (a new major from {shown(current)}); run with --allow-major {name} to take it")
+        choice = pick_release(releases, current, spec, allow_major)
+    if choice is None:
+        if current is None:
+            raise UpdateError("no stable release with a matching asset")
+        reinstall_current(name, spec, path, current, releases, dest, dry_run, reinstall, chown, state)
+        return
+    version, release, asset = choice
+    if current is not None and current[0] == 0 and version[1] != current[1]:
+        log(f"{name}: note: 0.x minor jump {shown(current)} -> {shown(version)} may change CLI flags that policy rules match")
+    if dry_run:
+        log(f"{name}: would update {shown(current)} -> {release['tag_name']} from {asset['name']}")
+        return
+    binary = extract_binary(verified_bytes(asset), spec["member"])
+    state[name] = {"version": shown(version), "sha256": install(name, binary, version, dest, chown)}
+    log(f"{name}: updated {shown(current)} -> {release['tag_name']} (sha256 verified)")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="agent-tool-update")
+    parser.add_argument("--dest", default=DEST)
+    parser.add_argument("--state", default=STATE)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--reinstall", action="store_true", help="replace each binary with a fresh verified copy")
+    parser.add_argument("--allow-major", action="append", default=[])
+    parser.add_argument("--pin", action="append", default=[], metavar="TOOL=X.Y.Z", help="install exactly this verified release without running the file on disk")
+    parser.add_argument("tools", nargs="*")
+    args = parser.parse_args(argv)
+    pins = {}
+    for item in args.pin:
+        tool, _, version = item.partition("=")
+        if tool not in TOOLS or tag_version(version) is None:
+            parser.error(f"bad --pin {item!r}: use TOOL=X.Y.Z")
+        pins[tool] = tag_version(version)
+    unknown = [t for t in args.tools + args.allow_major if t not in TOOLS]
+    if unknown:
+        parser.error(f"unknown tool(s): {', '.join(unknown)} (known: {', '.join(sorted(TOOLS))})")
+    chown = os.geteuid() == 0
+    state = load_state(args.state)
+    failed = False
+    for name in args.tools or sorted(TOOLS):
+        try:
+            update_tool(name, TOOLS[name], args.dest, name in args.allow_major, args.dry_run, args.reinstall, chown, state, pins.get(name))
+        except Exception as err:
+            failed = True
+            log(f"{name}: FAILED {type(err).__name__}: {err}")
+    if not args.dry_run:
+        save_state(args.state, state)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

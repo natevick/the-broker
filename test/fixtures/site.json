@@ -1,0 +1,4 @@
+{
+  "workProfile": "workco",
+  "flyApps": ["app-prod", "app-staging"]
+}

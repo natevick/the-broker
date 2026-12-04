@@ -1,0 +1,14 @@
+id = "agent.broker-approve"
+name = "the-broker approvals"
+version = "0.2.0"
+min_herdr_version = "0.9.0"
+description = "Approval popup for the-broker credential requests"
+platforms = ["linux", "macos"]
+
+[[panes]]
+id = "overlay"
+title = "agent approvals"
+placement = "popup"
+width = "70%"
+height = "60%"
+command = ["sh", "-c", "exec \"$BROKER_APPROVE_BIN\" --overlay"]

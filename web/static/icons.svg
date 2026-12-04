@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="mark" viewBox="0 0 512 512"><path d="M112 112h96v48h-32v192h32v48h-96zM400 112h-96v48h32v192h-32v48h96z" fill="#61afef"/><rect x="216" y="216" width="80" height="80" fill="#98c379"/></symbol>
+<symbol id="approvals" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M8.5 12l2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="sessions" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M7 10l3 2-3 2 M12 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="grants" viewBox="0 0 24 24"><path d="M11.5 12.5L21 4 M17 8l3 3 M14 11l2 2 M12 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="activity" viewBox="0 0 24 24"><path d="M4 6h16 M4 12h16 M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 5h4v4h-4z M6 15h4v4H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z M10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="bell-slash" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z M10 21h4 M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14 M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M4 10.5h3v3H4z M10.5 10.5h3v3h-3z M17 10.5h3v3h-3z" fill="currentColor"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8 M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="select" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v6 M12 7.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></symbol>
+<symbol id="chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="chevron-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="latest" viewBox="0 0 24 24"><path d="M12 4v12 M6 11l6 6 6-6 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8 M4 4v5h5 M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="text-smaller" viewBox="0 0 24 24"><path d="M3 19L8 6l5 13 M4.8 15h6.4 M16 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="text-larger" viewBox="0 0 24 24"><path d="M3 19L8 6l5 13 M4.8 15h6.4 M16 12h6 M19 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z M8 9h8 M8 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="paperclip" viewBox="0 0 24 24"><path d="M20 11l-7.5 7.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-7.5 7.5a2 2 0 0 1-3-3L14 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+</svg>

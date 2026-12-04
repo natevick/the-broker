@@ -1,0 +1,192 @@
+#!/usr/bin/python3 -I
+import json
+import os
+import re
+import shutil
+import sys
+import syslog
+
+MIN_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+MIN_ENV = {"PATH": MIN_PATH, "HOME": "/root", "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
+
+SHELLS = "sh bash dash zsh ksh mksh csh tcsh fish rbash busybox toybox"
+INTERPRETERS = "python perl ruby node nodejs deno bun php lua luajit tclsh wish expect awk gawk mawk nawk irb guile gdb strace ltrace valgrind"
+EXEC_WRAPPERS = ("env xargs nohup setsid nice ionice chrt taskset stdbuf timeout time watch flock unbuffer script systemd-run run-parts"
+                 " start-stop-daemon runuser setpriv capsh nsenter unshare chroot machinectl firejail bwrap parallel")
+PRIVILEGE_TOOLS = "sudo sudo-rs sudoedit su doas pkexec visudo visudo-rs vipw vigr passwd chpasswd chsh chfn chage newgrp sg setcap"
+EDITORS_AND_PAGERS = "vi vim nvim view ex ed nano pico emacs less more most man pg"
+CONTAINER_TOOLS = "docker podman ctr nerdctl lxc incus"
+SCHEDULERS = "crontab at batch"
+REPO_CODE_RUNNERS = "git make cmake ninja meson npm npx pnpm yarn pip pip3 pipx gem bundle rake cargo go mix mise uv uvx poetry"
+APT_SOURCE_CHANGERS = "add-apt-repository apt-key"
+DENIED_PROGRAMS = frozenset(" ".join([SHELLS, INTERPRETERS, EXEC_WRAPPERS, PRIVILEGE_TOOLS, EDITORS_AND_PAGERS, CONTAINER_TOOLS,
+                                      SCHEDULERS, REPO_CODE_RUNNERS, APT_SOURCE_CHANGERS]).split())
+PROTECTED_PATHS = tuple("""/etc/sudoers /etc/sudoers.d /etc/sudo.conf /etc/pam.d /etc/security /etc/shadow /etc/gshadow /etc/passwd /etc/group /etc/subuid /etc/subgid
+/etc/polkit-1 /etc/ssh /etc/ld.so.preload /etc/ld.so.conf /etc/ld.so.conf.d /etc/crontab /etc/cron.d /etc/cron.hourly /etc/cron.daily
+/etc/cron.weekly /etc/cron.monthly /var/spool/cron /etc/apt/sources.list /etc/apt/sources.list.d /etc/apt/trusted.gpg /etc/apt/trusted.gpg.d
+/etc/apt/keyrings /etc/apt/apt.conf.d /etc/systemd/system/the-broker.service /etc/systemd/system/the-broker.service.d /root /home/operator
+/run/the-broker /boot /usr/local/sbin/broker-sudo-exec /usr/local/bin/broker-umask-exec /usr/local/lib/the-broker /etc/the-broker""".split())
+PROTECTED_DEVICE_PREFIXES = ("/dev/sd", "/dev/nvme", "/dev/vd", "/dev/mapper", "/dev/dm-", "/dev/mem", "/dev/kmem", "/dev/port")
+SECRET_DIR_SEGMENTS, SECRET_CONFIG_DIRS, SECRET_BASENAMES = {".ssh", ".gnupg"}, {"op", "gh"}, {".credentials.json", "policy.yaml"}
+MODE_SETTING_PROGRAMS = {"chmod", "install", "mkdir"}
+ACCOUNT_PROGRAMS = set("usermod useradd gpasswd adduser addgroup groupmod groupadd deluser delgroup userdel groupdel newusers".split())
+PROTECTED_ACCOUNTS = set("root sudo admin wheel shadow disk docker lxd incus-admin libvirt operator agentrun 0".split())
+PACKAGE_PROGRAMS = {"apt", "apt-get", "dpkg"}
+APT_FLAGS = ({"-o", "--option", "-c", "--config-file"}, "oc", "otac")
+DENIED_FLAGS = {
+    "apt": APT_FLAGS, "apt-get": APT_FLAGS,
+    "dpkg": ({"-i", "--install", "--unpack", "-R", "--recursive", "--root", "--instdir", "--admindir"}, "iR", ""),
+    "find": ({"-exec", "-execdir", "-ok", "-okdir", "-delete", "-fprint", "-fprint0", "-fprintf", "-fls"}, "", ""),
+    "tar": ({"--to-command", "--checkpoint-action", "--use-compress-program", "-I", "--rsh-command", "--info-script", "-F", "--new-volume-script"}, "IF", "fCTXbgKLNVH"),
+    "rsync": ({"-e", "--rsh", "--rsync-path"}, "e", "BfMT@"),
+}
+
+class Refused(Exception):
+    pass
+
+def program_names(path):
+    base = os.path.basename(path)
+    return {base, re.sub(r"[\d.]+$", "", base), re.sub(r"\d+$", "", base.split(".")[0])}
+
+def resolve_command(cmd):
+    if "/" in cmd and not cmd.startswith("/"):
+        raise Refused(f"relative command path: {cmd}")
+    is_executable = os.path.isfile(cmd) and os.access(cmd, os.X_OK)
+    resolved = (cmd if is_executable else None) if cmd.startswith("/") else shutil.which(cmd, path=MIN_PATH)
+    if not resolved:
+        raise Refused(f"command not found: {cmd}")
+    return resolved, os.path.realpath(resolved)
+
+def check_provenance(path):
+    while True:
+        st = os.stat(path)
+        if st.st_uid != 0 or st.st_mode & 0o022:
+            raise Refused(f"untrusted path (not root-owned or group/world-writable): {path}")
+        if path == "/":
+            return
+        path = os.path.dirname(path)
+
+def is_protected(path):
+    parts = path.split("/")
+    return (any(path == p or path.startswith(p + "/") for p in PROTECTED_PATHS) or path.startswith(PROTECTED_DEVICE_PREFIXES)
+            or bool(SECRET_DIR_SEGMENTS & set(parts)) or any(a == ".config" and b in SECRET_CONFIG_DIRS for a, b in zip(parts, parts[1:]))
+            or parts[-1].endswith(".env") or parts[-1] in SECRET_BASENAMES)
+
+def path_candidates(arg):
+    found = [arg] + ([arg.split("=", 1)[1]] if "=" in arg else []) + ([arg[arg.index("/"):]] if arg.startswith("-") and "/" in arg else [])
+    return [c for c in found if c.startswith(("/", "~", ".")) or "/" in c]
+
+def check_path(token, cwd):
+    if token.startswith("~"):
+        user, _, rest = token[1:].partition("/")
+        token = ("/root" if user in ("", "root") else f"/home/{user}") + ("/" + rest if rest else "")
+    lexical = os.path.normpath(os.path.join(cwd, token))
+    for path in (lexical, os.path.realpath(lexical)):
+        if is_protected(path):
+            raise Refused(f"protected path: {path}")
+
+def relative_path_token(arg):
+    value = arg.split("=", 1)[1] if "=" in arg else None if arg.startswith("-") else arg
+    looks_like_path = value and (value.startswith(("~", ".")) or "/" in value) and "://" not in value
+    return value if looks_like_path and not value.startswith("/") else None
+
+def adds_setuid(mode):
+    if re.fullmatch(r"[0-7]{1,5}", mode):
+        return bool(int(mode, 8) & 0o4000)
+    clauses = [re.fullmatch(r"([ugoa]*)((?:[-+=][rwxXstugo]*)+)", clause) for clause in mode.split(",")]
+    return any(m and (m[1] == "" or set("ua") & set(m[1])) and re.search(r"[+=][^-+=]*s", m[2]) for m in clauses)
+
+def option_modes(args):
+    found = []
+    for i, arg in enumerate(args):
+        short = re.fullmatch(r"-[A-Za-z]*?m(.*)", arg)
+        if arg.startswith("--mode="):
+            found.append(arg.split("=", 1)[1])
+        elif arg == "--mode" or (short and not short[1]):
+            found.append(args[i + 1] if i + 1 < len(args) else "")
+        elif short:
+            found.append(short[1])
+    return found
+
+def check_flags(prog, args):
+    denied, letters, stops = DENIED_FLAGS[prog]
+    for arg in args:
+        name = arg.split("=", 1)[0]
+        if name in denied or (name.startswith("--") and len(name) > 3 and any(d.startswith(name) for d in denied if d.startswith("--"))):
+            raise Refused(f"denied option for {prog}: {arg}")
+    clusters = [(a[1:], stops) for a in args if a.startswith("-") and not a.startswith("--")]
+    clusters += [(args[0], "")] if prog == "tar" and args and not args[0].startswith("-") else []
+    for cluster, stop_letters in clusters:
+        for c in cluster:
+            if c in letters:
+                raise Refused(f"denied option for {prog}: -{c}")
+            if c in stop_letters:
+                break
+
+def check_program_rules(prog, args):
+    if prog == "chmod" and any(a.startswith("--reference") for a in args):
+        raise Refused("chmod --reference can copy a setuid bit")
+    modes = args if prog == "chmod" else option_modes(args) if prog in MODE_SETTING_PROGRAMS else []
+    for mode in modes:
+        if adds_setuid(mode):
+            raise Refused(f"setuid mode: {mode}")
+    for arg in args if prog in ACCOUNT_PROGRAMS else []:
+        if arg in ("-o", "--non-unique"):
+            raise Refused(f"non-unique uid flag: {arg}")
+        tails = [arg] + [arg[i:] for i in range(2, len(arg)) if arg.startswith("-") and arg[i - 1].isalpha()]
+        hits = PROTECTED_ACCOUNTS & {name for tail in tails for name in re.split(r"[,=]", tail)}
+        if hits:
+            raise Refused(f"protected account: {sorted(hits)[0]}")
+    if prog in PACKAGE_PROGRAMS and any(a.endswith(".deb") for a in args):
+        raise Refused("local .deb package")
+    if prog in DENIED_FLAGS:
+        check_flags(prog, args)
+
+def check(argv, cwd):
+    if any(not 0x20 <= ord(c) <= 0x7E for a in argv for c in a):
+        raise Refused("non-printable or non-ASCII character in argument")
+    if cwd != "/":
+        raise Refused(f"working directory must be / (got {cwd})")
+    if argv[0].startswith("/"):
+        check_path(argv[0], cwd)
+    resolved, real = resolve_command(argv[0])
+    check_provenance(resolved)
+    check_provenance(real)
+    names = program_names(resolved) | program_names(real)
+    if names & DENIED_PROGRAMS:
+        raise Refused(f"denied program: {sorted(names & DENIED_PROGRAMS)[0]}")
+    for token in [cwd, resolved, real] + [c for a in argv[1:] for c in path_candidates(a)]:
+        check_path(token, cwd)
+    for token in filter(None, map(relative_path_token, argv[1:])):
+        raise Refused(f"relative path argument (use an absolute path): {token}")
+    for prog in names:
+        check_program_rules(prog, argv[1:])
+    return real, [resolved] + argv[1:]
+
+def main(argv):
+    check_only = argv[:1] == ["--check"]
+    rest = argv[1:] if check_only else argv
+    if rest[:1] != ["--"] or len(rest) < 2 or not rest[1]:
+        print("usage: broker-sudo-exec [--check] -- CMD [ARGS...]", file=sys.stderr)
+        return 2
+    if not check_only and os.geteuid() != 0:
+        print("broker-sudo-exec: must run as root (via sudo)", file=sys.stderr)
+        return 2
+    cmd, cwd = rest[1:], os.getcwd()
+    caller = f"by={os.environ.get('SUDO_USER', '?')} cwd={cwd}"
+    syslog.openlog("broker-sudo-exec", 0, syslog.LOG_AUTH)
+    try:
+        real, final_argv = check(cmd, cwd)
+    except Refused as refusal:
+        if not check_only:
+            syslog.syslog(syslog.LOG_WARNING, f"refused {caller} argv={json.dumps(cmd)} reason={refusal}")
+        print(f"broker-sudo-exec: refused: {refusal}", file=sys.stderr)
+        return 3
+    if check_only:
+        print(json.dumps(final_argv))
+        return 0
+    syslog.syslog(syslog.LOG_NOTICE, f"exec {caller} argv={json.dumps(final_argv)}")
+    os.execve(real, final_argv, MIN_ENV)
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

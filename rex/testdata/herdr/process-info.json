@@ -1,0 +1,1 @@
+{"id":"cli:pane:process_info","result":{"process_info":{"foreground_process_group_id":284274,"foreground_processes":[{"argv":["claude","-r"],"cmdline":"claude -r","cwd":"/home/operator","name":"claude","pid":284274}],"pane_id":"wA:p3","shell_pid":19028},"type":"pane_process_info"}}

@@ -1,0 +1,79 @@
+[
+  {
+    "name": "plain argv",
+    "argv": [
+      "git",
+      "status",
+      "--short"
+    ],
+    "pattern": "git status --short"
+  },
+  {
+    "name": "question mark is literal",
+    "argv": [
+      "echo",
+      "?"
+    ],
+    "pattern": "echo ?"
+  },
+  {
+    "name": "sql with spaces, comma and single quotes",
+    "argv": [
+      "psql",
+      "-c",
+      "SELECT a, b FROM t WHERE x = 'y'"
+    ],
+    "pattern": "psql -c \"SELECT a, b FROM t WHERE x = 'y'\""
+  },
+  {
+    "name": "sql with a star",
+    "argv": [
+      "psql",
+      "-c",
+      "SELECT * FROM t"
+    ],
+    "pattern": "psql -c \"SELECT * FROM t\""
+  },
+  {
+    "name": "quote and backslash",
+    "argv": [
+      "echo",
+      "a\"b\\c"
+    ],
+    "pattern": "echo \"a\\\"b\\\\c\""
+  },
+  {
+    "name": "empty token",
+    "argv": [
+      "git",
+      "",
+      "x"
+    ],
+    "pattern": "git \"\" x"
+  },
+  {
+    "name": "literal star",
+    "argv": [
+      "echo",
+      "*"
+    ],
+    "pattern": "echo \"*\""
+  },
+  {
+    "name": "literal double star and glob",
+    "argv": [
+      "echo",
+      "**",
+      "a*b"
+    ],
+    "pattern": "echo \"**\" \"a*b\""
+  },
+  {
+    "name": "no-break space",
+    "argv": [
+      "echo",
+      "a\u00a0b"
+    ],
+    "pattern": "echo \"a\u00a0b\""
+  }
+]

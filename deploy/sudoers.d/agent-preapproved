@@ -1,0 +1,1 @@
+agent ALL=(root) NOPASSWD: /usr/bin/systemd-run --collect --unit\=ts-restart --no-block /usr/bin/systemctl restart tailscaled.service

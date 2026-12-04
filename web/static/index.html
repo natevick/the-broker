@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21252b">
+<meta name="color-scheme" content="dark">
+<meta name="style-nonce" content="__STYLE_NONCE__">
+<meta name="broker-build" content="__BUILD__">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="agent">
+<title>agent</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/vendor/xterm.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header class="hdr" id="hdr">
+    <span class="brand" role="img" aria-label="agent broker"><img src="/mark.svg" alt="" width="18" height="18"><span class="brand-name" aria-hidden="true">AGENT<sub class="brand-sub">broker</sub></span></span>
+    <nav id="tabrow" class="tabrow" aria-label="Sections"></nav>
+    <span class="grow"></span>
+    <button id="mode" class="pill" type="button" aria-label="Mode: open settings"></button>
+    <button id="bell" class="iconbtn" type="button" aria-label="Notifications"></button>
+    <span id="live" class="live" role="status"></span>
+  </header>
+  <main id="panel" class="panel"></main>
+  <div id="dock" class="dock" role="region" aria-label="Pending approvals" hidden></div>
+  <nav id="nav" class="nav" aria-label="Sections"></nav>
+  <footer id="hints" class="hints" aria-label="Keyboard shortcuts"></footer>
+  <p id="flash" class="toast" role="status"></p>
+</div>
+<section id="lockscreen" class="lockscreen" hidden>
+  <img class="lock-mark" src="/mark.svg" alt="" width="56" height="56">
+  <h1 class="lock-title" aria-label="agent broker">AGENT<sub class="brand-sub">broker</sub></h1>
+  <p id="lock-message" class="dim" role="status"></p>
+  <button id="unlock" class="btn primary unlock" type="button">Unlock</button>
+  <p class="dim"><a href="/enroll">Enroll a passkey</a></p>
+</section>
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <h2 id="sheet-title" class="sheet-title"></h2>
+  <div id="sheet-body" class="sheet-body"></div>
+  <div id="sheet-actions" class="sheet-actions"></div>
+</dialog>
+<div id="update" class="update" role="status" hidden>
+  <span>Update ready:</span>
+  <button id="update-reload" class="btn slim" type="button">Reload</button>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+Browser will not be automatically opened.
+Please visit the following URL:
+
+https://us-east-1.signin.aws/platform/authorize?request_uri=urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3AFIXTUREfixture123&identitystore_id=d-0000000000
+
+Then enter the code:
+
+WXYZ-QRST
+
+Alternatively, you may visit the following URL which will autofill the code upon loading:
+https://us-east-1.signin.aws/platform/authorize?request_uri=urn%3Aietf%3Aparams%3Aoauth%3Arequest_uri%3AFIXTUREfixture123&identitystore_id=d-0000000000

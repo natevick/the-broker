@@ -1,0 +1,30 @@
+# SECRETS — never commit. The real .env holds 1Password service-account tokens;
+# it lives only in the broker user's copy.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Broker-written backup from an approved policy change (see policy-write path)
+policy.yaml.prev
+grants.json
+grants.json.*
+*.bak
+
+# Runtime state: audit log, approval queue, sockets, the (should-be-empty)
+# secrets cache dir. Machine-local, and the audit log records real commands.
+run/
+
+# Build artifacts / deps
+node_modules
+dist/
+# 3.7MB Go binary — build it, don't commit it
+bin/broker-approve
+bin/broker-web
+bin/broker-rex
+web/broker-web
+web/brokerweb
+*.log
+__pycache__/
+.DS_Store

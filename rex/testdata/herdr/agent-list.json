@@ -1,0 +1,1 @@
+{"id":"cli:agent:list","result":{"agents":[{"agent":"claude","agent_status":"idle","cwd":"/home/operator","focused":true,"foreground_cwd":"/home/operator","pane_id":"wA:p3","revision":1,"state_change_seq":1,"tab_id":"wA:t3","terminal_id":"term_6605a8bcf74841","terminal_title":"claude · resume","terminal_title_stripped":"claude · resume","workspace_id":"wA"}],"type":"agent_list"}}

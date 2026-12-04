@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# tailscale-api — host-pinned Tailscale API helper for the broker.
+#
+# The HOST is pinned to api.tailscale.com; only the path (under
+# /api/v2/tailnet/-/) is caller-supplied. The OAuth client creds are injected
+# into the environment by the broker (op run) — never argv, never on disk:
+#     TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET
+# scoped to policy_file (Access Controls) only, so this can touch nothing but
+# the ACL regardless of what path is passed.
+#
+# Usage (via the broker):
+#   broker-run --profile personal --cred TS_OAUTH_CLIENT_ID --cred TS_OAUTH_SECRET \
+#     -- tailscale-api GET acl
+#   ... -- tailscale-api POST acl --data @/srv/agent/new-acl.hujson --if-match '<etag from GET>'
+#
+# GET prints the response body to stdout and the response ETag to stderr (use
+# it as --if-match on the follow-up POST for a safe, no-clobber write).
+set -euo pipefail
+
+API="https://api.tailscale.com/api/v2"
+TAILNET="-"   # the tailnet the OAuth client belongs to
+
+: "${TS_OAUTH_CLIENT_ID:?missing TS_OAUTH_CLIENT_ID (broker injects it)}"
+: "${TS_OAUTH_SECRET:?missing TS_OAUTH_SECRET (broker injects it)}"
+
+METHOD="${1:?usage: tailscale-api <METHOD> <path> [--data @file|--data raw] [--if-match <etag>]}"
+RPATH="${2:?missing path (e.g. acl)}"
+shift 2
+
+case "$METHOD" in
+  GET|POST|PUT|PATCH|DELETE) ;;
+  *) echo "tailscale-api: bad method '$METHOD'" >&2; exit 2 ;;
+esac
+
+# Refuse anything that tries to break out of the pinned host/path.
+RPATH="${RPATH#/}"
+case "$RPATH" in
+  http://*|https://*|*..*|"") echo "tailscale-api: invalid path '$RPATH'" >&2; exit 2 ;;
+esac
+
+DATA=""; IF_MATCH=""; CONTENT_TYPE="application/hujson"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --data|-d)       DATA="$2"; shift 2 ;;
+    --if-match)      IF_MATCH="$2"; shift 2 ;;
+    --content-type)  CONTENT_TYPE="$2"; shift 2 ;;
+    *) echo "tailscale-api: unknown arg '$1'" >&2; exit 2 ;;
+  esac
+done
+
+for secret in "$TS_OAUTH_CLIENT_ID" "$TS_OAUTH_SECRET"; do
+  case "$secret" in
+    *'"'*|*\\*|*$'\n'*|*$'\r'*) echo "tailscale-api: an OAuth credential contains a quote, backslash or newline; refusing to build a curl config with it" >&2; exit 2 ;;
+  esac
+done
+
+# 1) Exchange OAuth client creds -> short-lived access token.
+ACCESS_TOKEN="$(printf 'data-urlencode = "client_id=%s"\ndata-urlencode = "client_secret=%s"\n' "$TS_OAUTH_CLIENT_ID" "$TS_OAUTH_SECRET" \
+  | curl -q -K - -fsS "${API}/oauth/token" \
+  | jq -r '.access_token // empty')"
+[ -n "$ACCESS_TOKEN" ] || { echo "tailscale-api: OAuth token exchange failed" >&2; exit 1; }
+
+# 2) Call the pinned API.
+URL="${API}/tailnet/${TAILNET}/${RPATH}"
+case "$ACCESS_TOKEN" in
+  *'"'*|*\\*|*$'\n'*|*$'\r'*) echo "tailscale-api: the access token contains a quote, backslash or newline; refusing to build a curl config with it" >&2; exit 1 ;;
+esac
+args=( -q -K - -sS -X "$METHOD" )
+[ -n "$IF_MATCH" ] && args+=( -H "If-Match: \"${IF_MATCH}\"" )
+# --data-binary (not --data): preserve exact bytes incl. newlines/comments, so
+# HuJSON bodies (e.g. an ACL with // comments) aren't destroyed.
+[ -n "$DATA" ] && args+=( -H "Content-Type: ${CONTENT_TYPE}" --data-binary "$DATA" )
+
+hdrfile="$(mktemp)"
+trap 'rm -f "$hdrfile"' EXIT
+# No -f: pass 4xx/5xx bodies through so errors are visible. curl exits 0 on HTTP
+# errors, so report the HTTP status (and ETag on reads) on stderr for the caller.
+printf 'header = "Authorization: Bearer %s"\n' "$ACCESS_TOKEN" | curl "${args[@]}" -D "$hdrfile" "$URL"
+
+status_line="$(grep -iE '^HTTP/' "$hdrfile" | tail -1 | tr -d '\r')"
+[ -n "${status_line:-}" ] && echo ">> ${status_line}" >&2 || true
+if [ "$METHOD" = "GET" ]; then
+  etag="$(grep -i '^etag:' "$hdrfile" | tr -d '\r' | sed -E 's/^[Ee][Tt][Aa][Gg]: *"?([^"]*)"?.*/\1/')"
+  [ -n "${etag:-}" ] && echo ">> ETag: ${etag}" >&2 || true
+fi

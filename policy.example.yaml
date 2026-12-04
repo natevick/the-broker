@@ -1,0 +1,795 @@
+# policy.example.yaml — a starting policy: copy it to policy.yaml and edit
+# =============================================================================
+# ENGINE FACTS (src/policy.ts, src/index.ts, src/hostexec.ts):
+#   - EXECUTION is argv-direct (spawn, shell:false) — the command is NEVER a
+#     shell. So `;` `&&` `|` `$()` `` ` `` `>` in args are literal arguments,
+#     not operators. (No metacharacter-deny tier — it would block legit args
+#     like an email subject containing `&`.)
+#   - ALLOW and ASK match the real argv token-wise. The pattern is split on
+#     whitespace. `*` inside a token matches inside that one argv token. A bare
+#     `*` is one argv token that does not start with `-`. A trailing `**` is
+#     the rest of the positional argv (none of those tokens may start with `-`,
+#     including after `--`). Options are written out literally. `**` anywhere
+#     but last fails lint. `?` is a literal character, never a wildcard: a
+#     token with no `*` matches exactly, and inside a `*` token `?` is literal.
+#     See README "Pattern language".
+#   - DENY still globs the joined command (`*` spans tokens and spaces).
+#     `?` is literal there too. Narrowing a deny would loosen the gate.
+#   - CASE-SENSITIVE. No whitespace normalization of argv tokens. Rules
+#     top-to-bottom, FIRST MATCH WINS; else `default`.
+#
+# TIERING: deny (catastrophic) -> allow (reads, autonomous) -> ask (writes) ->
+# default ask. The deny rules are DEFENSE-IN-DEPTH at decision time (they stop a
+# command before it runs), not a hard boundary — they're evadable by alternate
+# spellings (/bin/rm), whitespace, or SQL casing. The real backstop is
+# default:ask + argv-direct exec. Treat denies as tripwires.
+# =============================================================================
+
+default: ask
+autoApproveReads: true
+
+rules:
+  # ===========================================================================
+  # TIER 1 — DENY (catastrophic / never-allowed). Defense-in-depth.
+  # ===========================================================================
+
+  # --- filesystem destruction ---
+  # Scoped carve-out (must precede the broad `rm -rf*` deny — first-match-wins):
+  # recursive delete of a path WITHIN the /srv/agent agent workspace is ask-gated
+  # rather than denied, so leftover brokered clones/worktrees get cleaned up with
+  # an approval instead of by hand. Bounded three ways: the runner is
+  # unprivileged agentrun (can only delete agentshare + its own files, never
+  # system paths), every call is ask-gated (a human sees the exact command), and the
+  # path is anchored under /srv/agent. Note `rm -rf /srv/agent` (the root itself,
+  # no child) does NOT match and still hits the deny below. sudo rm stays denied.
+  - match: "rm -rf /srv/agent/*"
+    action: ask
+  - match: "rm -fr /srv/agent/*"
+    action: ask
+  - match: "rm -rf*"
+    action: deny
+  - match: "rm -fr*"
+    action: deny
+  - match: "rm -r -f*"
+    action: deny
+  - match: "rm -f -r*"
+    action: deny
+  - match: "rm --recursive*"
+    action: deny
+  - match: "sudo rm -rf*"
+    action: deny
+  - match: "sudo rm -fr*"
+    action: deny
+  - match: "chmod -R 777*"
+    action: deny
+  - match: "chmod 777 /*"
+    action: deny
+  - match: "mkfs*"
+    action: deny
+  - match: "dd if=*"
+    action: deny
+
+  # --- git history / branch destruction (--force in any position, -C dual) ---
+  - match: "git push --force*"
+    action: deny
+  - match: "git push -f*"
+    action: deny
+  - match: "git push * --force*"
+    action: deny
+  - match: "git push * -f*"
+    action: deny
+  - match: "git push --delete*"
+    action: deny
+  - match: "git push * --delete*"
+    action: deny
+  - match: "git -C * push --force*"
+    action: deny
+  - match: "git -C * push -f*"
+    action: deny
+  - match: "git -C * push * --force*"
+    action: deny
+  - match: "git -C * push * -f*"
+    action: deny
+  - match: "git -C * push --delete*"
+    action: deny
+  - match: "git -C * push * --delete*"
+    action: deny
+  # `-d` is `--delete`, including `git push -d <ref>` and `git push <remote> -d <ref>`.
+  # A clustered short option (`-ud`) does not match these globs; the engine
+  # refuses any single-hyphen push token that contains `d`. `--dry-run` does not.
+  - match: "git push -d*"
+    action: deny
+  - match: "git push * -d*"
+    action: deny
+  - match: "git -C * push -d*"
+    action: deny
+  - match: "git -C * push * -d*"
+    action: deny
+  - match: "git * push -d*"
+    action: deny
+  - match: "git * push * -d*"
+    action: deny
+  # Refspecs. `git *push *:*` also denied `git stash push -m "wip: foo"`,
+  # `git commit -m "fix push handling: x"`, and `git push origin
+  # HEAD:agent/feature`. The colon rules below name the dangerous shapes
+  # instead: a destination ending in `main` or `master` (any prefix, so
+  # `heads/main` and `refs/heads/main`), a `*` in a refspec, a destination
+  # under `refs/tags/`, a delete refspec (`:dst`, empty src), a peel (`^{}`),
+  # a URL remote (`://` or `user@host:path`). `+` stays a broad `*push` glob:
+  # `git * push` needs a gap, so it would miss bare `git push +ref`. A colon
+  # in the `-C` path sits before `push` and does not match. The ci-fix allow
+  # further down is one branch name, and that token's `*` does not match ':'.
+  # Bare `git push origin main` has no colon and stays ask.
+  # `\*` in a pattern is a literal asterisk. A subject that contains ` push `
+  # and then `:main`, `/main`, `:master`, `refs/tags/`, a `*`, ` :`, or ` +`
+  # is still denied. Reword it. `HEAD:agent/feature` and `agent/x:agent/x` are ask.
+  # The engine applies the same destination, glob, tag, and `-d` checks to the
+  # push argv, so a runtime `git push **` cannot allow them either.
+  - match: "git push *:main"
+    action: deny
+  - match: "git push *:main *"
+    action: deny
+  - match: "git * push *:main"
+    action: deny
+  - match: "git * push *:main *"
+    action: deny
+  - match: "git push *:refs/heads/main"
+    action: deny
+  - match: "git push *:refs/heads/main *"
+    action: deny
+  - match: "git * push *:refs/heads/main"
+    action: deny
+  - match: "git * push *:refs/heads/main *"
+    action: deny
+  # `heads/main` does not end in `:main`. Git expands that short destination
+  # onto refs/heads/main. Same for any other prefix, and for master.
+  - match: "git push *:**/main"
+    action: deny
+  - match: "git push *:**/main *"
+    action: deny
+  - match: "git * push *:**/main"
+    action: deny
+  - match: "git * push *:**/main *"
+    action: deny
+  - match: "git push *:*master"
+    action: deny
+  - match: "git push *:*master *"
+    action: deny
+  - match: "git * push *:*master"
+    action: deny
+  - match: "git * push *:*master *"
+    action: deny
+  - match: "git push *:**/master"
+    action: deny
+  - match: "git push *:**/master *"
+    action: deny
+  - match: "git * push *:**/master"
+    action: deny
+  - match: "git * push *:**/master *"
+    action: deny
+  # Slash-qualified src with no colon (`refs/heads/main`, `heads/main`).
+  # Bare `main` does not match.
+  - match: "git push */main"
+    action: deny
+  - match: "git push */main *"
+    action: deny
+  - match: "git * push */main"
+    action: deny
+  - match: "git * push */main *"
+    action: deny
+  - match: "git push */master"
+    action: deny
+  - match: "git push */master *"
+    action: deny
+  - match: "git * push */master"
+    action: deny
+  - match: "git * push */master *"
+    action: deny
+  # A `*` anywhere in the push command is a refspec glob (`refs/heads/*:refs/heads/*`).
+  - match: 'git push *\**'
+    action: deny
+  - match: 'git * push *\**'
+    action: deny
+  - match: "git push *:refs/tags/*"
+    action: deny
+  - match: "git push * refs/tags/*"
+    action: deny
+  - match: "git push refs/tags/*"
+    action: deny
+  - match: "git * push *:refs/tags/*"
+    action: deny
+  - match: "git * push * refs/tags/*"
+    action: deny
+  - match: "git * push refs/tags/*"
+    action: deny
+  - match: "git push :*"
+    action: deny
+  - match: "git push * :*"
+    action: deny
+  - match: "git * push :*"
+    action: deny
+  - match: "git * push * :*"
+    action: deny
+  - match: "git push *^{}*"
+    action: deny
+  - match: "git * push *^{}*"
+    action: deny
+  - match: "git push *://*"
+    action: deny
+  - match: "git * push *://*"
+    action: deny
+  - match: "git push *@*:*"
+    action: deny
+  - match: "git * push *@*:*"
+    action: deny
+  - match: "git *push * +*"
+    action: deny
+  - match: "git *push +*"
+    action: deny
+  # `submodule foreach` and `bisect run` execute a command. A file deny beats
+  # Allow Always. A later argument that contains the same words is denied too.
+  - match: "git *submodule foreach*"
+    action: deny
+  - match: "git *bisect run*"
+    action: deny
+
+  # --- git options that execute a command ---
+  # Allow/ask matching is token-wise, so a wildcard can no longer swallow
+  # `--upload-pack` or `-c` in the middle of an otherwise-allowed command.
+  # These denies stay so the spelled-out forms are deny, not merely ask. They
+  # are still joined-string globs: `git * --upload-pack*` catches that flag in
+  # any position, including behind `-C`. An abbreviated prefix (`--upl`,
+  # `--upload=`, `--co=`) or a grouped short flag (`-qu`, `-qc`) does not match
+  # these globs; the token-wise allow rules refuse it too, so it asks.
+  #
+  # `-c` / `--config` / `--config-env` are denied on every git invocation.
+  # There is no carve-out for combined-diff `git log -c` / `git diff -c` /
+  # `git show -c`. Combined diff stays allow only as the literal `--cc`.
+  # `git commit -c <rev>` (reedit-message) is denied with the rest;
+  # `--reedit-message` and uppercase `git commit -C <rev>` stay ask.
+  # Deny globs have no argv boundaries, so a ` -c` inside a later argument
+  # (a commit subject, a grep) is denied too. `git switch -c <branch>` is the
+  # one carve-out, and it is an exact argv match above `git * -c*`. A commit
+  # subject that contains ` -c` still matches the deny. `git branch -c` (copy)
+  # is not carved out.
+  # The `git config` subcommand is not the `--config` option. It stays ask
+  # except the exec-capable keys denied below.
+  # `--exec` is matched only as a whole flag, `=value`, or a separate
+  # argument, never as a prefix of `--exec-path`. `--exec-path` with a value
+  # (`--exec-path=/dir` or `--exec-path /dir`) runs helpers from that
+  # directory, so those forms are deny, including behind `-C` or a
+  # subcommand. `git * --exec-path=*` already covers `-C`, because deny `*`
+  # spans tokens. A later argument that contains ` --exec-path=` or
+  # ` --exec-path ` is denied too, same as ` -c`. Bare `git --exec-path`
+  # prints the compiled-in path and stays ask. It is not an allow-listed
+  # fetch flag, so `git fetch --exec-path` asks.
+  # `clone -u` is clone's short `--upload-pack`. `push -u` is --set-upstream
+  # and is not denied here. `rebase -x` is the short form of `rebase --exec`
+  # (`git clean -x` is a different flag and stays ask).
+
+  - match: "git --upload-pack*"
+    action: deny
+  - match: "git * --upload-pack*"
+    action: deny
+  - match: "git -C * --upload-pack*"
+    action: deny
+  - match: "git --receive-pack*"
+    action: deny
+  - match: "git * --receive-pack*"
+    action: deny
+  - match: "git -C * --receive-pack*"
+    action: deny
+  - match: "git --exec"
+    action: deny
+  - match: "git --exec=*"
+    action: deny
+  - match: "git --exec *"
+    action: deny
+  - match: "git * --exec"
+    action: deny
+  - match: "git * --exec=*"
+    action: deny
+  - match: "git * --exec *"
+    action: deny
+  - match: "git -C * --exec"
+    action: deny
+  - match: "git -C * --exec=*"
+    action: deny
+  - match: "git -C * --exec *"
+    action: deny
+  # Value forms only. Bare `git --exec-path` has no `=` and no following
+  # argument, so it does not match and stays ask.
+  - match: "git --exec-path=*"
+    action: deny
+  - match: "git --exec-path *"
+    action: deny
+  - match: "git * --exec-path=*"
+    action: deny
+  - match: "git * --exec-path *"
+    action: deny
+  - match: "git rebase -x*"
+    action: deny
+  - match: "git rebase * -x*"
+    action: deny
+  - match: "git -C * rebase -x*"
+    action: deny
+  - match: "git -C * rebase * -x*"
+    action: deny
+  - match: "git clone -u*"
+    action: deny
+  - match: "git clone * -u*"
+    action: deny
+  - match: "git -C * clone -u*"
+    action: deny
+  - match: "git -C * clone * -u*"
+    action: deny
+  # clone/init --template runs the template's hooks. `--temp` is not this
+  # prefix (same as `--upl` vs `--upload-pack`) and stays ask. A later
+  # argument containing ` --template` is denied too, same as ` -c`.
+  - match: "git --template*"
+    action: deny
+  - match: "git * --template*"
+    action: deny
+  - match: "git --config*"
+    action: deny
+  - match: "git * --config*"
+    action: deny
+  - match: "git -C * --config*"
+    action: deny
+  - match: "git -c*"
+    action: deny
+  # Exact argv. Above `git * -c*` so first-match wins. An extra token, or a
+  # branch name that starts with `-`, falls through to the deny.
+  - match: "git switch -c *"
+    action: ask
+  - match: "git -C * switch -c *"
+    action: ask
+  - match: "git * -c*"
+    action: deny
+  - match: "git -C * -c*"
+    action: deny
+
+  # `git config` stays ask, except keys that execute a program or include a
+  # file that can. Git matches keys case-insensitively (`nocase`). No space
+  # before `config`: `git * config` misses bare `git config`, and `*config`
+  # still matches `git -C <path> config` with or without --global/--local/--add.
+  # A recognized read is not denied: `--get`, `--get-regexp`, `--list`, `-l`,
+  # or one key and no value (`git config --global KEY`). `--add`, `--unset`,
+  # `set`, and `KEY value` stay deny. `git config --get --add KEY evil` is a
+  # write because the add wins. `core.fsmonitor` is two rules so
+  # `core.fsmonitorHookVersion` (a protocol number) stays ask. A later argument
+  # that contains the same text (a commit subject with `config alias.`) is
+  # denied, same as ` -c`, because that command is not `git config`.
+  # `core.pager` and `*.textconv` are already denied below. `*pager.*` is a
+  # different key (`pager.log`); it does not match `core.pager`.
+  - match: "git *config *core.fsmonitor *"
+    action: deny
+    nocase: true
+  - match: "git *config *core.fsmonitor"
+    action: deny
+    nocase: true
+  - match: "git *config *core.hookspath*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.sshcommand*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.gitproxy*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.pager*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.editor*"
+    action: deny
+    nocase: true
+  - match: "git *config *sequence.editor*"
+    action: deny
+    nocase: true
+  - match: "git *config *diff.external*"
+    action: deny
+    nocase: true
+  - match: "git *config *.textconv*"
+    action: deny
+    nocase: true
+  - match: "git *config *filter.*"
+    action: deny
+    nocase: true
+  - match: "git *config *merge.*.driver*"
+    action: deny
+    nocase: true
+  - match: "git *config *credential.helper*"
+    action: deny
+    nocase: true
+  - match: "git *config *.uploadpack*"
+    action: deny
+    nocase: true
+  - match: "git *config *.receivepack*"
+    action: deny
+    nocase: true
+  - match: "git *config *alias.*"
+    action: deny
+    nocase: true
+  - match: "git *config *include.path*"
+    action: deny
+    nocase: true
+  - match: "git *config *includeif.*"
+    action: deny
+    nocase: true
+  # More keys that run a program, a hook, or a remote helper. Same shape:
+  # `*config` so --global / --add / -C still match, nocase because git folds
+  # the key. Gets and unsets are deny too. `credential.helper` (above) does
+  # not match a URL-scoped helper (`credential.https://x.helper`); that is
+  # `credential.*.helper`. `protocol.allow` does not match
+  # `protocol.ext.allow` (the extra dot); both are listed. `gpg.program`
+  # and `gpg.*.program` are the same split. `filter.*` and `merge.*.driver`
+  # are already denied above. `remote.*.url` and `remote.*.pushurl` are any
+  # value: a remote change is ask via `git remote`, and config must not
+  # sneak past that. `*.uploadpack*` (above) only matches a key with a dot
+  # before `uploadpack`, so `uploadpack.packObjectsHook` is its own rule.
+  - match: "git *config *diff.*.command*"
+    action: deny
+    nocase: true
+  - match: "git *config *protocol.*.allow*"
+    action: deny
+    nocase: true
+  - match: "git *config *protocol.allow*"
+    action: deny
+    nocase: true
+  - match: "git *config *init.templatedir*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.askpass*"
+    action: deny
+    nocase: true
+  - match: "git *config *gpg.program*"
+    action: deny
+    nocase: true
+  - match: "git *config *gpg.*.program*"
+    action: deny
+    nocase: true
+  - match: "git *config *credential.*.helper*"
+    action: deny
+    nocase: true
+  - match: "git *config *url.*.insteadof*"
+    action: deny
+    nocase: true
+  - match: "git *config *url.*.pushinsteadof*"
+    action: deny
+    nocase: true
+  - match: "git *config *remote.*.pushurl*"
+    action: deny
+    nocase: true
+  - match: "git *config *remote.*.url*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.worktree*"
+    action: deny
+    nocase: true
+  - match: "git *config *uploadpack.packobjectshook*"
+    action: deny
+    nocase: true
+  # `submodule.update` runs a command. `submodule.<name>.update` is the same
+  # key with a name between the dots, so both shapes are listed.
+  - match: "git *config *submodule.update*"
+    action: deny
+    nocase: true
+  - match: "git *config *submodule.*.update*"
+    action: deny
+    nocase: true
+  # `pager.<cmd>` runs that pager. `core.pager` is the rule above; this one
+  # needs a dot after `pager`.
+  - match: "git *config *pager.*"
+    action: deny
+    nocase: true
+  - match: "git *config *difftool.*.cmd*"
+    action: deny
+    nocase: true
+  - match: "git *config *mergetool.*.cmd*"
+    action: deny
+    nocase: true
+  # `sendemail.sendmailCmd` and any other sendemail key whose name contains
+  # `cmd`. The match is case-insensitive.
+  - match: "git *config *sendemail.*cmd*"
+    action: deny
+    nocase: true
+  - match: "git *config *core.alternaterefscommand*"
+    action: deny
+    nocase: true
+  - match: "git *config *remote.*.vcs*"
+    action: deny
+    nocase: true
+  - match: "git *config *interactive.difffilter*"
+    action: deny
+    nocase: true
+
+  # ext:: is a transport that runs a command. `protocol.ext.allow` (above)
+  # arms it. The engine denies it on URL arguments (clone, fetch, pull,
+  # push, ls-remote, remote add/set-url, submodule add/set-url) before any
+  # allow, including `git fetch **` and a hand-installed copy of that rule.
+  # A commit message or a log search is not a URL. These two rules are the
+  # file form of remote add / set-url.
+  - match: "git remote add * ext::*"
+    action: deny
+  - match: "git remote set-url * ext::*"
+    action: deny
+
+  # --- GitHub destruction ---
+  - match: "gh repo delete*"
+    action: deny
+  - match: "gh secret delete*"
+    action: deny
+  - match: "gh release delete*"
+    action: deny
+
+  # --- database destruction (case-sensitive: cover common casings) ---
+  - match: "*DROP DATABASE*"
+    action: deny
+  - match: "*drop database*"
+    action: deny
+  - match: "*DROP SCHEMA*"
+    action: deny
+  - match: "*drop schema*"
+    action: deny
+  - match: "*TRUNCATE *"
+    action: deny
+  - match: "*TRUNCATE\t*"
+    action: deny
+  - match: "*TRUNCATE\n*"
+    action: deny
+  - match: "*TRUNCATE/\\**"
+    action: deny
+  - match: "*truncate *"
+    action: deny
+  - match: "*truncate\t*"
+    action: deny
+  - match: "*truncate\n*"
+    action: deny
+  - match: "*truncate/\\**"
+    action: deny
+  - match: "dropdb*"
+    action: deny
+  - match: "mix ecto.reset*"
+    action: deny
+  - match: "mix ecto.drop*"
+    action: deny
+
+  # --- docker destruction ---
+  - match: "docker system prune*"
+    action: deny
+  - match: "docker volume prune*"
+    action: deny
+  - match: "docker volume rm*"
+    action: deny
+  - match: "docker image prune*"
+    action: deny
+
+  # --- registry / package publish (credentialed, irreversible) ---
+  - match: "npm publish*"
+    action: deny
+  - match: "gem push*"
+    action: deny
+  - match: "cargo publish*"
+    action: deny
+
+  # --- cloud destruction ---
+  - match: "aws *s3 rm*"
+    action: deny
+  - match: "aws *s3 rb*"
+    action: deny
+  - match: "aws *ec2 terminate-instances*"
+    action: deny
+  - match: "aws *s3api delete-*"
+    action: deny
+  - match: "aws *--endpoint-url*"
+    action: deny
+  - match: "aws *--debug*"
+    action: deny
+  - match: "aws *--profile*"
+    action: deny
+  - match: "composio-api * *..*"
+    action: deny
+  - match: "rwx logs **"
+    action: deny
+    argv: true
+    message: "use --output /srv/agent/... (rwx logs and rwx artifacts download write a file; the path must be under /srv/agent with no ..)"
+  - match: "rwx artifacts download **"
+    action: deny
+    argv: true
+    message: "use --output /srv/agent/... (rwx logs and rwx artifacts download write a file; the path must be under /srv/agent with no ..)"
+  - match: "rwx logs*..*"
+    action: deny
+    message: "use --output /srv/agent/... (a .. in the path is refused)"
+  - match: "rwx artifacts download*..*"
+    action: deny
+    message: "use --output /srv/agent/... (a .. in the path is refused)"
+  - match: "badger *--endpoint*"
+    action: deny
+  - match: "badger *--config*"
+    action: deny
+
+  # --- EA hard-stops ---
+  - match: "himalaya folder purge*"
+    action: deny
+  - match: "*omnifocus.js delete-project*"
+    action: deny
+  - match: "gog drive delete * --permanent*"
+    action: deny
+  - match: "gog drive empty-trash*"
+    action: deny
+
+  # --- secrets / credential mechanism destruction ---
+  - match: "op item delete*"
+    action: deny
+  - match: "op document delete*"
+    action: deny
+  - match: "op vault delete*"
+    action: deny
+
+  - match: "gh repo clone * -- *"
+    action: ask
+  - match: "gh api -X GET * -X *"
+    action: ask
+  - match: "gh api -X GET * --method *"
+    action: ask
+  - match: "gh api --method GET * -X *"
+    action: ask
+  - match: "gh api --method GET * --method *"
+    action: ask
+  - match: "aws *ssm get-parameter* **"
+    action: ask
+  - match: "aws *secretsmanager get-secret-value* **"
+    action: ask
+  - match: "aws *kms decrypt* **"
+    action: ask
+  - match: "aws *sts assume-role* **"
+    action: ask
+  - match: "aws *sts get-session-token* **"
+    action: ask
+  - match: "aws *ecr get-login-password* **"
+    action: ask
+  - match: "aws *ecr get-authorization-token* **"
+    action: ask
+  - match: "aws *ec2 get-password-data* **"
+    action: ask
+  - match: "aws *iam get-credential-report* **"
+    action: ask
+  - match: "aws *s3api get-object* **"
+    action: ask
+  - match: "aws *s3 cp* **"
+    action: ask
+  - match: "aws *s3 sync* **"
+    action: ask
+  - match: "aws *s3 mv* **"
+    action: ask
+  - match: "aws *s3api put-* **"
+    action: ask
+  - match: "aws * *get-authorization-token* **"
+    action: ask
+  - match: "aws *eks get-token* **"
+    action: ask
+  - match: "aws *sso get-role-credentials* **"
+    action: ask
+  - match: "aws *lightsail get-* **"
+    action: ask
+  - match: "aws *cognito-identity get-* **"
+    action: ask
+  - match: "aws *ecr-public get-login-password* **"
+    action: ask
+  - match: "aws *iam get-account-authorization-details* **"
+    action: ask
+  - match: "aws *lambda get-function* **"
+    action: ask
+  - match: "aws *redshift get-cluster-credentials* **"
+    action: ask
+  - match: "aws *redshift-serverless get-credentials* **"
+    action: ask
+  - match: "aws *sts get-federation-token* **"
+    action: ask
+  - match: "aws *gamelift get-instance-access* **"
+    action: ask
+  - match: "aws *ec2 describe-vpn-connections* **"
+    action: ask
+  - match: "aws *ec2 describe-bundle-tasks* **"
+    action: ask
+  - match: "aws *ec2 describe-conversion-tasks* **"
+    action: ask
+  - match: "aws *iam list-virtual-mfa-devices* **"
+    action: ask
+  - match: "aws *cloudfront list-distributions* **"
+    action: ask
+  - match: "aws *cloudfront get-distribution* **"
+    action: ask
+  # Credentials in the output: VPN pre-shared keys, bundle upload signatures,
+  # Verified Access and ALB OIDC client secrets. The --filters forms must ask
+  # here because `aws * describe-* --filters *` below would allow them.
+  - match: "aws *ec2 describe-vpn-connections* --filters *"
+    action: ask
+  - match: "aws *ec2 describe-bundle-tasks* --filters *"
+    action: ask
+  - match: "aws *ec2 describe-verified-access-trust-providers* **"
+    action: ask
+  - match: "aws *ec2 describe-verified-access-trust-providers* --filters *"
+    action: ask
+  - match: "aws *elbv2 describe-listeners* **"
+    action: ask
+  - match: "aws *elbv2 describe-rules* **"
+    action: ask
+  # Credentials in list/get output: Lambda environment variables, Glue
+  # connection passwords (HidePassword defaults to false), Amplify basic auth.
+  - match: "aws *lambda list-functions* **"
+    action: ask
+  - match: "aws *glue get-connections* **"
+    action: ask
+  - match: "aws *amplify list-apps* **"
+    action: ask
+
+
+  # ===========================================================================
+  # TIER 2 — ALLOW (reads / non-destructive, autonomous). Examples to extend.
+  # ===========================================================================
+  # --- shell reads ---
+  - match: "echo **"
+    action: allow
+  - match: "ls **"
+    action: allow
+  # -l and -a are listing formats. ** refuses a later option.
+  - match: "ls -la **"
+    action: allow
+  - match: "cat **"
+    action: allow
+
+  # --- git: read-only (-C dual-form) ---
+  # `**` is positional argv only. Flags that used to hide in the trailing `*`
+  # are listed after this block when they are the read-only forms it was
+  # written for (`--all`, `--prune`, combined-diff `--cc`).
+  - match: "git status **"
+    action: allow
+  - match: "git -C * status **"
+    action: allow
+  - match: "git log **"
+    action: allow
+  - match: "git -C * log **"
+    action: allow
+
+  # --- gh: read-only subcommands (never bare gh*) ---
+  - match: "gh pr list **"
+    action: allow
+    creds: ["GH_TOKEN"]
+    profiles: ["personal"]
+  - match: "gh pr view **"
+    action: allow
+    creds: ["GH_TOKEN"]
+    profiles: ["personal"]
+  - match: "gh pr diff **"
+    action: allow
+    creds: ["GH_TOKEN"]
+    profiles: ["personal"]
+
+  # --- aws: read-only. (s3 cp REMOVED from allow — s3->s3 exfil; now ask.) ---
+  - match: "aws sts get-caller-identity **"
+    action: allow
+    creds: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
+  - match: "aws s3 ls **"
+    action: allow
+    creds: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
+  # List only. The bucket is one non-option token. rm is a different subcommand.
+  - match: "aws s3 ls * --recursive"
+    action: allow
+    creds: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
+  - match: "aws s3api list-* **"
+    action: allow
+
+  # ===========================================================================
+  # Everything else asks: `default` is ask, so a command that misses every
+  # allow above waits for a human. Keep writes (git push, gh pr create, psql,
+  # npm install, aws s3 cp, sudo) off the allow list.
+  # ===========================================================================
+
+# ── AWS profiles ────────────────────────────────────────────────────────────
+# Gated SEPARATELY from the command rules above, matched EXACTLY, and the
+# stricter of the two decisions wins. A profile that is not listed here is
+# denied outright — silence never grants. Wildcards are a lint error.
+aws_profiles:
+  example-ro: allow
+  example-rw: ask

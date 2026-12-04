@@ -1,0 +1,22 @@
+# Install to /etc/systemd/system/broker-web.service (as root), then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now broker-web
+# Runs the web app as operator. See docs/web-setup.md for the env file and first start.
+[Unit]
+Description=the-broker web app (own tsnet node)
+After=network-online.target the-broker.service tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=operator
+WorkingDirectory=/home/operator/the-broker
+EnvironmentFile=/home/operator/.config/broker-web/env
+ExecStart=/home/operator/the-broker/bin/broker-web serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

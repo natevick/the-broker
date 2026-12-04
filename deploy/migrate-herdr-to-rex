@@ -1,0 +1,745 @@
+#!/usr/bin/env python3
+"""Move idle Claude Code sessions from herdr panes into rex blocks.
+
+Run it as the account that owns the sessions. With no flags it prints the plan
+and changes nothing. With --run it takes one pane at a time:
+
+  1. reads the Claude session id from ~/.claude/sessions/<pid>.json (read only)
+  2. stops that Claude with SIGTERM and waits for it to exit
+  3. creates a rex block in the same directory and starts
+     `claude --resume <id>` in it through broker-rex
+  4. confirms broker-rex lists the block as a claude agent
+     (with --trust-folder it also answers Yes when Claude asks whether it
+     trusts the folder, which it does for a home directory on every start)
+  5. on failure, finds out where the session is: it stays in rex if it is
+     running there, otherwise it is resumed in its herdr pane again and
+     checked there; then the run stops
+
+The conversation carries over. Terminal scrollback does not. See docs/rex.md.
+"""
+
+import argparse
+import contextlib
+import fcntl
+import json
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+QUIET = {"idle", "done"}
+NAME_MAX = 128
+RESUME_FLAGS = {"-r", "--resume"}
+CONTINUE_FLAGS = {"-c", "--continue"}
+# The only arguments --allow-args carries over, and whether each takes a value.
+# Anything else (a prompt, --print, --session-id, --fork-session, a subcommand)
+# would change what the resumed session does, so such a session is skipped.
+CARRIED_FLAGS = {
+    "--dangerously-skip-permissions": False, "--allow-dangerously-skip-permissions": False,
+    "--verbose": False, "--ide": False, "--chrome": False, "--no-chrome": False,
+    "--model": True, "--permission-mode": True, "--settings": True, "--effort": True, "--name": True, "-n": True,
+}
+SHELLS = {"sh", "bash", "zsh", "fish", "dash", "ksh", "csh", "tcsh", "nu", "elvish", "xonsh"}
+SETTLE = 3  # seconds a just-started Claude must stay up before it counts as running
+
+
+class Fail(Exception):
+    pass
+
+
+@dataclass
+class Tools:
+    herdr: str
+    rex: str
+    adapter: str
+    claude: str
+    rex_server: str
+    sessions_dir: Path
+    state_path: Path
+    exit_wait: float
+    start_wait_ms: int
+    allow_args: bool
+    trust_folder: bool
+
+    def rex_argv(self, *args):
+        base = [self.rex, "--autostart=false"]
+        if self.rex_server:
+            base += ["-S", self.rex_server]
+        return base + list(args)
+
+    def adapter_env(self, config=None):
+        env = dict(os.environ)
+        if self.rex_server.startswith("unix://"):
+            env["BROKER_REX_SOCKET"] = self.rex_server[len("unix://"):]
+        if config:
+            env["BROKER_REX_CONFIG"] = config
+        return env
+
+
+@dataclass
+class Item:
+    pane: str
+    workspace: str
+    label: str
+    title: str
+    status: str
+    pid: int = 0
+    started: str = ""
+    argv0: str = "claude"
+    session: str = ""
+    cwd: str = ""
+    extra: list = field(default_factory=list)
+    skip: str = ""
+
+
+def run(argv, env=None, timeout=30):
+    try:
+        return subprocess.run(argv, env=env, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        raise Fail(f"{argv[0]}: not found")
+    except subprocess.TimeoutExpired:
+        raise Fail(f"{shlex.join(argv[:4])} … did not answer in {timeout:g}s")
+
+
+def run_json(argv, env=None, timeout=30):
+    done = run(argv, env=env, timeout=timeout)
+    if done.returncode != 0:
+        raise Fail(f"{shlex.join(argv[:4])} … failed: {one_line(done.stderr or done.stdout)}")
+    try:
+        return json.loads(done.stdout)
+    except ValueError:
+        raise Fail(f"{shlex.join(argv[:4])} … did not print JSON: {one_line(done.stdout)}")
+
+
+def one_line(text, limit=300):
+    return " ".join(text.split())[:limit]
+
+
+def error_code(stderr):
+    try:
+        return str(json.loads(stderr.strip())["error"]["code"])
+    except (ValueError, KeyError, TypeError):
+        return ""
+
+
+def proc_start(pid):
+    """The start time of a running process, or "" when it is gone or a zombie."""
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+    except OSError:
+        return ""
+    fields = stat.rsplit(")", 1)[1].split()
+    return "" if fields[0] == "Z" else fields[19]
+
+
+def proc_argv(pid):
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return []
+    return [part.decode("utf-8", "replace") for part in raw.split(b"\0") if part]
+
+
+def alive(pid, started):
+    return started != "" and proc_start(pid) == started
+
+
+def carried_args(argv):
+    """The arguments to keep when the session is started again with --resume."""
+    kept, rest = [], list(argv[1:])
+    while rest:
+        arg = rest.pop(0)
+        if arg in CONTINUE_FLAGS:
+            continue
+        if arg in RESUME_FLAGS:
+            if rest and not rest[0].startswith("-"):
+                rest.pop(0)
+            continue
+        if arg.startswith("--resume="):
+            continue
+        kept.append(arg)
+    return kept
+
+
+def uncarried(extra):
+    """The first argument --allow-args will not carry over, or "" when all of them are safe."""
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for arg in extra for ch in arg):
+        return "an argument with a control character"
+    rest = list(extra)
+    while rest:
+        arg = rest.pop(0)
+        flag, has_value, _ = arg.partition("=")
+        if flag not in CARRIED_FLAGS or (has_value and not CARRIED_FLAGS[flag]):
+            return arg
+        if CARRIED_FLAGS[flag] and not has_value:
+            if not rest:
+                return arg
+            rest.pop(0)
+    return ""
+
+
+def read_session(tools, pid):
+    path = tools.sessions_dir / f"{pid}.json"
+    try:
+        record = json.loads(path.read_text())
+    except OSError:
+        raise Fail(f"no Claude session record at {path}")
+    except ValueError:
+        raise Fail(f"{path} is not JSON")
+    session, cwd, started = str(record.get("sessionId", "")), str(record.get("cwd", "")), proc_start(pid)
+    if record.get("pid") != pid or not started or str(record.get("procStart", "")) != started:
+        raise Fail(f"{path} belongs to an earlier process with the same pid")
+    if not UUID.match(session):
+        raise Fail(f"{path} has no usable sessionId")
+    if not os.path.isabs(cwd) or not os.path.isdir(cwd) or not os.access(cwd, os.R_OK | os.X_OK):
+        raise Fail(f"{path} names a directory that does not exist or cannot be entered: {cwd!r}")
+    return session, cwd, str(record.get("status", "")), started
+
+
+def herdr_claude_pid(tools, pane):
+    procs = herdr_foreground(tools, pane)
+    pids = [p["pid"] for p in procs if isinstance(p.get("pid"), int) and (tools.sessions_dir / f"{p['pid']}.json").exists()]
+    if len(pids) != 1:
+        raise Fail("could not find exactly one Claude process in the foreground")
+    return pids[0]
+
+
+def inspect(tools, row, labels):
+    item = Item(
+        pane=str(row.get("pane_id", "")),
+        workspace=str(row.get("workspace_id", "")),
+        label=labels.get(str(row.get("workspace_id", "")), ""),
+        title=str(row.get("terminal_title_stripped", "")),
+        status=str(row.get("agent_status", "")),
+    )
+    if item.status not in QUIET:
+        item.skip = f"herdr says it is {item.status or 'in an unknown state'}, not idle"
+        return item
+    try:
+        item.pid = herdr_claude_pid(tools, item.pane)
+        item.session, item.cwd, recorded, item.started = read_session(tools, item.pid)
+    except Fail as err:
+        item.skip = str(err)
+        return item
+    if recorded != "idle":
+        item.skip = f"Claude records itself as {recorded or 'in an unknown state'}, not idle"
+        return item
+    argv = proc_argv(item.pid)
+    if not argv or os.path.basename(argv[0]) != "claude":
+        item.skip = f"pid {item.pid} is not a claude process"
+        return item
+    item.argv0, item.extra = argv[0], carried_args(argv)
+    refused = uncarried(item.extra)
+    if refused:
+        item.skip = f"started with arguments this script will not carry over ({shlex.join(item.extra)}; stopped at {refused}); move it by hand"
+    elif item.extra and not tools.allow_args:
+        item.skip = f"started with extra arguments ({shlex.join(item.extra)}); pass --allow-args to carry them over as they are"
+    return item
+
+
+def survey(tools, only):
+    agents = run_json([tools.herdr, "agent", "list"]).get("result", {}).get("agents", [])
+    spaces = run_json([tools.herdr, "workspace", "list"]).get("result", {}).get("workspaces", [])
+    labels = {str(w.get("workspace_id", "")): str(w.get("label", "")) for w in spaces}
+    rows = [a for a in agents if a.get("agent") == "claude" and (not only or a.get("pane_id") in only)]
+    missing = sorted(set(only) - {a.get("pane_id") for a in rows})
+    if missing:
+        raise Fail(f"no claude agent in herdr pane {', '.join(missing)}")
+    return [inspect(tools, row, labels) for row in rows]
+
+
+def resume_command(program, item):
+    """The shell command that resumes the session. program is a shell fragment and is used as given."""
+    return " ".join([program, "--resume", item.session] + [shlex.quote(a) for a in item.extra])
+
+
+def by_hand(item):
+    """What to type, in any shell, to get the session back."""
+    return f"cd {shlex.quote(item.cwd)} && {resume_command(shlex.quote(item.argv0), item)}"
+
+
+def show(items):
+    ready = [i for i in items if not i.skip]
+    for i in ready:
+        print(f"  {i.pane:<9} {i.label or '-':<18} {i.status:<5} {i.session}  {i.cwd}  {i.title}")
+    skipped = [i for i in items if i.skip]
+    if skipped:
+        print("\nskipped:")
+        for i in skipped:
+            print(f"  {i.pane:<9} {i.label or '-':<18} {i.title}\n            {i.skip}")
+    return ready
+
+
+def preflight(tools):
+    """Everything that can be checked before a Claude is stopped."""
+    if tools.rex_server and not tools.rex_server.startswith("unix://"):
+        raise Fail("--rex-server must be a unix:// address, so that rex and broker-rex use the same server")
+    if not 1000 <= tools.start_wait_ms <= 300000:
+        raise Fail("--start-wait must be between 1 and 300 seconds")
+    if tools.exit_wait <= 0:
+        raise Fail("--exit-wait must be more than 0 seconds")
+    if not tools.claude.strip() or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in tools.claude):
+        raise Fail("--claude must be one line of shell with no control characters")
+    version = run(tools.rex_argv("version"))
+    if version.returncode != 0 or not version.stdout.startswith("rex "):
+        raise Fail(f"{tools.rex} is not the rex terminal multiplexer: {one_line(version.stdout + version.stderr, 120)}")
+    adapter = run([tools.adapter, "--version"], env=tools.adapter_env())
+    if adapter.returncode != 0 or not adapter.stdout.startswith("broker-rex "):
+        raise Fail(f"{tools.adapter} cannot reach the rex server: {one_line(adapter.stdout + adapter.stderr, 200)}")
+    seen = run_json([tools.adapter, "workspace", "list"], env=tools.adapter_env()).get("result", {}).get("workspaces", [])
+    if {str(w.get("workspace_id", "")) for w in seen} != rex_sessions(tools):
+        raise Fail(f"{tools.rex} and {tools.adapter} do not list the same sessions, so they are not talking to the same rex server")
+
+
+def load_state(tools):
+    """Reads the record of earlier runs and takes the lock that keeps two runs apart."""
+    tools.state_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    lock = open(tools.state_path.parent / "herdr-migration.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise Fail("another migrate-herdr-to-rex run is in progress")
+    state = {}
+    if tools.state_path.exists():
+        try:
+            state = json.loads(tools.state_path.read_text())
+        except (OSError, ValueError) as err:
+            raise Fail(f"cannot read the record of earlier runs at {tools.state_path} ({err}); move it aside and run again")
+        spaces, moved = (state.get("workspaces", {}), state.get("migrated", [])) if isinstance(state, dict) else (None, None)
+        if not isinstance(spaces, dict) or not all(isinstance(v, str) for v in spaces.values()) or not isinstance(moved, list):
+            raise Fail(f"{tools.state_path} is not a migration record; move it aside and run again")
+    state.setdefault("workspaces", {})
+    state.setdefault("migrated", [])
+    state["lock"] = lock
+    return state
+
+
+def workspace_key(item):
+    # herdr reuses workspace ids after a restart, so the label is part of the key.
+    return f"{item.workspace} {item.label}"
+
+
+def record_move(tools, state, item, block, session):
+    state["workspaces"][workspace_key(item)] = session
+    if not any(isinstance(m, dict) and m.get("rex_block") == block for m in state["migrated"]):
+        state["migrated"].append({
+            "herdr_pane": item.pane, "rex_block": block, "rex_session": session, "claude_session": item.session,
+            "cwd": item.cwd, "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        })
+    save_state(tools, state)
+
+
+def save_state(tools, state):
+    tools.state_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, tmp = tempfile.mkstemp(dir=tools.state_path.parent, prefix=".migration-")
+    try:
+        with os.fdopen(fd, "w") as out:
+            json.dump({k: v for k, v in state.items() if k != "lock"}, out, indent=1)
+        os.replace(tmp, tools.state_path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+def rex_sessions(tools):
+    listed = run_json(tools.rex_argv("ls", "--json")).get("sessions") or []
+    return {str(s.get("session_id", "")) for s in listed}
+
+
+def stop_claude(tools, item):
+    """Sends SIGTERM to the Claude that was inspected, and to nothing else, then waits for it to exit."""
+    try:
+        fd = os.pidfd_open(item.pid)
+    except OSError:
+        raise Fail("its Claude process is already gone; nothing was changed")
+    try:
+        # The descriptor pins the process: if the pid was reused since the
+        # inspection the start time differs and nothing is signalled.
+        if proc_start(item.pid) != item.started:
+            raise Fail("its Claude process is already gone; nothing was changed")
+        try:
+            signal.pidfd_send_signal(fd, signal.SIGTERM)
+        except ProcessLookupError:
+            raise Fail("its Claude process is already gone; nothing was changed")
+    finally:
+        os.close(fd)
+    deadline = time.monotonic() + tools.exit_wait
+    try:
+        while alive(item.pid, item.started):
+            if time.monotonic() > deadline:
+                raise Fail(
+                    f"Claude (pid {item.pid}) did not exit within {tools.exit_wait:g}s of SIGTERM. "
+                    f"Nothing was started in rex. Look at herdr pane {item.pane}; if it has exited since, "
+                    f"resume it with: {by_hand(item)}"
+                )
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        print(f"    interrupted after SIGTERM was sent to Claude in herdr pane {item.pane}. Nothing was started in rex.")
+        print(f"    If it has exited, resume it with: {by_hand(item)}")
+        raise
+
+
+def new_block(tools, item, state):
+    """Returns (block, session, created_session) for a new rex terminal."""
+    session = state["workspaces"].get(workspace_key(item), "")
+    if session and session in rex_sessions(tools):
+        made = run_json(tools.rex_argv("window", "new", "-s", session, "-c", item.cwd, "--focus=false", "--json"))
+        blocks = made.get("block_ids") or []
+        if len(blocks) != 1:
+            raise Fail(f"rex made a window without one terminal: {one_line(json.dumps(made))}")
+        return blocks[0], session, False
+    argv = [tools.adapter, "workspace", "create", "--cwd", item.cwd, "--no-focus"]
+    if item.label:
+        argv += ["--label", item.label]
+    root = run_json(argv, env=tools.adapter_env()).get("result", {}).get("root_pane", {})
+    block, session = str(root.get("pane_id", "")), str(root.get("workspace_id", ""))
+    if not block or not session:
+        raise Fail(f"broker-rex created no terminal: {one_line(json.dumps(root))}")
+    return block, session, True
+
+
+def require_cwd(tools, item, block):
+    """rex opens a terminal somewhere else when it cannot enter the directory. Claude must not start there."""
+    want, seen = os.path.realpath(item.cwd), []
+    deadline = time.monotonic() + 10
+    while True:
+        info = run_json([tools.adapter, "pane", "process-info", "--pane", block], env=tools.adapter_env())
+        procs = info.get("result", {}).get("process_info", {}).get("foreground_processes", [])
+        seen = [str(p.get("cwd", "")) for p in procs]
+        if seen and all(cwd and os.path.realpath(cwd) == want for cwd in seen):
+            return
+        if time.monotonic() > deadline:
+            raise Fail(f"rex opened the terminal in {', '.join(seen) or 'an unknown directory'} instead of {item.cwd}")
+        time.sleep(0.3)
+
+
+def drop_block(tools, block, session, created_session):
+    """Removes a rex terminal this run made. Returns whether it is gone."""
+    argv = tools.rex_argv("kill", session) if created_session else tools.rex_argv("block", "close", "-s", session, block)
+    try:
+        done = run(argv)
+    except Fail as err:
+        print(f"    note: could not remove the unused rex terminal {block}: {err}")
+        return False
+    if done.returncode != 0:
+        print(f"    note: could not remove the unused rex terminal {block}: {one_line(done.stderr)}")
+    return done.returncode == 0
+
+
+def block_name(item):
+    """A label for the rex block that broker-rex accepts: one line, no control characters, no leading dash."""
+    text = item.title or item.label or "claude"
+    text = "".join(" " if ord(ch) < 0x20 or 0x7F <= ord(ch) <= 0x9F else ch for ch in text)
+    return " ".join(text.split())[:NAME_MAX].lstrip("- ") or "claude"
+
+
+def listed_status(tools, block):
+    agents = run_json([tools.adapter, "agent", "list"], env=tools.adapter_env()).get("result", {}).get("agents", [])
+    for row in agents:
+        if row.get("pane_id") == block and row.get("agent") == "claude":
+            return str(row.get("agent_status", "unknown"))
+    return ""
+
+
+def start_in_rex(tools, item, block):
+    with tempfile.TemporaryDirectory(prefix="herdr-to-rex-") as tmp:
+        config = os.path.join(tmp, "config.json")
+        fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as out:
+            json.dump({"agent_commands": {"claude": resume_command(tools.claude, item)}}, out)
+        argv = [tools.adapter, "agent", "start", block_name(item), "--kind", "claude", "--pane", block, "--timeout", str(tools.start_wait_ms)]
+        started = run(argv, env=tools.adapter_env(config), timeout=tools.start_wait_ms / 1000 + 20)
+    code = error_code(started.stderr) if started.returncode != 0 else ""
+    if code == "agent_not_started":
+        raise Fail(f"claude did not start in rex: {one_line(started.stderr)}")
+    deadline = time.monotonic() + 15
+    while True:
+        status = listed_status(tools, block)
+        if status and code:
+            # broker-rex did not see Claude become ready, so one sighting is
+            # not enough: a Claude that prints an error and exits is listed too.
+            time.sleep(SETTLE)
+            status = listed_status(tools, block)
+            if not status:
+                raise Fail(f"claude started in rex and exited again ({code})")
+        if status:
+            return status
+        if time.monotonic() > deadline:
+            raise Fail(f"broker-rex does not list {block} as a claude agent ({code or one_line(started.stderr) or 'no error reported'})")
+        time.sleep(0.5)
+
+
+TRUST_YES = "Yes, I trust this folder"
+TRUST_NO = "No, exit"
+
+
+def trust_choice(screen):
+    """Which answer Claude's folder-trust question has selected: "yes", "no" or "" when it is not on screen."""
+    lines = [line.strip() for line in screen.splitlines() if line.strip()]
+    yes = [n for n, line in enumerate(lines) if line.endswith(TRUST_YES)]
+    no = [n for n, line in enumerate(lines) if line.endswith(TRUST_NO)]
+    if not yes or not no or len(lines) - max(yes[-1], no[-1]) > 4:
+        return ""
+    if lines[yes[-1]].startswith("❯"):
+        return "yes"
+    return "no" if lines[no[-1]].startswith("❯") else ""
+
+
+def screen_of(tools, session, block):
+    """The block's screen text, or None when rex could not read it.
+
+    Every rex command here names the session as well as the block: run from
+    inside a rex terminal, rex looks a bare block id up in that terminal's
+    own session only.
+    """
+    try:
+        done = run(tools.rex_argv("capture", "-s", session, "-b", block))
+    except Fail:
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def wait_choice(tools, session, block, want, seconds):
+    deadline = time.monotonic() + seconds
+    while True:
+        if trust_choice(screen_of(tools, session, block) or "") == want:
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.25)
+
+
+def answer_trust(tools, session, block):
+    """Answers Yes to the folder-trust question, and to nothing else.
+
+    Enter is pressed only after a fresh read of the screen shows Yes selected.
+    Returns the agent's status afterwards; raises Fail if Claude exited.
+    """
+    if trust_choice(screen_of(tools, session, block) or "") != "no":
+        return "blocked"
+    try:
+        run(tools.rex_argv("send", "-s", session, "-b", block, "\x1b[B"))
+        if not wait_choice(tools, session, block, "yes", 3):
+            return "blocked"
+        run(tools.rex_argv("send", "-s", session, "-b", block, "\r"))
+    except Fail as err:
+        print(f"    note: could not answer the folder-trust question: {err}")
+        return "blocked"
+    deadline = time.monotonic() + 20
+    while True:
+        time.sleep(0.5)
+        status = listed_status(tools, block)
+        if not status:
+            raise Fail("Claude exited in rex right after the folder-trust question was answered")
+        if status != "blocked":
+            print(f"    answered Yes to the folder-trust question; now {status}")
+            return status
+        if time.monotonic() > deadline:
+            return "blocked"
+
+
+def herdr_foreground(tools, pane):
+    info = run_json([tools.herdr, "pane", "process-info", "--pane", pane])
+    return info.get("result", {}).get("process_info", {}).get("foreground_processes", [])
+
+
+def resumed_in_herdr(tools, item):
+    """(pid, start time) of the process in the pane that carries this session's --resume id, or None."""
+    for proc in herdr_foreground(tools, item.pane):
+        pid = proc.get("pid")
+        argv = proc_argv(pid) if isinstance(pid, int) else []
+        if "--resume" in argv and item.session in argv:
+            return pid, proc_start(pid)
+    return None
+
+
+def put_back(tools, item):
+    """Resumes the session in its herdr pane and says, truthfully, how that went."""
+    hand = f"Resume it by hand: {by_hand(item)}"
+    try:
+        names = [os.path.basename(str(p.get("name", ""))).lstrip("-") for p in herdr_foreground(tools, item.pane)]
+        if not names or any(name not in SHELLS for name in names):
+            return f"herdr pane {item.pane} is not at a shell prompt ({', '.join(names) or 'nothing there'}), so nothing was typed into it. {hand}"
+        done = run([tools.herdr, "pane", "run", item.pane, by_hand(item)])
+        if done.returncode != 0:
+            return f"could not resume it in herdr pane {item.pane} either ({one_line(done.stderr)}). {hand}"
+        deadline = time.monotonic() + tools.start_wait_ms / 1000
+        while True:
+            found = resumed_in_herdr(tools, item)
+            if found:
+                break
+            if time.monotonic() > deadline:
+                return f"typed the resume command into herdr pane {item.pane} but did not see Claude start there. Look at that pane. {hand}"
+            time.sleep(0.5)
+        time.sleep(SETTLE)
+        if not alive(*found):
+            return f"typed the resume command into herdr pane {item.pane}; Claude started there and exited again. Look at that pane. {hand}"
+    except Fail as err:
+        return f"could not resume it in herdr pane {item.pane} either ({err}). {hand}"
+    return f"resumed again in herdr pane {item.pane} (if it asks whether it trusts the folder, choose Yes)"
+
+
+@contextlib.contextmanager
+def uninterrupted():
+    """Recovery must finish: a second Ctrl-C half way would leave the session's whereabouts unknown."""
+    signals = (signal.SIGINT, signal.SIGHUP, signal.SIGTERM)
+    saved = [signal.signal(sig, signal.SIG_IGN) for sig in signals]
+    try:
+        yield
+    finally:
+        for sig, handler in zip(signals, saved):
+            signal.signal(sig, handler)
+
+
+def recover(tools, state, item, block, session, created):
+    """After Claude was stopped and the move did not finish: find out where the session is and say so."""
+    if block:
+        try:
+            status = listed_status(tools, block)
+            if status:
+                time.sleep(SETTLE)
+                status = listed_status(tools, block)
+        except Fail as err:
+            return f"could not tell whether it started in rex {block} ({err}). Look there first; nothing was typed into herdr"
+        if status:
+            try:
+                record_move(tools, state, item, block, session)
+            except Exception as err:
+                print(f"    note: could not write {tools.state_path}: {err}")
+            return f"it IS running in rex {block} ({status}), and nothing was typed into herdr"
+        if not drop_block(tools, block, session, created):
+            return f"the rex terminal {block} could not be removed, so nothing was typed into herdr. Look at that block first"
+    return put_back(tools, item)
+
+
+def migrate(tools, item, state, close):
+    fresh = inspect(tools, {"pane_id": item.pane, "workspace_id": item.workspace, "terminal_title_stripped": item.title, "agent_status": current_status(tools, item.pane)}, {item.workspace: item.label})
+    if fresh.skip:
+        raise Fail(f"changed since the plan was made: {fresh.skip}")
+    if (fresh.pid, fresh.started, fresh.session) != (item.pid, item.started, item.session):
+        raise Fail("changed since the plan was made: a different Claude session is running there now")
+    print(f"    if this move goes wrong, this brings the session back by hand: {by_hand(item)}")
+    stop_claude(tools, item)
+    # From here the session runs nowhere until it is confirmed in rex, so every
+    # way out of this block, Ctrl-C or a hangup included, ends in recover().
+    block = session = ""
+    created = False
+    try:
+        block, session, created = new_block(tools, item, state)
+        require_cwd(tools, item, block)
+        status = start_in_rex(tools, item, block)
+        if status == "blocked" and tools.trust_folder:
+            status = answer_trust(tools, session, block)
+        record_move(tools, state, item, block, session)
+    except BaseException as err:
+        with uninterrupted():
+            where = recover(tools, state, item, block, session, created)
+        if isinstance(err, Fail):
+            raise Fail(f"{err}; {where}")
+        print(f"    {'interrupted' if isinstance(err, KeyboardInterrupt) else f'{type(err).__name__}: {err}'}; {where}")
+        raise
+    print(f"    now in rex {block}, listed as claude / {status}")
+    try:
+        if status == "blocked":
+            screen = screen_of(tools, session, block)
+            if screen is None:
+                print("    Claude is waiting for an answer in that block, and rex would not show its screen; open it and reply.")
+            elif trust_choice(screen):
+                hint = "" if tools.trust_folder else " (--trust-folder does that for you.)"
+                print(f"    Claude is asking whether it trusts this folder. Open the block, select \"Yes, I trust this folder\" and press Enter.{hint}")
+            else:
+                print("    Claude is waiting for an answer in that block; open it and reply.")
+        if close:
+            done = run([tools.herdr, "pane", "close", item.pane])
+            if done.returncode != 0:
+                print(f"    note: could not close herdr pane {item.pane}: {one_line(done.stderr)}")
+    except Fail as err:
+        print(f"    note: {err}")
+
+
+def current_status(tools, pane):
+    agents = run_json([tools.herdr, "agent", "list"]).get("result", {}).get("agents", [])
+    for row in agents:
+        if row.get("pane_id") == pane and row.get("agent") == "claude":
+            return str(row.get("agent_status", ""))
+    return "gone"
+
+
+def parse(argv):
+    state_home = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+    p = argparse.ArgumentParser(description="Move idle Claude Code sessions from herdr panes into rex blocks. Prints the plan unless --run is given.")
+    p.add_argument("--run", action="store_true", help="do the migration (default: print the plan and change nothing)")
+    p.add_argument("--pane", action="append", default=[], metavar="ID", help="only this herdr pane (repeatable)")
+    p.add_argument("--close", action="store_true", help="close each herdr pane once its rex block is confirmed")
+    p.add_argument("--trust-folder", action="store_true", help="when the resumed Claude asks whether it trusts the folder it was already running in, answer Yes")
+    p.add_argument("--allow-args", action="store_true", help="also move sessions started with these claude flags, carrying them over unchanged: " + " ".join(sorted(CARRIED_FLAGS)))
+    p.add_argument("--herdr", default="herdr", help="herdr binary (default: herdr on PATH)")
+    p.add_argument("--rex", default="/usr/bin/rex", help="rex binary (default: /usr/bin/rex)")
+    p.add_argument("--adapter", default="/usr/local/bin/broker-rex", help="broker-rex binary (default: /usr/local/bin/broker-rex)")
+    p.add_argument("--claude", default="claude", help="shell text that starts Claude Code in the rex block, used as given (default: claude)")
+    p.add_argument("--rex-server", default="", metavar="ADDR", help="rex server address, such as unix:///path/server.sock (default: your own server)")
+    p.add_argument("--exit-wait", type=float, default=30, metavar="SECONDS", help="how long to wait for Claude to exit (default: 30)")
+    p.add_argument("--start-wait", type=float, default=60, metavar="SECONDS", help="how long to wait for Claude to start in rex, or back in herdr after a failure (default: 60)")
+    a = p.parse_args(argv)
+    tools = Tools(
+        herdr=a.herdr, rex=a.rex, adapter=a.adapter, claude=a.claude, rex_server=a.rex_server,
+        sessions_dir=Path(config_dir) / "sessions",
+        state_path=Path(state_home) / "broker-rex" / "herdr-migration.json",
+        exit_wait=a.exit_wait, start_wait_ms=int(a.start_wait * 1000), allow_args=a.allow_args, trust_folder=a.trust_folder,
+    )
+    return a, tools
+
+
+def main(argv):
+    args, tools = parse(argv)
+    try:
+        items = survey(tools, args.pane)
+        if not items:
+            print("herdr has no claude agents to move.")
+            return 0
+        print("Plan (nothing has been changed):" if not args.run else "Sessions to move:")
+        ready = show(items)
+        if not args.run:
+            print(f"\n{len(ready)} to move, {len(items) - len(ready)} skipped. Re-run with --run to move them.")
+            return 0
+        if not ready:
+            print("\nNothing to move.")
+            return 0
+        preflight(tools)
+        state = load_state(tools)
+        # A closed terminal or a kill is handled like Ctrl-C, so a move in progress still ends in recover().
+        for sig in (signal.SIGHUP, signal.SIGTERM):
+            signal.signal(sig, signal.default_int_handler)
+    except Fail as err:
+        print(f"migrate-herdr-to-rex: {err}", file=sys.stderr)
+        return 1
+    moved = 0
+    for item in ready:
+        print(f"\n{item.pane}  {item.title or item.label}")
+        try:
+            migrate(tools, item, state, args.close)
+        except Fail as err:
+            print(f"    FAILED: {err}")
+            print(f"\nStopped after {moved} of {len(ready)}. Fix the problem and run it again; sessions already moved are left alone.")
+            return 1
+        except KeyboardInterrupt:
+            print(f"\nInterrupted after {moved} of {len(ready)}.")
+            return 130
+        moved += 1
+    print(f"\nMoved {moved} of {len(ready)}. Record: {tools.state_path}")
+    if not args.close:
+        print("The herdr panes are still open with a shell in them; close them when you are happy, or use --close next time.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# perplexity-api — thin, keyless client for the Perplexity API.
+# --------------------------------------------------------------------------
+# Usage:  perplexity-api <json-request-body>
+#   (the caller builds the chat/completions body; this just signs + sends it)
+#
+# Auth: PERPLEXITY_API_KEY is injected per-call by the broker from 1Password
+# (Bearer token). Nothing is read from or written to disk; the key never reaches
+# the agent — the agent calls this via broker-run and gets back only the response.
+# Host is HARD-PINNED to api.perplexity.ai; this helper cannot reach any other URL.
+set -euo pipefail
+
+[ -n "${PERPLEXITY_API_KEY:-}" ] || {
+  echo "perplexity-api: PERPLEXITY_API_KEY not set — call via 'broker-run --cred PERPLEXITY_API_KEY'." >&2
+  exit 2
+}
+[ $# -ge 1 ] || { echo "usage: perplexity-api <json-body>" >&2; exit 2; }
+
+case "$PERPLEXITY_API_KEY" in
+  *'"'*|*\\*|*$'\n'*|*$'\r'*) echo "perplexity-api: PERPLEXITY_API_KEY contains a quote, backslash or newline; refusing to build a curl config with it" >&2; exit 2 ;;
+esac
+
+printf 'header = "Authorization: Bearer %s"\n' "$PERPLEXITY_API_KEY" \
+  | curl -q -K - -sS --max-time 45 https://api.perplexity.ai/chat/completions \
+    -H "Content-Type: application/json" \
+    --data "$1"

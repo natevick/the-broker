@@ -1,0 +1,23 @@
+# Install to /etc/systemd/system/the-broker.service (as root), then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now the-broker
+# Runs the broker as operator from operator's copy of the project.
+[Unit]
+Description=agent credential broker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=operator
+Group=agentshare
+WorkingDirectory=/home/operator/the-broker
+Environment=BROKER_SOCKET=/run/the-broker/exec.sock
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+RestartSec=3
+# Socket dir is created with the right group/perms by RuntimeDirectory:
+RuntimeDirectory=the-broker
+RuntimeDirectoryMode=0750
+
+[Install]
+WantedBy=multi-user.target
