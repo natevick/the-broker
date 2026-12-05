@@ -332,4 +332,5 @@ binary. See `.env.example` for the shape of the config.
 
 ## License
 
-MIT
+[PolyForm Shield 1.0.0](LICENSE.md): you may use, change and run it for
+any purpose except providing a product that competes with it.
