@@ -334,3 +334,5 @@ binary. See `.env.example` for the shape of the config.
 
 [PolyForm Shield 1.0.0](LICENSE.md): you may use, change and run it for
 any purpose except providing a product that competes with it.
+
+[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-blue)](LICENSE.md)
