@@ -354,7 +354,7 @@ func (m model) overlayHead(r *event, full bool) []string {
 }
 
 func (m model) overlayBrand() string {
-	return cYellow.Bold(true).Render("⚡") + cPhos.Bold(true).Render(" N O R M") + cDim.Render("  approval")
+	return brand() + cDim.Render("  approval")
 }
 
 func (m model) overlayPosition() string {

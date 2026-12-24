@@ -185,9 +185,6 @@ func TestRexLiveFocusJumpsToTheAgentsWindowWithoutAnApp(t *testing.T) {
 }
 
 func TestRexLiveABlockClaimedThroughREXBLOCKLinksToItsSessionRow(t *testing.T) {
-	if _, err := os.Stat("../node_modules/.bin/tsx"); err != nil {
-		t.Skip("run aube ci in the repo root first: the broker e2e harness needs tsx")
-	}
 	r := startRexLive(t)
 	r.useAdapterEnv(t)
 	work := t.TempDir()

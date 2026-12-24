@@ -52,6 +52,13 @@ BROKER_WEB_CHAT_SSH=agent-local
 | `BROKER_WEB_REFUSE_NODES` | Comma-separated node StableIDs to refuse even though the owner matches. See "Devices agents drive". |
 | `TS_AUTHKEY` | Optional, read by `tsnet` on the first start only. |
 
+### Name
+The header, the lock screen, the page title and the home-screen name come from `name` in `config/site.json`; the default is `THE BROKER`. broker-web looks for the file as the approval pane does ([tui.md](tui.md#name)) and reads it at start.
+
+- Letters set apart (`A C M E`) are joined, because the page already spaces them. A small `broker` follows any name that does not contain that word.
+- `icon` is not used here: the mark and the app icons are image files in `web/static`.
+- A phone keeps the home-screen name it was added with. To change it, remove the app and add it again.
+
 ## First start
 Install `deploy/broker-web.service` and start it. The node must join the tailnet once. **Use an auth key.** Create a one-off, non-reusable, **untagged** key in the admin console and put it in the env file as `TS_AUTHKEY`. Tagged nodes are tailnet-wide infrastructure and the owner check is per user, so a tagged key would be wrong here.
 

@@ -165,6 +165,11 @@ func (g *Gate) Refresh(ctx context.Context) error {
 	case err := <-done:
 		return err
 	case <-callCtx.Done():
+		select {
+		case err := <-done:
+			return err
+		default:
+		}
 		err := fmt.Errorf("host identity refresh timed out after %s", g.refreshWait)
 		g.markUnhealthy(err)
 		return err

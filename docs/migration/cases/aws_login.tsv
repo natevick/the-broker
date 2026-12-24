@@ -1,0 +1,47 @@
+1	P1a: the AWS CLI v2 device prompt yields the verification URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+2	P1b: the AWS CLI v2 device prompt yields the user code	go:internal/aws:TestParseDeviceCodeAndRedaction
+3	P2: the ?user_code= form yields the code from the URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+4	P3: trailing punctuation is not part of the URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+5	P4: the device URL wins over the SSO start URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+6	P5: output with no URL parses to null, never a bare code	go:internal/aws:TestParseDeviceCodeAndRedaction
+7	P6: a device URL with no code parses to null	go:internal/aws:TestParseDeviceCodeAndRedaction
+8	P7: unrelated chatter parses to null	go:internal/aws:TestParseDeviceCodeAndRedaction
+9	D1: redaction removes the device URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+10	D2: redaction removes the user code	go:internal/aws:TestParseDeviceCodeAndRedaction
+11	P8a: the aws-cli 2.34 output yields the signin.aws URL once	go:internal/aws:TestParseDeviceCodeAndRedaction
+12	P8b: the aws-cli 2.34 output yields the standalone code	go:internal/aws:TestParseDeviceCodeAndRedaction
+13	P9: the signin.aws URL wins over a start URL	go:internal/aws:TestParseDeviceCodeAndRedaction
+14	P10: a code-shaped string inside the URL is not taken for the code	go:internal/aws:TestParseDeviceCodeAndRedaction
+15	P11: a lookalike signin host with two URLs parses to null	go:internal/aws:TestParseDeviceCodeAndRedaction
+16	D3: redaction removes the signin.aws URL and its one-time request_uri	go:internal/aws:TestParseDeviceCodeAndRedaction
+17	D4: redaction removes the aws-cli 2.34 user code	go:internal/aws:TestParseDeviceCodeAndRedaction
+18	S1: an [sso-session] block resolves	go:internal/aws:TestSessions
+19	S2: near-miss "ops " resolves to null, never a neighbour	go:internal/aws:TestSessions
+20	S2: near-miss "OPS" resolves to null, never a neighbour	go:internal/aws:TestSessions
+21	S2: near-miss "corp-prd-ro" resolves to null, never a neighbour	go:internal/aws:TestSessions
+22	S2: near-miss "../../etc/passwd" resolves to null, never a neighbour	go:internal/aws:TestSessions
+23	S2: near-miss "" resolves to null, never a neighbour	go:internal/aws:TestSessions
+24	S3: the session list is what an error message can offer	go:internal/aws:TestSessions
+25	FP1: the CLI-call counter is live	go:internal/aws:TestLogin
+26	L1: the CLI is invoked with the device-code, no-browser flags	go:internal/aws:TestLogin
+27	L2: the child gets a closed stdin	go:internal/aws:TestLogin
+28	L3: the device code is delivered exactly once	go:internal/aws:TestLogin
+29	L4: the delivered URL and code are the ones the CLI printed	go:internal/aws:TestLogin
+30	L5: exit 0 with a fresh token reports refreshed	go:internal/aws:TestLogin
+31	L6: the reported expiry is the one now in the SSO cache	go:internal/aws:TestLogin
+32	L7: the client line names the session and the expiry	go:internal/aws:TestLogin
+33	L8: concurrent logins for one session spawn the CLI once, never two device codes	go:internal/aws:TestLogin
+34	L9: both concurrent callers get the same answer	go:internal/aws:TestLogin
+35	N1: a non-zero exit reports NOT refreshed	go:internal/aws:TestLogin
+36	N2: the client line says not refreshed	go:internal/aws:TestLogin
+37	N3: the client line carries the CLI's stderr tail	go:internal/aws:TestLogin
+38	N4: the returned failure never carries the verification URL	go:internal/aws:TestLogin
+39	N5: the returned failure never carries the user code	go:internal/aws:TestLogin
+40	N6: the device code still reached the operator before the CLI gave up	go:internal/aws:TestLogin
+41	N7: exit 0 with no token in the cache is NOT reported as refreshed	go:internal/aws:TestLogin
+42	N8: exit 0 with an already-expired token is NOT reported as refreshed	go:internal/aws:TestLogin
+43	N9: no expiry is reported when nothing usable landed	go:internal/aws:TestLogin
+44	N10: a failed device-code delivery reports NOT refreshed	go:internal/aws:TestLogin
+45	N11: it names the delivery failure rather than blaming the CLI	go:internal/aws:TestLogin
+46	N12: the child is killed instead of polling AWS for ten minutes	go:internal/aws:TestLogin
+47	N13: nothing was written to the token cache	go:internal/aws:TestLogin

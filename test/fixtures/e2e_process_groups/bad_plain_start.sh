@@ -1,1 +1,1 @@
-node_modules/.bin/tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+dist/go/native/the-broker > "$ROOT/broker.log" 2>&1 &

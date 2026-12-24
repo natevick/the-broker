@@ -1,0 +1,16 @@
+1	an exec audit line carries the session label and not the pid	go:internal/session:TestAnExecAuditLineCarriesTheSessionLabelAndNotThePid
+2	a grant line inside the same request is not tagged as that session	go:internal/session:TestAnExecAuditLineCarriesTheSessionLabelAndNotThePid
+3	a mode line is not tagged as that session	go:internal/session:TestAnExecAuditLineCarriesTheSessionLabelAndNotThePid
+4	an explicit session on the entry wins	go:internal/session:TestAnExecAuditLineCarriesTheSessionLabelAndNotThePid
+5	an early audit line stays unverified	go:internal/session:TestALaterAuditLineSeesTheResolvedLabelAndEarlierLinesKeepTheirs
+6	a cheap label does not adopt the claimed id	go:internal/session:TestALaterAuditLineSeesTheResolvedLabelAndEarlierLinesKeepTheirs
+7	a later line sees the resolved label	go:internal/session:TestALaterAuditLineSeesTheResolvedLabelAndEarlierLinesKeepTheirs
+8	the approval frame carries the label and not the pid	go:internal/daemon:TestAVerifiedPendingRequestIsPinnedByTheGrantTheWireFrameCarriesOnlyTheLabel
+9	create-from-pending over the pane pins the requesting session by default	go:internal/daemon:TestAVerifiedPendingRequestIsPinnedByTheGrantTheWireFrameCarriesOnlyTheLabel
+10	an unverified pending request is not pinned by default	go:internal/daemon:TestACreateFromPendingGrantOverThePaneNeedsAVerifiedSessionOrAnExplicitScope
+11	the pane can still choose all sessions explicitly	go:internal/daemon:TestACreateFromPendingGrantOverThePaneNeedsAVerifiedSessionOrAnExplicitScope
+12	broker-run labels the exec payload and not notify	go:internal/session:TestBrokerRunLabelsTheExecPayloadAndNotNotify
+13	broker-run contains that enricher	go:internal/session:TestBrokerRunContainsTheEnricher
+14	the enricher adds the two labels and leaves the command	go:internal/session:TestTheBrokerRunEnricherAddsOnlyTheLabelsItWasGiven
+15	a quote in the session id stays inside JSON	go:internal/session:TestTheBrokerRunEnricherAddsOnlyTheLabelsItWasGiven
+16	empty labels are left off	go:internal/session:TestTheBrokerRunEnricherAddsOnlyTheLabelsItWasGiven

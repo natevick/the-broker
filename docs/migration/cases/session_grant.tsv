@@ -1,0 +1,32 @@
+1	create-from-pending defaults to the requesting session	go:internal/grants:TestSessionGrantPinsAndMatches
+2	that grant matches only the same live identity	go:internal/grants:TestSessionGrantPinsAndMatches
+3	an explicit all-sessions choice is stored as *	go:internal/grants:TestSessionGrantPinsAndMatches
+4	scope * is the same all-sessions grant	go:internal/grants:TestSessionGrantPinsAndMatches
+5	an unverified request is not pinned unless all sessions is explicit	go:internal/grants:TestSessionGrantPinsAndMatches
+6	all sessions is allowed for an unverified request	go:internal/grants:TestSessionGrantPinsAndMatches
+7	a direct create with no session selected is all sessions	go:internal/grants:TestSessionGrantPinsAndMatches
+8	a direct create cannot ask for this session	go:internal/grants:TestSessionGrantPinsAndMatches
+9	a client pid is refused on the approval socket	go:internal/grants:TestSessionGrantPinsAndMatches
+10	a client session object is refused	go:internal/grants:TestSessionGrantPinsAndMatches
+11	a mismatched caller is pinned to its own identity, not the id it claimed	go:internal/grants:TestAMismatchedCallerIsPinnedToItsOwnIdentityAndDoesNotWidenMatching
+12	mismatch does not widen matching, and the caller's own grant still matches	go:internal/grants:TestAMismatchedCallerIsPinnedToItsOwnIdentityAndDoesNotWidenMatching
+13	edit cannot change session scope and leaves the grant untouched	go:internal/grants:TestSessionScopeCannotBeChangedAfterCreation
+14	extend cannot change session scope	go:internal/grants:TestSessionScopeCannotBeChangedAfterCreation
+15	a dead session grant stays listed as session ended and does not match	go:internal/grants:TestADeadSessionGrantStaysListedAsEndedAndDoesNotMatchAndRevives
+16	prune does not delete a session grant just because the process is gone	go:internal/grants:TestADeadSessionGrantStaysListedAsEndedAndDoesNotMatchAndRevives
+17	ended is not written to grants.json	go:internal/grants:TestADeadSessionGrantStaysListedAsEndedAndDoesNotMatchAndRevives
+18	the same pid and starttime matching again clears session ended	go:internal/grants:TestADeadSessionGrantStaysListedAsEndedAndDoesNotMatchAndRevives
+19	expiry still removes a session grant	go:internal/grants:TestADeadSessionGrantStaysListedAsEndedAndDoesNotMatchAndRevives
+20	a store with no liveness hook still creates an all-sessions grant	go:internal/grants:TestAStoreWithNoLivenessHookStillCreatesAnAllSessionsGrantAndFailsClosedForAPin
+21	a malformed session is dropped and a legacy grant stays global	go:internal/grants:TestAReloadedFileDropsMalformedSessionsKeepsLegacyGrantsAndEndsUnpinnableOnes
+22	without a live process the reloaded pin does not match; with the hook it does	go:internal/grants:TestAReloadedFileDropsMalformedSessionsKeepsLegacyGrantsAndEndsUnpinnableOnes
+23	a pin with no boot id is ended and does not match	go:internal/grants:TestAReloadedFileDropsMalformedSessionsKeepsLegacyGrantsAndEndsUnpinnableOnes
+24	after restart a dead process is session ended and does not match	go:internal/grants:TestAReloadedFileDropsMalformedSessionsKeepsLegacyGrantsAndEndsUnpinnableOnes
+25	a persisted ended flag is ignored when the process is alive	go:internal/grants:TestAPersistedEndedFlagIsIgnoredAndTheNextSaveDropsIt
+26	the next save drops the ended flag	go:internal/grants:TestAPersistedEndedFlagIsIgnoredAndTheNextSaveDropsIt
+27	a missing liveness hook fails closed for a session grant	go:internal/grants:TestAStoreWithNoLivenessHookStillCreatesAnAllSessionsGrantAndFailsClosedForAPin
+28	grant.create with a scope is still refused on exec.sock	go:internal/grants:TestExecSocketStillRefusesAGrantCreateWithAScopeButAllowsASessionLabel
+29	a command may carry a session label and a scope field	go:internal/grants:TestExecSocketStillRefusesAGrantCreateWithAScopeButAllowsASessionLabel
+30	an indefinite grant whose process is gone stays listed and does not match	go:internal/grants:TestAnIndefiniteGrantWhoseProcessIsGoneStaysListedAndDoesNotMatch
+31	prune does not delete an ended indefinite grant	go:internal/grants:TestAnIndefiniteGrantWhoseProcessIsGoneStaysListedAndDoesNotMatch
+32	a different boot is ended and does not match even when the pid is alive	go:internal/grants:TestADifferentBootIsEndedAndDoesNotMatchEvenWhenThePidIsAlive

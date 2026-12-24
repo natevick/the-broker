@@ -7,7 +7,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 pass=0; fail=0
 ok() { if [ "$2" = 1 ]; then pass=$((pass+1)); echo "PASS  $1"; else fail=$((fail+1)); echo "FAIL  $1  — ${3:-}"; fi; }
-g() { git -c user.name=T -c user.email=t@t "$@"; }
+g() { git -c user.name=T -c user.email=t@t -c commit.gpgsign=false "$@"; }
 
 priv=$T/priv
 setup() {
@@ -94,6 +94,38 @@ ok "R1: rename.pl rewrites text and paths, keeps modes, and is not published" "$
 setup; printf 's/secretcorp/acme/g;\n' > "$priv/tools/publish/rename.pl"; echo a > "$priv/secretcorp.txt"; echo b > "$priv/acme.txt"; commit_priv clash
 OUT=$(pub); ok "R2: a rename onto an existing path refuses" "$(echo "$OUT" | grep -q 'would overwrite' && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
 
+cases() {
+  setup; cp "$(dirname "$SRC")/drop-cases.pl" "$priv/tools/publish/"; mkdir -p "$priv/test/diff/corpus" "$priv/test/diff/answers"
+  printf '{"id":"a.1","fn":"f"}\n{"id":"a.10","fn":"f"}\n' > "$priv/test/diff/corpus/a.jsonl"
+  printf 'a.1\t{}\na.10\t{}\n' > "$priv/test/diff/answers/a.tsv"; printf 'a.1\tx\ty\nb.2\tx\ty\n' > "$priv/test/diff/known-divergences.txt"
+  printf "$1" > "$priv/tools/publish/drop-cases"; commit_priv cases
+}
+if [ -e "$(dirname "$SRC")/drop-cases.pl" ]; then
+  cases 'a.1\nb.2\n'
+  OUT=$(pub); RC=$?
+  ok "K1: a listed case leaves the corpus, its answers and the known divergences, and the list is not published" "$([ $RC = 0 ] && [ "$(cat "$T/clone/test/diff/corpus/a.jsonl")" = '{"id":"a.10","fn":"f"}' ] && [ "$(cut -f1 "$T/clone/test/diff/answers/a.tsv")" = a.10 ] && [ ! -s "$T/clone/test/diff/known-divergences.txt" ] && [ -z "$(ls "$T/clone/tools/publish" | grep drop-cases)" ] && echo 1 || echo 0)" "$OUT"
+  cases 'a.1\na.2\n'
+  OUT=$(pub); ok "K2: a listed case that does not exist refuses" "$(echo "$OUT" | grep -q 'no such case: a.2' && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
+  excepted() {
+    setup; cp "$(dirname "$SRC")/deny-except.pl" "$priv/tools/publish/"; printf 'lib/secretcorp is a package\n' > "$priv/a.txt"
+    printf 'a.txt\tlib/secretcorp\n' > "$priv/tools/publish/deny-except"; eval "$1"; commit_priv except
+  }
+  excepted :
+  OUT=$(pub); RC=$?
+  ok "X1: an excepted text in its own file publishes, and the list does not" "$([ $RC = 0 ] && grep -q lib/secretcorp "$T/clone/a.txt" && [ -z "$(ls "$T/clone/tools/publish" | grep deny-except)" ] && echo 1 || echo 0)" "$OUT"
+  excepted 'echo "made by secretcorp" >> "$priv/a.txt"'
+  OUT=$(pub); ok "X2: the same word elsewhere in that file refuses" "$(echo "$OUT" | grep -q '^  a.txt$' && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
+  excepted 'cp "$priv/a.txt" "$priv/b.txt"'
+  OUT=$(pub); ok "X3: the excepted text in another file refuses, and only that file is named" "$(echo "$OUT" | grep -q '^  b.txt$' && ! echo "$OUT" | grep -q '^  a.txt$' && echo 1 || echo 0)" "$OUT"
+  excepted 'echo "lib/secretcorps" > "$priv/a.txt"'
+  OUT=$(pub); ok "X4: a longer word that starts with the text is not excepted, and an unused entry refuses" "$(echo "$OUT" | grep -q "'lib/secretcorp' is not in a.txt" && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
+  excepted 'printf "a.txt\n" > "$priv/tools/publish/deny-except"'
+  OUT=$(pub); ok "X5: an entry with no text refuses" "$(echo "$OUT" | grep -q 'no text to except' && echo 1 || echo 0)" "$OUT"
+  expected=35
+else
+  expected=28
+fi
+
 echo
-echo "$((pass+fail)) assertions executed (expected 28), $fail failed"
-[ $fail = 0 ] && [ $((pass+fail)) = 28 ]
+echo "$((pass+fail)) assertions executed (expected $expected), $fail failed"
+[ $fail = 0 ] && [ $((pass+fail)) = $expected ]

@@ -3,6 +3,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 ROOT=$(mktemp -d)
 trap 'killgrp "${BROKER_PID:-}" "${PANE_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
@@ -26,7 +28,7 @@ if [ "\$(cat "$MODE")" = "fail" ]; then
   exit 1
 fi
 printf '{"accessToken":"SSOTOKENDONOTLOG","expiresAt":"%s","region":"us-east-1","startUrl":"https://example.awsapps.com/start","sessionName":"ops"}\n' \
-  "\$(date -u -d '+8 hours' +%Y-%m-%dT%H:%M:%SZ)" > "$TOKEN"
+  "\$(perl -MPOSIX -e 'print strftime("%Y-%m-%dT%H:%M:%SZ", gmtime(time + \$ARGV[0]))' 28800)" > "$TOKEN"
 exit 0
 EOF
 chmod +x "$ROOT/aws-bin"
@@ -46,7 +48,7 @@ EOF
 cat > "$ROOT/broker/policy.yaml" <<'EOF'
 default: ask
 rules:
-  - match: "aws sts get-caller-identity*"
+  - match: "aws sts get-caller-identity **"
     action: allow
 aws_profiles:
   corp-prd-ro: allow
@@ -94,7 +96,7 @@ BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" AUDIT_PATH="$ROOT/r
   BROKER_ENV_FILE="$ROOT/none.env" AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" \
   AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" \
   APPROVAL_TIMEOUT_MS=20000 AWS_LOGIN_TIMEOUT_MS=20000 \
-  setsid npx tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+  setsid "${BROKER_CMD[@]}" > "$ROOT/broker.log" 2>&1 &
 BROKER_PID=$!
 
 for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ -S "$APPROVE" ] && break; sleep 0.25; done

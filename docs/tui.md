@@ -3,6 +3,24 @@
 Go / Bubble Tea TUI in `tui/`. It runs as the broker user against the 0600
 approval socket, so approvals given here cannot be forged by the agent.
 
+## Name
+
+The header shows `💵 THE BROKER`. To use your own, set `name` and `icon` in `config/site.json`:
+
+```json
+{ "name": "ACME", "icon": "🔑", "workProfile": "work", "flyApps": [] }
+```
+
+- The pane reads the first file it finds: `config/site.json` in the checkout its binary was
+  built in (`<checkout>/bin/broker-approve`), then `~/config/site.json` of the user it runs as,
+  which is where the macOS install keeps the operator's. `BROKER_SITE_CONFIG` replaces both.
+- A name is cut at 24 columns and an icon may take 2. `"icon": ""` shows none. A missing or
+  broken value falls back to the default, so a bad file never stops the pane.
+- The daemon reads the same file and refuses to start without a valid `workProfile` and
+  `flyApps`, so keep both when you add a name.
+- It is read at start: restart the pane after a change. broker-web takes its name from the same
+  file ([web-setup.md](web-setup.md#name)).
+
 ## Layout
 
 A fixed frame: header (mode pill, live / offline dot), numbered tab bar, body,
@@ -41,6 +59,7 @@ BYPASS or LOCKDOWN the frame border takes the mode colour on every tab (yellow, 
 | context | keys |
 |---|---|
 | everywhere | `1`-`5`, `tab` / `shift+tab`, `m` mode, `?` help, `q` quit (asks while requests are pending), `ctrl+c` |
+| gcloud sign-in | `L` opens it from any tab; then paste the code, Enter sends it, `ctrl+y` copies the link, `Esc` closes |
 | Approvals | `j` `k`, `a` approve, `d` deny, `A` then Enter for Allow Always, `g` grant, `space`, `*`, PgUp / PgDn |
 | Sessions | `j` `k`, Enter focuses the pane, `r` refreshes (it also refreshes every 5s) |
 | Grants | `j` `k`, Enter detail (single column), `c` new, `e` edit, `x` set expiry, `r` then Enter revoke |
@@ -56,6 +75,20 @@ The input guard ignores `a`, `d`, `A` and `g` for 500ms after any decision, afte
 selected request changes for any reason other than `j` / `k`, when the
 Approvals list becomes visible again, and on key repeat (the same key within
 150ms). Allow Always and batch deny need an Enter at least 300ms after the prompt was armed.
+
+## gcloud sign-in
+
+Go daemon only. When `broker-run --gcp-login` has been approved, the header shows
+`GCLOUD LOGIN · L`. `L` opens a panel with the link (clickable in terminals that
+support OSC 8, only for `https://accounts.google.com/`; `ctrl+y` sends it to the
+terminal clipboard with OSC 52) and a field for the verification code. The code
+is shown as dots, sent once as `gcp.login.code`, and dropped from the field. The
+panel never opens by itself, and while it is open no key decides a request. If the
+link is used, withdrawn or replaced, or the connection drops, the panel stays open,
+says so and ignores every key but `Esc`, so the rest of a typed code cannot reach
+the approvals behind it.
+"code handed to gcloud" is not the outcome of the login: that goes to the
+requester and to Activity. The TUI does not show AWS device codes.
 
 ## Grants and the editor
 
@@ -102,7 +135,7 @@ agent-controlled and is cleaned before it is drawn.
 
 BYPASS auto-approves every ask for a duration, until a time the confirm
 states. It still asks for ROOT requests and for a command that policy allows
-only without the credentials or profile requested (`src/execdecision.ts`), and
+only without the credentials or profile requested (`internal/execdecision`), and
 it still enforces policy denies and boundary paths. LOCKDOWN refuses every
 request and drops cached AWS credentials until you set normal.
 
@@ -160,6 +193,10 @@ binary beside `broker-approve` in a checkout built under a `002` umask is group
 writable and is refused; use the root-owned `/usr/local/bin/broker-rex`. If the
 adapter cannot be run the usual one-time "herdr signal failed" note appears.
 Inside herdr nothing changes. See `docs/rex.md`.
+
+With `install.sh` on macOS the panel runs as the operator, through `sudo`. `sudo` drops `REX_BLOCK`, and the operator cannot open
+the rex server of the person who approves. So the Sessions tab is empty there, and a request does not bring the panel to the
+front, unless you install with `--rex-user` (`docs/macos-port.md`, "Rex"). Everything else works without it.
 
 ## Tests
 

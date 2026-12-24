@@ -1,0 +1,173 @@
+{"id":"parseStat.plain","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.comm-spaces-parens","fn":"parseStat","args":["42 (a (b) c) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.comm-close-paren-inside","fn":"parseStat","args":["42 (x) (y) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.comm-empty","fn":"parseStat","args":["42 () S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.comm-unicode","fn":"parseStat","args":["42 (cl\u00e4ude\ud83d\ude00) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.fields-19","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"]}
+{"id":"parseStat.fields-20-exact","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.fields-extra","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345 1 2 3"]}
+{"id":"parseStat.fields-none","fn":"parseStat","args":["42 (x)"]}
+{"id":"parseStat.no-parens","fn":"parseStat","args":["42 x S 1"]}
+{"id":"parseStat.open-at-zero","fn":"parseStat","args":["(x) S 1 2"]}
+{"id":"parseStat.close-before-open","fn":"parseStat","args":["42 ) ( x"]}
+{"id":"parseStat.no-close","fn":"parseStat","args":["42 (x S"]}
+{"id":"parseStat.pid-zero","fn":"parseStat","args":["0 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-negative","fn":"parseStat","args":["-5 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-spaces","fn":"parseStat","args":["  42   (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-hex","fn":"parseStat","args":["0x2a (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-exp","fn":"parseStat","args":["1e2 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-fraction","fn":"parseStat","args":["4.5 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-empty","fn":"parseStat","args":[" (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-plus","fn":"parseStat","args":["+7 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.pid-nbsp","fn":"parseStat","args":["\u00a042\u00a0 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.ppid-zero","fn":"parseStat","args":["42 (claude) S 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.ppid-negative","fn":"parseStat","args":["42 (claude) S -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.ppid-exp","fn":"parseStat","args":["42 (claude) S 1e1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.ppid-alpha","fn":"parseStat","args":["42 (claude) S abc 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.ppid-neg-zero","fn":"parseStat","args":["42 (claude) S -0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseStat.start-hex","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0x10"]}
+{"id":"parseStat.start-octal","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0o17"]}
+{"id":"parseStat.start-binary","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0b101"]}
+{"id":"parseStat.start-underscore","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1_000"]}
+{"id":"parseStat.start-plus","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 +5"]}
+{"id":"parseStat.start-dot-zero","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5.0"]}
+{"id":"parseStat.start-trailing-dot","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5."]}
+{"id":"parseStat.start-leading-dot","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5"]}
+{"id":"parseStat.start-infinity","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Infinity"]}
+{"id":"parseStat.start-negative","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1"]}
+{"id":"parseStat.start-max-safe","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9007199254740991"]}
+{"id":"parseStat.start-over-safe","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9007199254740993"]}
+{"id":"parseStat.start-huge","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]}
+{"id":"parseStat.sep-tabs","fn":"parseStat","args":["42 (claude)\tS\t7\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t12345"]}
+{"id":"parseStat.sep-newlines","fn":"parseStat","args":["42 (claude)\nS\n7\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n12345"]}
+{"id":"parseStat.sep-nbsp","fn":"parseStat","args":["42 (claude)\u00a0S\u00a07\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a00\u00a012345"]}
+{"id":"parseStat.sep-ideographic-space","fn":"parseStat","args":["42 (claude)\u3000S\u30007\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u30000\u300012345"]}
+{"id":"parseStat.sep-ogham-space","fn":"parseStat","args":["42 (claude)\u1680S\u16807\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u16800\u168012345"]}
+{"id":"parseStat.sep-bom","fn":"parseStat","args":["42 (claude)\ufeffS\ufeff7\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff0\ufeff12345"]}
+{"id":"parseStat.sep-nel-is-not-space","fn":"parseStat","args":["42 (claude)\u0085S\u00857\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u00850\u008512345"]}
+{"id":"parseStat.trailing-newline","fn":"parseStat","args":["42 (claude) S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345\n"]}
+{"id":"parseStat.leading-spaces-after-paren","fn":"parseStat","args":["42 (claude)    S 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 12345"]}
+{"id":"parseUptimeTicks.plain","fn":"parseUptimeTicks","args":["12345.67 8901.23\n"]}
+{"id":"parseUptimeTicks.leading-space","fn":"parseUptimeTicks","args":["  5.5 1"]}
+{"id":"parseUptimeTicks.nbsp","fn":"parseUptimeTicks","args":["\u00a012.5 1"]}
+{"id":"parseUptimeTicks.integer","fn":"parseUptimeTicks","args":["7"]}
+{"id":"parseUptimeTicks.trailing-dot","fn":"parseUptimeTicks","args":["7."]}
+{"id":"parseUptimeTicks.one-digit-fraction","fn":"parseUptimeTicks","args":["3.4"]}
+{"id":"parseUptimeTicks.many-digits","fn":"parseUptimeTicks","args":["1.2345678"]}
+{"id":"parseUptimeTicks.truncates-not-rounds","fn":"parseUptimeTicks","args":["0.019999 0"]}
+{"id":"parseUptimeTicks.empty","fn":"parseUptimeTicks","args":[""]}
+{"id":"parseUptimeTicks.alpha","fn":"parseUptimeTicks","args":["x1.0"]}
+{"id":"parseUptimeTicks.leading-dot","fn":"parseUptimeTicks","args":[".5"]}
+{"id":"parseUptimeTicks.two-dots","fn":"parseUptimeTicks","args":["1.2.3"]}
+{"id":"parseUptimeTicks.comma","fn":"parseUptimeTicks","args":["12,5"]}
+{"id":"parseUptimeTicks.leading-zeros","fn":"parseUptimeTicks","args":["007.05"]}
+{"id":"parseUptimeTicks.huge","fn":"parseUptimeTicks","args":["99999999999999999999 1"]}
+{"id":"parseUptimeTicks.whole-safe-ticks-unsafe","fn":"parseUptimeTicks","args":["9007199254740991.0"]}
+{"id":"parseUptimeTicks.ticks-just-safe","fn":"parseUptimeTicks","args":["90071992547409.91"]}
+{"id":"parseUptimeTicks.ticks-over","fn":"parseUptimeTicks","args":["90071992547410.00"]}
+{"id":"parseUptimeTicks.negative","fn":"parseUptimeTicks","args":["-1"]}
+{"id":"parseUptimeTicks.plus","fn":"parseUptimeTicks","args":["+1"]}
+{"id":"parseUptimeTicks.exponent","fn":"parseUptimeTicks","args":["1e3"]}
+{"id":"parseUptimeTicks.zero","fn":"parseUptimeTicks","args":["0"]}
+{"id":"parseUptimeTicks.zero-fraction","fn":"parseUptimeTicks","args":["0.00"]}
+{"id":"parseUptimeTicks.only-space","fn":"parseUptimeTicks","args":["   "]}
+{"id":"parseUptimeTicks.tab-lead","fn":"parseUptimeTicks","args":["\t9.99"]}
+{"id":"parseUptimeTicks.fullwidth-digits","fn":"parseUptimeTicks","args":["\uff11\uff12.5"]}
+{"id":"parseUptimeTicks.trailing-junk","fn":"parseUptimeTicks","args":["5.5abc"]}
+{"id":"cgroupUnit.systemd","fn":"cgroupUnit","args":["0::/system.slice/agent-webhooks.service\n"]}
+{"id":"cgroupUnit.with-other-lines","fn":"cgroupUnit","args":["12:cpu:/x\n0::/a.service\n"]}
+{"id":"cgroupUnit.padded","fn":"cgroupUnit","args":["0:: /padded \n"]}
+{"id":"cgroupUnit.relative","fn":"cgroupUnit","args":["0::relative\n"]}
+{"id":"cgroupUnit.empty-unit","fn":"cgroupUnit","args":["0::\n"]}
+{"id":"cgroupUnit.v1-only","fn":"cgroupUnit","args":["1:name=systemd:/x\n"]}
+{"id":"cgroupUnit.first-wins","fn":"cgroupUnit","args":["0::/first\n0::/second\n"]}
+{"id":"cgroupUnit.first-bad-no-fallback","fn":"cgroupUnit","args":["0::bad\n0::/good\n"]}
+{"id":"cgroupUnit.no-newline","fn":"cgroupUnit","args":["0::/x"]}
+{"id":"cgroupUnit.indented","fn":"cgroupUnit","args":["  0::/x\n"]}
+{"id":"cgroupUnit.crlf","fn":"cgroupUnit","args":["0::/x\r\n"]}
+{"id":"cgroupUnit.nbsp-trim","fn":"cgroupUnit","args":["0::\u00a0/x\u00a0\n"]}
+{"id":"cgroupUnit.unit-with-spaces","fn":"cgroupUnit","args":["0::/a b/c.service\n"]}
+{"id":"cgroupUnit.empty","fn":"cgroupUnit","args":[""]}
+{"id":"cgroupUnit.only-prefix","fn":"cgroupUnit","args":["0::"]}
+{"id":"cgroupUnit.tab-trim","fn":"cgroupUnit","args":["0::\t/x\t\n"]}
+{"id":"readBootId.lower","fn":"readBootId","args":[{"$hex":"30613466613163332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.upper","fn":"readBootId","args":[{"$hex":"30413446413143332d323646322d343643302d383438332d373743343844393333423146"}]}
+{"id":"readBootId.mixed","fn":"readBootId","args":[{"$hex":"30413446413143332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.newline","fn":"readBootId","args":[{"$hex":"30613466613163332d323666322d343663302d383438332d3737633438643933336231660a"}]}
+{"id":"readBootId.padded","fn":"readBootId","args":[{"$hex":"202030613466613163332d323666322d343663302d383438332d3737633438643933336231660a0a"}]}
+{"id":"readBootId.nbsp-padded","fn":"readBootId","args":[{"$hex":"c2a030613466613163332d323666322d343663302d383438332d373763343864393333623166c2a0"}]}
+{"id":"readBootId.trailing-x","fn":"readBootId","args":[{"$hex":"30613466613163332d323666322d343663302d383438332d37376334386439333362316678"}]}
+{"id":"readBootId.short","fn":"readBootId","args":[{"$hex":"30613466613163332d323666322d343663302d383438332d3737633438643933336231"}]}
+{"id":"readBootId.long","fn":"readBootId","args":[{"$hex":"30613466613163332d323666322d343663302d383438332d37376334386439333362316630"}]}
+{"id":"readBootId.underscore","fn":"readBootId","args":[{"$hex":"30613466613163335f323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.non-hex","fn":"readBootId","args":[{"$hex":"30673466613163332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.nul","fn":"readBootId","args":[{"$hex":"30613466613163332d320066322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.fullwidth-digit","fn":"readBootId","args":[{"$hex":"efbc90613466613163332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.kelvin","fn":"readBootId","args":[{"$hex":"30e284aa3466613163332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.dz-digraph","fn":"readBootId","args":[{"$hex":"30c7853466613163332d323666322d343663302d383438332d373763343864393333623166"}]}
+{"id":"readBootId.empty","fn":"readBootId","args":[{"$hex":""}]}
+{"id":"readBootId.dashes-misplaced","fn":"readBootId","args":[{"$hex":"3061346661316333323666322d343663302d383438332d3737633438643933336231662d"}]}
+{"id":"readBootId.all-zero","fn":"readBootId","args":[{"$hex":"30303030303030302d303030302d303030302d303030302d303030303030303030303030"}]}
+{"id":"readBootId.invalid-utf8-byte","fn":"readBootId","args":[{"$hex":"ff"}]}
+{"id":"readBootId.missing","fn":"readBootId","args":[null]}
+{"id":"readUptimeTicks.plain","fn":"readUptimeTicks","args":[{"$hex":"31322e333420352e360a"}]}
+{"id":"readUptimeTicks.integer","fn":"readUptimeTicks","args":[{"$hex":"39390a"}]}
+{"id":"readUptimeTicks.garbage","fn":"readUptimeTicks","args":[{"$hex":"616263"}]}
+{"id":"readUptimeTicks.empty","fn":"readUptimeTicks","args":[{"$hex":""}]}
+{"id":"readUptimeTicks.huge","fn":"readUptimeTicks","args":[{"$hex":"39393939393939393939393939393939393939392031"}]}
+{"id":"readUptimeTicks.missing","fn":"readUptimeTicks","args":[null]}
+{"id":"readProc.plain","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c61756465002d2d73657373696f6e2d69640061626300"},null]}
+{"id":"readProc.exe-plain","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c6175646500"},"/usr/bin/claude"]}
+{"id":"readProc.exe-deleted","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c6175646500"},"/usr/bin/claude (deleted)"]}
+{"id":"readProc.exe-deleted-twice","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c6175646500"},"/x (deleted) (deleted)"]}
+{"id":"readProc.exe-only-suffix","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c6175646500"},"(deleted)"]}
+{"id":"readProc.exe-space-deleted-only","fn":"readProc","args":[42,{"$hex":"34322028636c6175646529205320372030203020302030203020302030203020302030203020302030203020302030203020353535"},{"$hex":"636c6175646500"},"/ (deleted)"]}
+{"id":"readProc.no-cmdline","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},null,null]}
+{"id":"readProc.empty-cmdline","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":""},null]}
+{"id":"readProc.empty-args-dropped","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"61000062000000"},null]}
+{"id":"readProc.no-trailing-nul","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"636c61756465002d2d73657373696f6e2d696400616263"},null]}
+{"id":"readProc.leading-nul","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"00636c61756465007800"},null]}
+{"id":"readProc.only-nuls","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"000000"},null]}
+{"id":"readProc.spaces-in-arg","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"636c61756465002d2d70726f6d707400612062202d2d73657373696f6e2d6964205600"},null]}
+{"id":"readProc.invalid-utf8-arg","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"636c61ff75646500c300e28200f09f9800"},null]}
+{"id":"readProc.astral-arg","fn":"readProc","args":[9,{"$hex":"392028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"636c6175646500f09f988000"},null]}
+{"id":"readProc.invalid-utf8-comm","fn":"readProc","args":[9,{"$hex":"392028636cff617564652920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"7800"},null]}
+{"id":"readProc.pid-mismatch","fn":"readProc","args":[10,{"$hex":"31312028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"7800"},null]}
+{"id":"readProc.bad-stat","fn":"readProc","args":[10,{"$hex":"67617262616765"},{"$hex":"7800"},null]}
+{"id":"readProc.no-stat","fn":"readProc","args":[10,null,{"$hex":"7800"},null]}
+{"id":"readProc.pid-zero","fn":"readProc","args":[0,{"$hex":"302028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},null,null]}
+{"id":"readProc.pid-negative","fn":"readProc","args":[-3,{"$hex":"2d332028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},null,null]}
+{"id":"readProc.pid-fraction","fn":"readProc","args":[1.5,{"$hex":"312028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},null,null]}
+{"id":"readProc.pid-unsafe","fn":"readProc","args":[1152921504606846976,{"$hex":"312028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},null,null]}
+{"id":"readProc.pid-large","fn":"readProc","args":[4194304,{"$hex":"343139343330342028782920532031203020302030203020302030203020302030203020302030203020302030203020302032"},{"$hex":"7800"},null]}
+{"id":"loadExpectedUids.set-single","fn":"loadExpectedUids","args":["1001",null]}
+{"id":"loadExpectedUids.set-list","fn":"loadExpectedUids","args":["1001,1002",null]}
+{"id":"loadExpectedUids.set-spaced","fn":"loadExpectedUids","args":[" 1001 , 1002 ",null]}
+{"id":"loadExpectedUids.set-empty-items","fn":"loadExpectedUids","args":["1001,,1002,",null]}
+{"id":"loadExpectedUids.set-dup","fn":"loadExpectedUids","args":["7,7",null]}
+{"id":"loadExpectedUids.set-empty","fn":"loadExpectedUids","args":["",null]}
+{"id":"loadExpectedUids.set-only-commas","fn":"loadExpectedUids","args":[", ,",null]}
+{"id":"loadExpectedUids.set-alpha","fn":"loadExpectedUids","args":["1001,abc",null]}
+{"id":"loadExpectedUids.set-negative","fn":"loadExpectedUids","args":["1001,-1",null]}
+{"id":"loadExpectedUids.set-fraction","fn":"loadExpectedUids","args":["1001,1.5",null]}
+{"id":"loadExpectedUids.set-unsafe","fn":"loadExpectedUids","args":["1001,9007199254740993",null]}
+{"id":"loadExpectedUids.set-max-safe","fn":"loadExpectedUids","args":["9007199254740991",null]}
+{"id":"loadExpectedUids.set-hex","fn":"loadExpectedUids","args":["0x10",null]}
+{"id":"loadExpectedUids.set-exp","fn":"loadExpectedUids","args":["1e3",null]}
+{"id":"loadExpectedUids.set-neg-zero","fn":"loadExpectedUids","args":["-0",null]}
+{"id":"loadExpectedUids.set-infinity","fn":"loadExpectedUids","args":["Infinity",null]}
+{"id":"loadExpectedUids.set-nan","fn":"loadExpectedUids","args":["NaN",null]}
+{"id":"loadExpectedUids.set-nbsp","fn":"loadExpectedUids","args":["\u00a01001\u00a0",null]}
+{"id":"loadExpectedUids.set-plus","fn":"loadExpectedUids","args":["+5",null]}
+{"id":"loadExpectedUids.set-leading-zeros","fn":"loadExpectedUids","args":["007",null]}
+{"id":"loadExpectedUids.set-wins-over-passwd","fn":"loadExpectedUids","args":["5",{"$hex":"6e6f726d3a783a313030313a313030313a3a2f686f6d652f6e6f726d3a2f62696e2f626173680a"}]}
+{"id":"loadExpectedUids.passwd-prefix-names-not-matched","fn":"loadExpectedUids","args":[null,{"$hex":"6e6f726d616c3a783a373a370a61626e6f726d3a783a383a380a"}]}
+{"id":"loadExpectedUids.passwd-negative-uid","fn":"loadExpectedUids","args":[null,{"$hex":"6e6f726d3a783a2d353a310a"}]}
+{"id":"loadExpectedUids.passwd-short-line","fn":"loadExpectedUids","args":[null,{"$hex":"6e6f726d3a780a6e6f726d0a"}]}
+{"id":"loadExpectedUids.passwd-fraction-uid","fn":"loadExpectedUids","args":[null,{"$hex":"6e6f726d3a783a312e353a310a"}]}
+{"id":"loadExpectedUids.passwd-capitalised-name","fn":"loadExpectedUids","args":[null,{"$hex":"4e6f726d3a783a353a350a"}]}
+{"id":"loadExpectedUids.passwd-empty-file","fn":"loadExpectedUids","args":[null,{"$hex":""}]}
+{"id":"loadExpectedUids.passwd-unsafe-uid","fn":"loadExpectedUids","args":[null,{"$hex":"6e6f726d3a783a393030373139393235343734303939333a310a"}]}
+{"id":"loadExpectedUids.passwd-name-with-spaces","fn":"loadExpectedUids","args":[null,{"$hex":"206e6f726d3a783a353a350a"}]}
+{"id":"loadExpectedUids.passwd-invalid-utf8","fn":"loadExpectedUids","args":[null,{"$hex":"c3bf"}]}
+{"id":"loadExpectedUids.passwd-missing","fn":"loadExpectedUids","args":[null,null]}

@@ -2,12 +2,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-[ -w "$BASE" ] || BASE=/tmp
+[ -w "$BASE" ] || BASE=$(cd "${TMPDIR:-/tmp}" && pwd -P)
 ROOT=$(mktemp -d "$BASE/qe.XXXXXX")
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+. test/fixtures/sso_portal.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 stop_broker() { killgrp "${BROKER_PID:-}"; BROKER_PID=""; }
-trap 'stop_broker; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
+trap 'stop_broker; killgrp "${PORTAL_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
 mkdir -p "$ROOT/bin" "$ROOT/broker" "$ROOT/run" "$ROOT/out" "$ROOT/aws/sso/cache"
 SOCK="$ROOT/run/exec.sock"
@@ -16,6 +19,7 @@ OUT="$ROOT/out"
 AUDIT="$ROOT/run/audit.jsonl"
 
 CALLS="$ROOT/calls.log"; : > "$CALLS"
+start_sso_portal "$ROOT" aws-calls.log || exit 2
 cat > "$ROOT/bin/sudo" <<EOF
 #!/bin/sh
 echo "SUDO \$*" >> "$CALLS"
@@ -109,12 +113,12 @@ start_broker() {
   BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" GRANTS_PATH="$ROOT/broker/grants.json" AUDIT_PATH="$AUDIT" \
     QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$APPROVE" BROKER_ENV_FILE="$ROOT/none.env" \
     PATH="$ROOT/bin:$PATH" BROKER_SUDO_WRAPPER="$PWD/host/broker-sudo-exec" WRITE_ALLOW_ROOTS="$OUT" APPROVAL_TIMEOUT_MS=8000 \
-    AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" \
-    setsid npx tsx src/index.ts >> "$ROOT/broker.log" 2>&1 &
+    AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" AWS_SSO_PORTAL_URL="$PORTAL_URL" \
+    setsid "${BROKER_CMD[@]}" >> "$ROOT/broker.log" 2>&1 &
   BROKER_PID=$!
   # shellcheck disable=SC2016
   setsid bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done; kill -KILL -- "-$2" 2>/dev/null' _ "$$" "$BROKER_PID" >/dev/null 2>&1 &
-  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(stat -c %a "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
+  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(file_mode "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
   echo "FAIL: broker never opened its sockets"; cat "$ROOT/broker.log"; exit 2
 }
 start_broker
@@ -133,7 +137,7 @@ item() { rpc '{"type":"queue.list"}' | python3 -c 'import json,sys; d=json.load(
 queue_exec() { post "{\"command\":\"$1\",\"args\":$2,\"autonomous\":true,\"reason\":\"e2e $1\"}" | jf "d['requestId']"; }
 mode() { rpc "{\"type\":\"mode.set\",\"mode\":\"$1\"}" | jf "d['ok']"; }
 
-t "E0: approve.sock is mode 0600" "$(stat -c %a "$APPROVE")" 600
+t "E0: approve.sock is mode 0600" "$(file_mode "$APPROVE")" 600
 t "E1: the queue starts empty" "$(listed)" "[]"
 
 EX=$(queue_exec touch "[\"$OUT/ran1\"]")
@@ -239,7 +243,7 @@ t "K5: the duplicate is audited against the first id" "$(grep -c "\"decision\":\
 KID3=$(queue_cli -- touch "$OUT/cli2")
 t "K6: a different argv is a new item" "$([ "$KID3" != "$KID" ] && echo new)$(qcount)" "new$((BEFORE + 2))"
 UN=$(queue_cli -- uname -s); URC=$?
-t "K7: a command policy allows runs outright under --queue and queues nothing" "$URC $UN $(qcount)" "0 Linux $((BEFORE + 2))"
+t "K7: a command policy allows runs outright under --queue and queues nothing" "$URC $UN $(qcount)" "0 $(uname -s) $((BEFORE + 2))"
 rpc "{\"type\":\"queue.approve\",\"id\":$KID}" > /dev/null
 t "K8: approving the client-queued item runs it" "$(exists "$OUT/cli1")$(allow_lines "$KID")" 11
 rpc "{\"type\":\"queue.deny\",\"id\":$KID3}" > /dev/null
@@ -290,7 +294,7 @@ t "Y4: a duplicate of a pending item is still answered at the cap" "$(post_statu
 
 stop_broker
 sleep 0.5
-LEFT=$(/bin/ps -eo pid,cmd | grep -F "$ROOT" | grep -vc grep)
+LEFT=$(/bin/ps -eo pid,args | grep -F "$ROOT" | grep -vc grep)
 t "O1: no broker process from this run is left behind" "$LEFT" 0
 
 EXPECTED=62

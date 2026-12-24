@@ -69,7 +69,7 @@ rc=0; grep -qiE -f "$work/deny" < /dev/null || rc=$?
 
 # Excludes become git pathspecs, so globs, ** and spaces work and nothing
 # outside the archive is touched. An entry that matches nothing is a typo.
-specs=(':(exclude)tools/publish/exclude' ':(exclude)tools/publish/rename.pl')
+specs=(':(exclude)tools/publish/exclude' ':(exclude)tools/publish/rename.pl' ':(exclude)tools/publish/drop-cases' ':(exclude)tools/publish/drop-cases.pl' ':(exclude)tools/publish/deny-except' ':(exclude)tools/publish/deny-except.pl')
 while IFS= read -r line || [ -n "$line" ]; do
   line=${line%$'\r'}
   case "$line" in ''|'#'*) continue ;; esac
@@ -79,12 +79,17 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$root/tools/publish/exclude"
 git -C "$root" archive HEAD -- . "${specs[@]}" | tar -x -C "$stage"
 
+if [ -f "$root/tools/publish/drop-cases" ]; then
+  find "$stage/test/diff" -type f \( -name '*.jsonl' -o -name '*.tsv' -o -name known-divergences.txt \) -print0 |
+    xargs -0 perl "$root/tools/publish/drop-cases.pl" "$root/tools/publish/drop-cases" || die "tools/publish/drop-cases does not match the corpus"
+fi
+
 # Generic names: tools/publish/rename.pl (when present; left out of the public
 # copy) rewrites every text file, then every path, deepest first.
 rename=$root/tools/publish/rename.pl
 if [ -f "$rename" ]; then
-  (cd "$stage" && find . -type f -print0 | xargs -0r grep -lIZ '' | xargs -0r perl -i -p "$rename") || die "the rename map failed"
-  (cd "$stage" && find . -mindepth 1 -depth -printf '%P\n') | while IFS= read -r p; do
+  (cd "$stage" && find . -type f -print0 | xargs -0r grep -lI --null '' | xargs -0r perl -i -p "$rename") || die "the rename map failed"
+  (cd "$stage" && find . -mindepth 1 -depth | sed 's|^\./||') | while IFS= read -r p; do
     dir=$(dirname "$p"); base=$(basename "$p")
     new=$(printf '%s\n' "$base" | perl -p "$rename") || die "the rename map failed on $p"
     [ "$new" = "$base" ] && continue
@@ -93,7 +98,7 @@ if [ -f "$rename" ]; then
   done
 fi
 
-links=$(cd "$stage" && find . -type l -printf '%P\n')
+links=$(cd "$stage" && find . -type l | sed 's|^\./||')
 [ -z "$links" ] || die "refusing; the copy holds symlinks:"$'\n'"$links"
 
 # Generic secret shapes. This repo's placeholders (tskey-auth-xxxx, AKIA-TEST…,
@@ -103,8 +108,23 @@ pgurl='postgres(ql)?://[^:/@[:space:]]+:[^@/[:space:]]+@[^/[:space:]?"'"'"']+'
 scan() { local out=$1 rc=0; shift; "$@" > "$out" || rc=$?; [ $rc -le 1 ] || die "a scan failed (grep exit $rc)"; }
 scan "$work/generic" grep -rlE -- "$generic" "$stage"
 scan "$work/denied" grep -rliE -f "$work/deny" "$stage"
+except=$root/tools/publish/deny-except
+if [ -f "$except" ]; then
+  : > "$work/cleared"
+  cut -f1 "$except" | sort -u > "$work/excepted"
+  while IFS= read -r f; do
+    [ -f "$stage/$f" ] || die "deny-except names '$f', which is not in the copy"
+    perl "$except.pl" "$except" "$f" < "$stage/$f" > "$work/rest" || die "tools/publish/deny-except does not match the copy"
+    scan "$work/left" grep -iE -f "$work/deny" "$work/rest"
+    if [ ! -s "$work/left" ]; then echo "$stage/$f" >> "$work/cleared"; fi
+  done < "$work/excepted"
+  if [ -s "$work/cleared" ]; then
+    scan "$work/kept" grep -vxF -f "$work/cleared" "$work/denied"
+    mv "$work/kept" "$work/denied"
+  fi
+fi
 scan "$work/pg" grep -rlE -- "$pgurl" "$stage"
-(cd "$stage" && find . -mindepth 1 -printf '%P\n') > "$work/names"
+(cd "$stage" && find . -mindepth 1 | sed 's|^\./||') > "$work/names"
 scan "$work/badnames" grep -iE -f "$work/deny" "$work/names"
 : > "$work/pgreal"
 while IFS= read -r f; do

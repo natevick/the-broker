@@ -1,0 +1,265 @@
+{"id":"regex.space.space","fn":"regexTest","args":["\\s",""," "]}
+{"id":"regex.space.tab","fn":"regexTest","args":["\\s","","\t"]}
+{"id":"regex.space.newline","fn":"regexTest","args":["\\s","","\n"]}
+{"id":"regex.space.vtab","fn":"regexTest","args":["\\s","","\u000b"]}
+{"id":"regex.space.formfeed","fn":"regexTest","args":["\\s","","\f"]}
+{"id":"regex.space.cr","fn":"regexTest","args":["\\s","","\r"]}
+{"id":"regex.space.nbsp","fn":"regexTest","args":["\\s","","\u00a0"]}
+{"id":"regex.space.ogham","fn":"regexTest","args":["\\s","","\u1680"]}
+{"id":"regex.space.en-quad","fn":"regexTest","args":["\\s","","\u2000"]}
+{"id":"regex.space.hair","fn":"regexTest","args":["\\s","","\u200a"]}
+{"id":"regex.space.line-sep","fn":"regexTest","args":["\\s","","\u2028"]}
+{"id":"regex.space.para-sep","fn":"regexTest","args":["\\s","","\u2029"]}
+{"id":"regex.space.narrow-nbsp","fn":"regexTest","args":["\\s","","\u202f"]}
+{"id":"regex.space.medium-math","fn":"regexTest","args":["\\s","","\u205f"]}
+{"id":"regex.space.ideographic","fn":"regexTest","args":["\\s","","\u3000"]}
+{"id":"regex.space.bom","fn":"regexTest","args":["\\s","","\ufeff"]}
+{"id":"regex.space.mongolian-vs","fn":"regexTest","args":["\\s","","\u180e"]}
+{"id":"regex.space.zero-width-space","fn":"regexTest","args":["\\s","","\u200b"]}
+{"id":"regex.space.nel","fn":"regexTest","args":["\\s","","\u0085"]}
+{"id":"regex.space.next-after-hair","fn":"regexTest","args":["\\s","","\u200b"]}
+{"id":"regex.space.u2007","fn":"regexTest","args":["\\s","","\u2007"]}
+{"id":"regex.space.u2060","fn":"regexTest","args":["\\s","","\u2060"]}
+{"id":"regex.space.letter","fn":"regexTest","args":["\\s","","a"]}
+{"id":"regex.space.digit","fn":"regexTest","args":["\\s","","1"]}
+{"id":"regex.space.each-char","fn":"spaceClass","args":["","",""]}
+{"id":"regex.space.table","fn":"spaceClass","args":[" \t\n\u000b\f\r\u00a0\u1680\u180e\u2000\u200a\u200b\u2028\u2029\u202f\u205f\u3000\ufeff\u0085a1_"]}
+{"id":"regex.nonspace.exec-nbsp-prefix","fn":"regexExec","args":["\\S+","","\u00a0abc\u00a0"]}
+{"id":"regex.nonspace.in-class","fn":"regexTest","args":["^[\\S]+$","","ab\u00a0c"]}
+{"id":"regex.nonspace.in-negated-class","fn":"regexTest","args":["^[^\\S]+$",""," \u00a0\u3000"]}
+{"id":"regex.space.in-class","fn":"regexTest","args":["^[a\\s]+$","","a\u00a0a"]}
+{"id":"regex.space.token-check-grants","fn":"regexTest","args":["[*\"\\\\\\s]","","ls\u2028-la"]}
+{"id":"regex.space.token-check-policy","fn":"regexTest","args":["\\s","","ls\u00a0-la"]}
+{"id":"regex.space.split-ws","fn":"regexSplit","args":["\\s+",""," a  b\u00a0c\u3000d "]}
+{"id":"regex.space.split-ws-empty","fn":"regexSplit","args":["\\s+","",""]}
+{"id":"regex.space.split-ws-only","fn":"regexSplit","args":["\\s+","","   "]}
+{"id":"regex.space.split-lines","fn":"regexSplit","args":["\\r?\\n","","a\r\nb\nc\r\n\r\nd"]}
+{"id":"regex.space.split-lines-lone-cr","fn":"regexSplit","args":["\\r?\\n","","a\rb"]}
+{"id":"regex.space.split-lines-ls","fn":"regexSplit","args":["\\r?\\n","","a\u2028b"]}
+{"id":"regex.space.split-trailing-newline","fn":"regexSplit","args":["\\r?\\n","","a\n"]}
+{"id":"regex.space.split-empty-pattern","fn":"regexSplit","args":["(?:)","","abc"]}
+{"id":"regex.space.split-empty-pattern-emoji","fn":"regexSplit","args":["(?:)","","a\ud83d\ude00"]}
+{"id":"regex.space.split-empty-input-empty-pattern","fn":"regexSplit","args":["(?:)","",""]}
+{"id":"regex.space.split-with-capture","fn":"regexSplit","args":["(,)","","a,b"]}
+{"id":"regex.space.split-optional-capture","fn":"regexSplit","args":["(x)?,","","a,b"]}
+{"id":"regex.space.split-no-match","fn":"regexSplit","args":[",","","abc"]}
+{"id":"regex.space.split-star-pattern","fn":"regexSplit","args":["x*","","abxc"]}
+{"id":"regex.space.replace-leading-ws","fn":"regexReplace","args":["^\\s+","","\u00a0 \u3000x y",""]}
+{"id":"regex.space.replace-leading-ws-none","fn":"regexReplace","args":["^\\s+","","x  ",""]}
+{"id":"regex.space.replace-dash-global","fn":"regexReplace","args":["-","g","a-b-c","_"]}
+{"id":"regex.space.replace-dash-first","fn":"regexReplace","args":["-","","a-b-c","_"]}
+{"id":"regex.space.replace-dollar-literal","fn":"regexReplace","args":["b","","abc","$&$1$$"]}
+{"id":"regex.space.replace-ws-global","fn":"regexReplace","args":["\\s+","g","a \u00a0 b\u2028c"," "]}
+{"id":"regex.space.replace-trailing-punct","fn":"regexReplace","args":["[).,;:]+$","","https://x.y/z).",""]}
+{"id":"regex.space.replace-escape-class","fn":"regexReplace","args":["[.+^${}()|[\\]\\\\?]","g","a.b+c^d$e{f}g(h)i|j[k]l\\m?n","!"]}
+{"id":"regex.digits.ascii","fn":"regexTest","args":["^\\d+$","","123"]}
+{"id":"regex.digits.arabic-indic","fn":"regexTest","args":["^\\d+$","","\u0663\u0662"]}
+{"id":"regex.digits.fullwidth","fn":"regexTest","args":["\\d","","\uff11"]}
+{"id":"regex.digits.arabic-indic-unicode-flag","fn":"regexTest","args":["\\d","u","\u0663"]}
+{"id":"regex.digits.hex-three-fields","fn":"regexExec","args":["^(\\d+) (\\d+) (\\d+)\\s*$","","1 2 3 \u00a0"]}
+{"id":"regex.digits.hex-three-fields-arabic","fn":"regexExec","args":["^(\\d+) (\\d+) (\\d+)\\s*$","","\u0661 \u0662 \u0663"]}
+{"id":"regex.digits.version","fn":"regexExec","args":["^\\s*(\\d+)(?:\\.(\\d+))?","","\u00a0 12.34rest"]}
+{"id":"regex.digits.version-no-minor","fn":"regexExec","args":["^\\s*(\\d+)(?:\\.(\\d+))?","","7"]}
+{"id":"regex.word.ascii","fn":"regexTest","args":["^\\w+$","","abc_123"]}
+{"id":"regex.word.accented","fn":"regexTest","args":["^\\w+$","","caf\u00e9"]}
+{"id":"regex.word.kelvin-unicode-ignorecase","fn":"regexTest","args":["^\\w$","iu","\u212a"]}
+{"id":"regex.word.boundary-after-accent","fn":"regexExec","args":["\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b","","\u00e9ABCD-1234"]}
+{"id":"regex.word.boundary-ascii","fn":"regexExec","args":["\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b","","code ABCD-1234 here"]}
+{"id":"regex.word.boundary-extra-char","fn":"regexExec","args":["\\b[A-Z0-9]{4}-[A-Z0-9]{4}\\b","","XABCD-12345"]}
+{"id":"regex.word.boundary-in-class","fn":"regexTest","args":["[\\b]","","\b"]}
+{"id":"regex.dot.newline","fn":"regexTest","args":["^a.b$","","a\nb"]}
+{"id":"regex.dot.cr","fn":"regexTest","args":["^a.b$","","a\rb"]}
+{"id":"regex.dot.line-sep","fn":"regexTest","args":["^a.b$","","a\u2028b"]}
+{"id":"regex.dot.para-sep","fn":"regexTest","args":["^a.b$","","a\u2029b"]}
+{"id":"regex.dot.nel","fn":"regexTest","args":["^a.b$","","a\u0085b"]}
+{"id":"regex.dot.dotall-newline","fn":"regexTest","args":["^a.b$","s","a\nb"]}
+{"id":"regex.dot.dotall-cr","fn":"regexTest","args":["^a.b$","s","a\rb"]}
+{"id":"regex.dot.dotall-line-sep","fn":"regexTest","args":["^a.b$","s","a\u2028b"]}
+{"id":"regex.dot.star-glob-trailing-newline","fn":"regexTest","args":["^rm -rf.*$","s","rm -rf /\n"]}
+{"id":"regex.dot.star-glob-trailing-newline-no-s","fn":"regexTest","args":["^rm -rf.*$","","rm -rf /\n"]}
+{"id":"regex.dot.star-glob-cr","fn":"regexTest","args":["^git .*$","","git log\r-p"]}
+{"id":"regex.dot.star-glob-ls","fn":"regexTest","args":["^git .*$","","git log\u2028-p"]}
+{"id":"regex.dot.star-glob-plain","fn":"regexTest","args":["^git .*$","","git status"]}
+{"id":"regex.dot.star-glob-no-trailing-newline-match","fn":"regexTest","args":["^git status$","","git status\n"]}
+{"id":"regex.dot.op-account","fn":"regexExec","args":["^OP_ACCOUNT_(.+)_TOKEN$","","OP_ACCOUNT_foo_bar_TOKEN"]}
+{"id":"regex.dot.op-account-newline","fn":"regexExec","args":["^OP_ACCOUNT_(.+)_TOKEN$","","OP_ACCOUNT_a\nb_TOKEN"]}
+{"id":"regex.dot.op-account-cr","fn":"regexExec","args":["^OP_ACCOUNT_(.+)_TOKEN$","","OP_ACCOUNT_a\rb_TOKEN"]}
+{"id":"regex.dot.op-account-trailing-newline","fn":"regexExec","args":["^OP_ACCOUNT_(.+)_TOKEN$","","OP_ACCOUNT_a_TOKEN\n"]}
+{"id":"regex.dot.rate-limit-any-char","fn":"regexTest","args":["rate.?limit|too many requests|\\(429\\)","i","Rate-Limit"]}
+{"id":"regex.dot.rate-limit-newline","fn":"regexTest","args":["rate.?limit|too many requests|\\(429\\)","i","rate\nlimit"]}
+{"id":"regex.dot.rate-limit-line-sep","fn":"regexTest","args":["rate.?limit|too many requests|\\(429\\)","i","rate\u2028limit"]}
+{"id":"regex.dot.rate-limit-emoji","fn":"regexTest","args":["rate.?limit","i","rate\ud83d\ude00limit"]}
+{"id":"regex.dot.rate-limit-emoji-unicode-flag","fn":"regexTest","args":["rate.?limit","iu","rate\ud83d\ude00limit"]}
+{"id":"regex.dot.op-rate-limit-line","fn":"regexTest","args":["\\[ERROR\\][^\\n]*(rate.?limit|too many requests|\\(429\\))","i","[ERROR] x\r y rate limit"]}
+{"id":"regex.dot.semver-like","fn":"regexTest","args":["^(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)\\.(?:0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$","","1.22.3-rc.1+build.5"]}
+{"id":"regex.dot.get-embed-url","fn":"regexTest","args":["^get-.*-embed-url$","","get-dashboard-embed-url"]}
+{"id":"regex.dot.get-embed-url-newline","fn":"regexTest","args":["^get-.*-embed-url$","","get-a\nb-embed-url"]}
+{"id":"regex.anchors.multiline-newline","fn":"regexTest","args":["^b","m","a\nb"]}
+{"id":"regex.anchors.multiline-cr","fn":"regexTest","args":["^b","m","a\rb"]}
+{"id":"regex.anchors.multiline-line-sep","fn":"regexTest","args":["^b","m","a\u2028b"]}
+{"id":"regex.anchors.multiline-end-newline","fn":"regexTest","args":["a$","m","a\nb"]}
+{"id":"regex.anchors.multiline-end-cr","fn":"regexTest","args":["a$","m","a\rb"]}
+{"id":"regex.anchors.multiline-end-para-sep","fn":"regexTest","args":["a$","m","a\u2029b"]}
+{"id":"regex.anchors.no-multiline-trailing-newline","fn":"regexTest","args":["^a$","","a\n"]}
+{"id":"regex.anchors.no-multiline-second-line","fn":"regexTest","args":["^b$","","a\nb"]}
+{"id":"regex.anchors.multiline-exec","fn":"regexExec","args":["^(\\w+)$","m","foo\nbar"]}
+{"id":"regex.anchors.id-re-trailing-newline","fn":"regexTest","args":["^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$","","abc\n"]}
+{"id":"regex.anchors.id-re-128","fn":"regexTest","args":["^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$","","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"id":"regex.anchors.id-re-129","fn":"regexTest","args":["^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$","","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"id":"regex.anchors.id-re-accent","fn":"regexTest","args":["^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$","","ab\u00e9"]}
+{"id":"regex.anchors.id-re-empty","fn":"regexTest","args":["^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$","",""]}
+{"id":"regex.anchors.ask-id","fn":"regexTest","args":["^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$","","AB23"]}
+{"id":"regex.anchors.ask-id-bad","fn":"regexTest","args":["^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$","","AB2O"]}
+{"id":"regex.anchors.ask-subject","fn":"regexTest","args":["^(hb-fault|hb-alarm|nr):[0-9a-f]{16}$","","nr:0123456789abcdef"]}
+{"id":"regex.anchors.session-label-pid","fn":"regexTest","args":["^(?:pid [1-9][0-9]{0,10}|[A-Za-z0-9][A-Za-z0-9._:-]{0,63})$","","pid 12345"]}
+{"id":"regex.anchors.session-uuid","fn":"regexTest","args":["^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|cse_[A-Za-z0-9]{8,})$","","cse_abcdefgh"]}
+{"id":"regex.anchors.approved-reason","fn":"regexTest","args":["^(Approved by the operator|APPROVED once \\u2014 Allow Always refused)","","APPROVED once \u2014 Allow Always refused: x"]}
+{"id":"regex.anchors.approved-reason-literal-emdash","fn":"regexTest","args":["^(Approved by the operator|APPROVED once \u2014 Allow Always refused)","","APPROVED once \u2014 Allow Always refused: x"]}
+{"id":"regex.anchors.ask-path","fn":"regexExec","args":["^\\/ask(?:\\/([^/?#]*))?$","","/ask/AB23"]}
+{"id":"regex.anchors.ask-path-bare","fn":"regexExec","args":["^\\/ask(?:\\/([^/?#]*))?$","","/ask"]}
+{"id":"regex.anchors.ask-path-query","fn":"regexExec","args":["^\\/ask(?:\\/([^/?#]*))?$","","/ask/AB23?x=1"]}
+{"id":"regex.anchors.token-option","fn":"regexTest","args":["^--[a-z0-9][a-z0-9-]*$","","--dry-run"]}
+{"id":"regex.anchors.short-flag-df","fn":"regexTest","args":["^-[A-Za-z]*[df][A-Za-z]*$","","-rf"]}
+{"id":"regex.anchors.lazy-quantifier","fn":"regexExec","args":["a+?b*?","","aaabbb"]}
+{"id":"regex.anchors.brace-literal","fn":"regexTest","args":["a{","","a{"]}
+{"id":"regex.anchors.brace-literal-comma","fn":"regexTest","args":["a{,2}","","a{,2}"]}
+{"id":"regex.anchors.alternation-empty","fn":"regexExec","args":["(a|)b","","b"]}
+{"id":"regex.anchors.unmatched-group","fn":"regexExec","args":["(a)|(b)","","b"]}
+{"id":"regex.anchors.named-group","fn":"regexExec","args":["(?<year>\\d{4})-(?<month>\\d\\d)","","on 2026-12-19"]}
+{"id":"regex.anchors.index-after-emoji","fn":"regexExec","args":["b","","\ud83d\ude00b"]}
+{"id":"regex.anchors.index-after-cjk","fn":"regexExec","args":["b","","\u65e5\u672cb"]}
+{"id":"regex.anchors.index-after-combining","fn":"regexExec","args":["b","","e\u0301b"]}
+{"id":"regex.flags.user-code","fn":"regexExec","args":["[?&]user_code=([A-Za-z0-9-]+)","i","https://x/device?USER_CODE=abcd-EFGH&x=1"]}
+{"id":"regex.flags.unknown-flag-op","fn":"regexTest","args":["unknown (flag|shorthand flag)|unknown command","i","Error: UNKNOWN SHORTHAND FLAG"]}
+{"id":"regex.flags.sensitive-op-name","fn":"regexTest","args":["credential|token|password|secret|presign|login|-url|session|challenge|auth|ingest|job-details|export","","get-login-token"]}
+{"id":"regex.flags.sensitive-op-name-case","fn":"regexTest","args":["credential|token|password|secret|presign|login|-url|session|challenge|auth|ingest|job-details|export","","GET-TOKEN"]}
+{"id":"regex.flags.ignorecase-ascii","fn":"regexTest","args":["^straSSe$","i","STRASSE"]}
+{"id":"regex.flags.ignorecase-accent","fn":"regexTest","args":["^\\u00e9$","i","\u00c9"]}
+{"id":"regex.flags.ignorecase-long-s","fn":"regexTest","args":["s","i","\u017f"]}
+{"id":"regex.flags.ignorecase-long-s-unicode","fn":"regexTest","args":["s","iu","\u017f"]}
+{"id":"regex.flags.ignorecase-kelvin","fn":"regexTest","args":["k","i","\u212a"]}
+{"id":"regex.flags.ignorecase-kelvin-unicode","fn":"regexTest","args":["k","iu","\u212a"]}
+{"id":"regex.flags.ignorecase-sharp-s","fn":"regexTest","args":["\\u00df","i","\u1e9e"]}
+{"id":"regex.flags.ignorecase-sharp-s-unicode","fn":"regexTest","args":["\\u00df","iu","\u1e9e"]}
+{"id":"regex.flags.ignorecase-rate-limit-long-s","fn":"regexTest","args":["too many requests","i","too many reque\u017fts"]}
+{"id":"regex.flags.ignorecase-dz-digraph","fn":"regexTest","args":["^\\u01c4$","i","\u01c6"]}
+{"id":"regex.flags.ignorecase-turkish-dotted","fn":"regexTest","args":["^i$","i","\u0130"]}
+{"id":"regex.flags.ignorecase-greek-sigma","fn":"regexTest","args":["^\\u03c3$","i","\u03c2"]}
+{"id":"regex.flags.ignorecase-class-range","fn":"regexTest","args":["^[a-z]+$","i","ABC"]}
+{"id":"regex.flags.ignorecase-class-range-kelvin","fn":"regexTest","args":["^[a-z]+$","i","\u212a"]}
+{"id":"regex.flags.ignorecase-class-range-kelvin-unicode","fn":"regexTest","args":["^[a-z]+$","iu","\u212a"]}
+{"id":"regex.flags.global-first-match","fn":"regexExec","args":["\\d","g","a1b2"]}
+{"id":"regex.flags.sticky-ignored","fn":"regexTest","args":["b","y","ab"]}
+{"id":"regex.flags.has-indices","fn":"regexTest","args":["b","d","ab"]}
+{"id":"regex.flags.duplicate","fn":"regexTest","args":["a","gg","a"]}
+{"id":"regex.flags.unknown","fn":"regexTest","args":["a","x","a"]}
+{"id":"regex.flags.v-flag","fn":"regexTest","args":["a","v","a"]}
+{"id":"regex.unicode.emoji-dot-no-u","fn":"regexTest","args":["^.$","","\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-dot-u","fn":"regexTest","args":["^.$","u","\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-two-dots-no-u","fn":"regexTest","args":["^..$","","\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-class-no-u","fn":"regexTest","args":["^[\ud83d\ude00]$","","\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-class-u","fn":"regexTest","args":["^[\ud83d\ude00]$","u","\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-literal-u","fn":"regexTest","args":["\ud83d\ude00","u","x\ud83d\ude00"]}
+{"id":"regex.unicode.emoji-count-quantifier-no-u","fn":"regexTest","args":["^.{2}$","","\ud83d\ude00"]}
+{"id":"regex.unicode.escape-braces-u","fn":"regexTest","args":["\\u{1F600}","u","\ud83d\ude00"]}
+{"id":"regex.unicode.escape-braces-no-u","fn":"regexTest","args":["\\u{1F600}","","u{1F600}"]}
+{"id":"regex.unicode.escape-4hex","fn":"regexTest","args":["\\u00e9","","\u00e9"]}
+{"id":"regex.unicode.escape-surrogate-pair-u","fn":"regexTest","args":["\\ud83d\\ude00","u","\ud83d\ude00"]}
+{"id":"regex.unicode.escape-surrogate-pair-no-u","fn":"regexTest","args":["\\ud83d\\ude00","","\ud83d\ude00"]}
+{"id":"regex.unicode.escape-lone-high-no-u","fn":"regexTest","args":["\\ud83d","","\ud83d\ude00"]}
+{"id":"regex.unicode.escape-hex2","fn":"regexTest","args":["^\\x41\\x7e$","","A~"]}
+{"id":"regex.unicode.escape-nul","fn":"regexTest","args":["^\\0$","","\u0000"]}
+{"id":"regex.unicode.escape-control-letter","fn":"regexTest","args":["\\cJ","","\n"]}
+{"id":"regex.unicode.escape-identity-letter-no-u","fn":"regexTest","args":["\\q","","q"]}
+{"id":"regex.unicode.escape-identity-letter-u","fn":"regexTest","args":["\\q","u","q"]}
+{"id":"regex.unicode.escape-go-only-A","fn":"regexTest","args":["\\Aa","","ba"]}
+{"id":"regex.unicode.escape-go-only-z","fn":"regexTest","args":["a\\z","","az"]}
+{"id":"regex.unicode.escape-go-only-Q","fn":"regexTest","args":["\\Qa.b\\E","","a.b"]}
+{"id":"regex.unicode.escape-slash","fn":"regexTest","args":["^\\/$","","/"]}
+{"id":"regex.unicode.escape-dash-in-class","fn":"regexTest","args":["^[\\w\\-.]+$","","a-b.c"]}
+{"id":"regex.unicode.escape-p-no-u","fn":"regexTest","args":["^\\p{L}$","","p{L}"]}
+{"id":"regex.unicode.property-letter","fn":"regexTest","args":["^\\p{L}+$","u","h\u00e9llo\u65e5"]}
+{"id":"regex.unicode.property-script","fn":"regexTest","args":["^\\p{Script=Greek}+$","u","\u03b1\u03b2"]}
+{"id":"regex.unicode.property-greek-go-style","fn":"regexTest","args":["^\\p{Greek}+$","u","\u03b1\u03b2"]}
+{"id":"regex.unicode.property-negated","fn":"regexTest","args":["^\\P{L}+$","u","123"]}
+{"id":"regex.unicode.property-unknown","fn":"regexTest","args":["\\p{NoSuchProperty}","u","a"]}
+{"id":"regex.unicode.property-cf-class","fn":"regexTest","args":["[\\p{Cf}]","u","a\u200bb"]}
+{"id":"regex.unicode.property-cc","fn":"regexTest","args":["\\p{Cc}","u","\u0085"]}
+{"id":"regex.unicode.property-zl-zp","fn":"regexTest","args":["[\\p{Zl}\\p{Zp}]","u","\u2029"]}
+{"id":"regex.unicode.property-cs-lone-surrogate","fn":"regexTest","args":["\\p{Cs}","u",{"$u16":[55296]}]}
+{"id":"regex.unicode.property-co-private-use","fn":"regexTest","args":["\\p{Co}","u","\ue000"]}
+{"id":"regex.unicode.property-cn-unassigned","fn":"regexTest","args":["\\p{Cn}","u","\u0378"]}
+{"id":"regex.unicode.property-cn-noncharacter","fn":"regexTest","args":["\\p{Cn}","u","\ufdd0"]}
+{"id":"regex.unicode.property-cn-assigned","fn":"regexTest","args":["\\p{Cn}","u","a"]}
+{"id":"regex.unicode.property-cn-last-plane","fn":"regexTest","args":["\\p{Cn}","u","\udbff\udfff"]}
+{"id":"regex.unicode.property-cn-recent-unicode","fn":"regexTest","args":["\\p{Cn}","u","\u1c89"]}
+{"id":"regex.unicode.property-cn-negated","fn":"regexTest","args":["^\\P{Cn}$","u","a"]}
+{"id":"regex.unicode.property-cn-in-class","fn":"regexTest","args":["[\\p{Cc}\\p{Cn}]","u","\u0378"]}
+{"id":"regex.unicode.escape-braces-supplementary-range","fn":"regexTest","args":["\\u{e0100}","u","\udb40\udd00"]}
+{"id":"regex.unsafe-chars.plain","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","hello"]}
+{"id":"regex.unsafe-chars.newline","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","a\nb"]}
+{"id":"regex.unsafe-chars.nul","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","a\u0000"]}
+{"id":"regex.unsafe-chars.zwsp","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","a\u200b"]}
+{"id":"regex.unsafe-chars.bom","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\ufeff"]}
+{"id":"regex.unsafe-chars.soft-hyphen","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u00ad"]}
+{"id":"regex.unsafe-chars.combining-grapheme-joiner","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u034f"]}
+{"id":"regex.unsafe-chars.hangul-filler","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u3164"]}
+{"id":"regex.unsafe-chars.variation-selector","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","a\ufe0f"]}
+{"id":"regex.unsafe-chars.variation-selector-supplement","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\udb40\udd00"]}
+{"id":"regex.unsafe-chars.braille-blank","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u2800"]}
+{"id":"regex.unsafe-chars.line-sep","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u2028"]}
+{"id":"regex.unsafe-chars.private-use","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\ue000"]}
+{"id":"regex.unsafe-chars.unassigned","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u0378"]}
+{"id":"regex.unsafe-chars.emoji","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\ud83d\ude00"]}
+{"id":"regex.unsafe-chars.cjk","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u65e5\u672c"]}
+{"id":"regex.unsafe-chars.lone-surrogate","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u",{"$u16":[97,55296]}]}
+{"id":"regex.unsafe-chars.nbsp","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u00a0"]}
+{"id":"regex.unsafe-chars.tab","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\t"]}
+{"id":"regex.unsafe-chars.del","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u007f"]}
+{"id":"regex.unsafe-chars.c1","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u0085"]}
+{"id":"regex.unsafe-chars.mongolian-vs","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\u180c"]}
+{"id":"regex.unsafe-chars.noncharacter","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\uffff"]}
+{"id":"regex.unsafe-chars.variation-selector-edge","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","u","\udb40\uddf0"]}
+{"id":"regex.unsafe-chars.replace-global","fn":"regexReplace","args":["[\\p{Cc}\\p{Cf}\\p{Cs}\\p{Co}\\p{Cn}\\u2028\\u2029\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u2800\\u3164\\uffa0\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]","gu","a\u200bb\u00adc\ufe0fd"," "]}
+{"id":"regex.unprintable.unicode-flag","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]","u","ok\u2028"]}
+{"id":"regex.unprintable.clean","fn":"regexTest","args":["[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]","u","ok \u00e9"]}
+{"id":"regex.unwritable.c0-c1","fn":"regexTest","args":["[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\p{Cf}]","u","a\u009fb"]}
+{"id":"regex.unwritable.clean","fn":"regexTest","args":["[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\p{Cf}]","u","abc \u00a0"]}
+{"id":"regex.audit.replace-invisible","fn":"regexReplace","args":["[\\u007f-\\u009f\\u2028\\u2029\\p{Cf}]","gu","a\u2028b\u200bc","?"]}
+{"id":"regex.sudo.not-printable-ascii","fn":"regexTest","args":["[^\\x20-\\x7e]","","abc"]}
+{"id":"regex.sudo.not-printable-ascii-accent","fn":"regexTest","args":["[^\\x20-\\x7e]","","caf\u00e9"]}
+{"id":"regex.sudo.not-printable-ascii-emoji","fn":"regexExec","args":["[^\\x20-\\x7e]","","a\ud83d\ude00"]}
+{"id":"regex.sudo.not-printable-ascii-del","fn":"regexTest","args":["[^\\x20-\\x7e]","","\u007f"]}
+{"id":"regex.class.empty","fn":"regexTest","args":["[]","","a"]}
+{"id":"regex.class.negated-empty","fn":"regexTest","args":["^[^]$","","\n"]}
+{"id":"regex.class.literal-bracket","fn":"regexTest","args":["^[[]$","","["]}
+{"id":"regex.class.posix-lookalike","fn":"regexTest","args":["^[[:alpha:]]+$","","abc:"]}
+{"id":"regex.class.unterminated","fn":"regexTest","args":["[a","","a"]}
+{"id":"regex.class.caret-literal","fn":"regexTest","args":["^[a^]+$","","a^"]}
+{"id":"regex.class.range-reversed","fn":"regexTest","args":["[z-a]","","m"]}
+{"id":"regex.class.escaped-close","fn":"regexTest","args":["^[\\]]$","","]"]}
+{"id":"regex.class.digit-and-word-escapes","fn":"regexTest","args":["^[\\d\\w]+$","","a1_"]}
+{"id":"regex.class.backspace-escape","fn":"regexTest","args":["^[\\b]$","","\b"]}
+{"id":"regex.group.named-backreference","fn":"regexTest","args":["(?<x>a)\\k<x>","","aa"]}
+{"id":"regex.group.numbered-backreference","fn":"regexTest","args":["(a)\\1","","aa"]}
+{"id":"regex.group.backreference-in-class","fn":"regexTest","args":["(a)[\\1]","","a\u0001"]}
+{"id":"regex.group.lookahead","fn":"regexTest","args":["^(?=.*\\d)\\w+$","","abc1"]}
+{"id":"regex.group.negative-lookahead","fn":"regexTest","args":["a(?!b)","","ac"]}
+{"id":"regex.group.lookbehind","fn":"regexTest","args":["(?<=a)b","","ab"]}
+{"id":"regex.group.negative-lookbehind","fn":"regexTest","args":["(?<!a)b","","cb"]}
+{"id":"regex.group.inline-flags","fn":"regexTest","args":["(?i)abc","","ABC"]}
+{"id":"regex.group.inline-flags-scoped","fn":"regexTest","args":["(?i:abc)","","ABC"]}
+{"id":"regex.group.non-capturing","fn":"regexTest","args":["^(?:ab)+$","","abab"]}
+{"id":"regex.group.atomic","fn":"regexTest","args":["(?>a)b","","ab"]}
+{"id":"regex.group.possessive","fn":"regexTest","args":["a++b","","aab"]}
+{"id":"regex.group.go-named-syntax","fn":"regexTest","args":["(?P<n>a)","","a"]}
+{"id":"regex.group.unbalanced-paren","fn":"regexTest","args":["(a","","a"]}
+{"id":"regex.group.stray-close-paren","fn":"regexTest","args":["a)","","a)"]}
+{"id":"regex.group.nothing-to-repeat","fn":"regexTest","args":["*a","","a"]}
+{"id":"regex.group.repeat-limit","fn":"regexTest","args":["^a{1001}$","","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"id":"regex.group.repeat-large-bounded","fn":"regexTest","args":["^a{0,1000}$","","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+{"id":"regex.group.trailing-backslash","fn":"regexTest","args":["a\\","","a\\"]}
+{"id":"regex.group.empty-pattern","fn":"regexTest","args":["","","abc"]}
+{"id":"regex.group.nested-quantifier","fn":"regexTest","args":["^(a*)*$","","aaa"]}
+{"id":"regex.group.exec-empty-group","fn":"regexExec","args":["(a*)b","","b"]}
+{"id":"regex.group.exec-repeated-group-last","fn":"regexExec","args":["(?:(a)|(b))+","","ab"]}

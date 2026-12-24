@@ -157,7 +157,7 @@ func (m model) frame(inner string) string {
 
 func (m model) headerLine() string {
 	w := m.innerW()
-	left := cYellow.Bold(true).Render("⚡") + cPhos.Bold(true).Render(" N O R M") + cDim.Render("  approvals")
+	left := brand() + cDim.Render("  approvals")
 	label, tone := modeStripLabel(m.modeName, m.modeExp, clock())
 	word := " offline"
 	if !m.offlineSince.IsZero() {
@@ -168,5 +168,8 @@ func (m model) headerLine() string {
 		word, dot, wordStyle = " live", cGreen.Render("●"), cDim
 	}
 	right := pill(label, modePillColor(tone)) + spaces(2) + dot + wordStyle.Render(word)
+	if m.signInWaiting() {
+		right = pill(signInPill, colPending) + spaces(2) + right
+	}
 	return rightAlign(left, right, w)
 }

@@ -45,7 +45,7 @@ func TestPaneReadReturnsUnwrappedColouredLines(t *testing.T) {
 	b := s.newBlock(t, "read", "")
 	c, ctx := s.client(t)
 	typeInto(t, c, ctx, b, `printf '\033[31mred line\033[0m\n\033[38;2;1;2;3mtruecolor\033[0m\nwide %0200d\n' 7`+"\r")
-	waitScreen(t, c, ctx, b, "truecolor")
+	waitScreen(t, c, ctx, b, "wide 000000")
 	out := readPane(t, b.Block, "50")
 	for _, want := range []string{"\x1b[38;5;1mred line\x1b[0m", "\x1b[38;2;1;2;3mtruecolor", "wide " + strings.Repeat("0", 199) + "7\r\n"} {
 		if !strings.Contains(out, want) {

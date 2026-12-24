@@ -1,0 +1,7 @@
+GET policy	200 [["path", "str"], ["signature", "str"], ["lint", [["ok", "bool"], ["errors", ["list", []]]]], ["enforced", [["default", "str"], ["rules", ["list", ["[[\"match\", \"str\"], [\"action\", \"str\"]]"]]]]], ["runtimeRules", ["list", []]], ["raw", "str"], ["grants", ["list", []]]]
+GET aws/profiles	200 [["profiles", ["list", []]]]
+GET grants	200 [["grants", ["list", []]]]
+GET ask/ABCD	404 [["error", "str"]]
+GET ask/abcd	400 [["error", "str"]]
+POST ask	403 [["error", "str"]]
+POST notify	200 [["stored", "bool"], ["delivered", "bool"], ["id", "str"], ["chars", "int"]]

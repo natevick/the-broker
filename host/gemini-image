@@ -30,4 +30,4 @@ printf 'header = "x-goog-api-key: %s"\n' "$GEMINI_API_KEY" \
   | curl -q -K - -sS --max-time 120 \
     "https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent" \
     -H "Content-Type: application/json" \
-    --data "$1"
+    --data-raw "$1"

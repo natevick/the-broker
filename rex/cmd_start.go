@@ -128,11 +128,12 @@ func (c *Client) shellCwd(ctx context.Context, ref blockRef, requested string) (
 	deadline := time.Now().Add(createCwdWait)
 	for {
 		var proc struct {
-			Child *processInfo `json:"child"`
+			Child      *processInfo `json:"child"`
+			Foreground *processInfo `json:"foreground"`
 		}
 		err := c.Terminal(ctx, ref.Session, ref.Block, "process", nil, &proc)
-		if err == nil && proc.Child != nil && proc.Child.Cwd != "" {
-			return reportedCwd(proc.Child.Cwd, requested), nil
+		if cwd := paneCwd(proc.Child, proc.Foreground); err == nil && cwd != "" {
+			return reportedCwd(cwd, requested), nil
 		}
 		if time.Now().After(deadline) || ctx.Err() != nil {
 			return "", failf("shell_not_started", "the new terminal's shell did not start")
@@ -261,7 +262,17 @@ func mapBlockError(err error) error {
 }
 
 func atShell(s blockSnapshot) bool {
-	return s.Child != nil && s.Foreground != nil && s.Child.PID == s.Foreground.PID && isShell(s.Child.label())
+	if s.Child == nil || s.Foreground == nil {
+		return false
+	}
+	if s.Child.PID == s.Foreground.PID {
+		return isShell(s.Child.label())
+	}
+	return isLoginShellOf(s.Foreground, s.Child)
+}
+
+func isLoginShellOf(shell, wrapper *processInfo) bool {
+	return wrapper.label() == "login" && strings.HasPrefix(shell.Argv0, "-") && isShell(shell.label()) && parentPID(shell.PID) == wrapper.PID
 }
 
 func (w *agentWaiter) isAgent(s blockSnapshot) bool {

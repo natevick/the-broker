@@ -1,0 +1,9 @@
+1	U4: the socket is 0600 at listen, before chmod	go:internal/daemon:TestCaseApprovalSocketWhenChmodFails
+2	U4: chmod leaves 0600 and the process umask is restored	go:internal/daemon:TestCaseApprovalSocketUmask
+3	U4: a failed chmod destroys sockets already accepted	go:internal/daemon:TestCaseApprovalSocketWhenChmodFails
+4	U4: umask is restored when chmod fails	go:internal/daemon:TestCaseApprovalSocketWhenChmodFails
+5	U4: umask is restored when listen fails	go:internal/daemon:TestCaseApprovalSocketUmask
+6	the umask is restored as soon as start() returns	go:internal/daemon:TestCaseApprovalSocketUmask
+7	a pinned cwd created right after start() is 0755	go:internal/daemon:TestCaseApprovalSocketUmask
+8	ensureEmptyCwd gives 0755 even under umask 0177	go:internal/hostexec:TestCaseEnsureEmptyCwdGives0755UnderUmask0177
+9	verifyPinnedCwd names an unsearchable pinned cwd	go:internal/hostexec:TestVerifyPinnedCwd

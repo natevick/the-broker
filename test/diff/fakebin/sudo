@@ -1,0 +1,11 @@
+#!/bin/sh
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+n=$(($(cat "$root/rec/count" 2>/dev/null || echo 0) + 1))
+echo "$n" > "$root/rec/count"
+printf 'sudo' > "$root/rec/$n.tool"
+printf '%s\0' "$@" > "$root/rec/$n.args"
+env -u SHLVL -u _ -0 > "$root/rec/$n.env"
+pwd -P > "$root/rec/$n.cwd"
+env -u SHLVL -u _ -0 | tr '\0' '\n' | LC_ALL=C sort
+printf 'args: %s\n' "$*" >&2
+exit "$(cat "$root/ctl/sudo-rc" 2>/dev/null || echo 0)"

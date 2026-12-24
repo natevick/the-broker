@@ -70,6 +70,8 @@ type herdrSessions struct {
 	run func(args ...string) ([]byte, error)
 }
 
+var errNoMultiplexer = errors.New("no sessions to show: this is not a rex terminal (REX_BLOCK is not set), and herdr is not installed")
+
 func (h herdrSessions) exec(args ...string) ([]byte, error) {
 	if h.run != nil {
 		return h.run(args...)
@@ -86,6 +88,9 @@ func (h herdrSessions) exec(args ...string) ([]byte, error) {
 		var ee *exec.ExitError
 		if errors.As(err, &ee) && len(ee.Stderr) > 0 {
 			return nil, fmt.Errorf("%s", strings.TrimSpace(string(ee.Stderr)))
+		}
+		if h.bin == "" && errors.Is(err, exec.ErrNotFound) {
+			return nil, errNoMultiplexer
 		}
 		return nil, err
 	}

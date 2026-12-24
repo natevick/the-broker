@@ -2,15 +2,19 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-[ -w "$BASE" ] || BASE=/tmp
+[ -w "$BASE" ] || BASE=$(cd "${TMPDIR:-/tmp}" && pwd -P)
 ROOT=$(mktemp -d "$BASE/gr.XXXXXX")
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+. test/fixtures/sso_portal.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 stop_broker() { killgrp "${BROKER_PID:-}"; BROKER_PID=""; }
-trap 'stop_broker; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
+trap 'stop_broker; killgrp "${PORTAL_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
 mkdir -p "$ROOT/bin" "$ROOT/broker" "$ROOT/run" "$ROOT/aws/sso/cache"
 CALLS="$ROOT/calls.log"; : > "$CALLS"
+start_sso_portal "$ROOT" aws-calls.log || exit 2
 GRANTS="$ROOT/broker/grants.json"
 SOCK="$ROOT/run/exec.sock"
 APPROVE="$ROOT/run/approve.sock"
@@ -113,12 +117,12 @@ start_broker() {
   BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" GRANTS_PATH="$GRANTS" AUDIT_PATH="$ROOT/run/audit.jsonl" \
     QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$APPROVE" BROKER_ENV_FILE="$ROOT/none.env" \
     PATH="$ROOT/bin:$PATH" BROKER_SUDO_WRAPPER="$PWD/host/broker-sudo-exec" APPROVAL_TIMEOUT_MS=8000 \
-    AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" \
-    setsid npx tsx src/index.ts >> "$ROOT/broker.log" 2>&1 &
+    AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" AWS_SSO_PORTAL_URL="$PORTAL_URL" \
+    setsid "${BROKER_CMD[@]}" >> "$ROOT/broker.log" 2>&1 &
   BROKER_PID=$!
   # shellcheck disable=SC2016
   setsid bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done; kill -KILL -- "-$2" 2>/dev/null' _ "$$" "$BROKER_PID" >/dev/null 2>&1 &
-  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(stat -c %a "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
+  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(file_mode "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
   echo "FAIL: broker never opened its sockets"; cat "$ROOT/broker.log"; exit 2
 }
 start_broker
@@ -130,11 +134,11 @@ has() { case "$1" in *"$2"*) echo 1;; *) echo 0;; esac; }
 post() { curl -s --max-time 30 --unix-socket "$SOCK" http://localhost/exec -H 'content-type: application/json' -d "$1"; }
 grant() { python3 "$ROOT/pane.py" rpc "$APPROVE" "$1"; }
 jf() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))' "$1"; }
-sha() { sha256sum "$GRANTS" | cut -d' ' -f1; }
+sha() { sha256_of "$GRANTS"; }
 audit_n() { grep -c -- "$1" "$ROOT/run/audit.jsonl" 2>/dev/null | head -1; }
 ran() { case "$1" in *'"exitCode":0'*) has "$1" "$2";; *) echo 0;; esac; }
 
-t "E0: approve.sock is mode 0600" "$(stat -c %a "$APPROVE")" 600
+t "E0: approve.sock is mode 0600" "$(file_mode "$APPROVE")" 600
 
 R=$(post '{"command":"echo","args":["free","hi"]}')
 t "E1: control - an allow-tier command really runs through the fake sudo" "$(ran "$R" 'free hi')" 1
@@ -195,7 +199,7 @@ t "T7: GET /policy shows the same grants read-only" "$(echo "$P" | jf "any(g['id
 t "T7: nothing but the legitimate grants ever reached the file" "$(grep -c 'echo evil' "$GRANTS")" 0
 B=$(sha); grant '{"type":"grant.create","match":"echo viaapprove *"}' > /dev/null
 t "T7: control - the same create over approve.sock succeeds" "$([ "$(sha)" != "$B" ] && echo 1 || echo 0)" 1
-t "M1: grants.json is mode 0600" "$(stat -c %a "$GRANTS")" 600
+t "M1: grants.json is mode 0600" "$(file_mode "$GRANTS")" 600
 
 B=$(sha)
 R=$(post "{\"command\":\"cat\",\"args\":[\"$GRANTS\"]}")
@@ -241,7 +245,7 @@ t "V3: the revoke was audited" "$(audit_n '"decision":"grant-revoke"')" 1
 
 stop_broker
 sleep 0.5
-LEFT=$(/bin/ps -eo pid,cmd | grep -F "$ROOT" | grep -vc grep)
+LEFT=$(/bin/ps -eo pid,args | grep -F "$ROOT" | grep -vc grep)
 t "O1: no broker process from this run is left behind" "$LEFT" 0
 
 EXPECTED=48

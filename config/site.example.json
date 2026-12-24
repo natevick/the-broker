@@ -1,4 +1,6 @@
 {
+  "name": "THE BROKER",
+  "icon": "💵",
   "workProfile": "work",
   "flyApps": ["app-prod", "app-staging"]
 }

@@ -1,0 +1,31 @@
+1	D0: the default TTL is 24 hours	go:internal/config:TestDefaults
+2	D1: a first add is stored	go:internal/queue:TestCaseQueueDuplicates
+3	D2: the same argv, cwd, profile and creds is not queued twice and returns the existing id	go:internal/queue:TestCaseQueueDuplicates
+4	D3: a duplicate changes nothing and keeps the first reason	go:internal/queue:TestCaseQueueDuplicates
+5	D4: another argument is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+6	D4: no arguments is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+7	D4: another command is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+8	D4: another cwd is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+9	D4: a profile is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+10	D4: an AWS profile is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+11	D4: credentials is a different request and is queued	go:internal/queue:TestCaseQueueDuplicates
+12	D5: the same credentials in another order are the same request	go:internal/queue:TestCaseQueueDuplicates
+13	D6: a subset of the credentials is a different request	go:internal/queue:TestCaseQueueDuplicates
+14	D7: once the first item is decided the same argv queues again	go:internal/queue:TestCaseQueueDuplicates
+15	D8: two writes to the same path are not deduplicated	go:internal/queue:TestCaseQueueDuplicates
+16	E1: an item one millisecond short of the TTL is still listed and not expired	go:internal/queue:TestAnEntryExpiresAtTheTTLAndTheHookNamesItOnce
+17	E2: at the TTL get does not return the item, so an approve cannot run it	go:internal/queue:TestCaseQueueExpiry
+18	E3: it is reported once to the expiry hook	go:internal/queue:TestCaseQueueExpiry
+19	E4: listeners are told so the card list refreshes	go:internal/queue:TestCaseQueueExpiry
+20	E5: the item has dropped off the list	go:internal/queue:TestAnEntryExpiresAtTheTTLAndTheHookNamesItOnce
+21	E6: a second look does not report it again	go:internal/queue:TestAnEntryExpiresAtTheTTLAndTheHookNamesItOnce
+22	E7: the removal is on disk	go:internal/queue:TestCaseQueueExpiry
+23	E8: only the old item expires; the recent one stays	go:internal/queue:TestCaseQueueExpiry
+24	E9: an item whose time cannot be read is expired, not kept forever	go:internal/queue:TestCaseQueueExpiry
+25	E10: prune alone, with nobody listing, removes and reports it	go:internal/queue:TestCaseQueueExpiry
+26	E11: an item that aged out while the broker was down is expired on the next look	go:internal/queue:TestCaseQueueExpiry
+27	C1: the queue holds exactly QUEUE_MAX_PENDING items	go:internal/queue:TestAnIdenticalEntryIsADuplicateAndTheQueueIsCapped
+28	C2: one more distinct item is refused as full	go:internal/queue:TestCaseQueueCap
+29	C3: a duplicate of a pending item is still answered at the cap	go:internal/queue:TestCaseQueueCap
+30	C4: a write is refused at the cap too	go:internal/queue:TestCaseQueueCap
+31	C5: expiry frees the room	go:internal/queue:TestCaseQueueCap

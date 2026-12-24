@@ -54,6 +54,9 @@ export function describePush(event) {
         options: { ...base, body: "A script queued a command for your decision. Open the app to review it.", tag: event.id !== "" ? `queued-${event.id}` : "queued", renotify: true },
       };
     case "devicecode":
+      if (event.id.startsWith("gl")) {
+        return { title: "gcloud login waiting", options: { ...base, body: "A sign-in link is waiting. Open the app to finish it.", tag: "devicecode", renotify: true } };
+      }
       return { title: "AWS login waiting", options: { ...base, body: "A device code is waiting. Open the app to enter it.", tag: "devicecode", renotify: true } };
     case "test":
       return { title: "Test notification", options: { ...base, body: "Notifications work on this device.", tag: "test" } };

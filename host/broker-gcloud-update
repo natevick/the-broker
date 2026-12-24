@@ -1,0 +1,120 @@
+#!/bin/bash
+set -euo pipefail
+umask 022
+
+say() { echo "$(date '+%Y-%m-%d %H:%M:%S') broker-gcloud-update: $*"; }
+die() { say "FAILED: $*" >&2; exit 1; }
+
+prefix="" as_nobody=""
+if [[ $EUID -eq 0 ]]; then
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin
+  as_nobody=1
+else
+  prefix=${BROKER_GCLOUD_PREFIX:-}
+  [[ -n $prefix ]] || die "must run as root"
+fi
+cd /
+[[ $(uname -sm) == "Darwin arm64" ]] || die "this fetches the macOS arm64 builds only"
+
+sdk_base=https://dl.google.com/dl/cloudsdk/channels/rapid
+python_api=https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest
+python_downloads=https://github.com/astral-sh/python-build-standalone/releases/download/
+trees=$prefix/usr/local/lib/the-broker/gcloud
+launcher=$prefix/usr/local/bin/gcloud
+
+fetch() {
+  curl -q -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 20 --max-time 600 --max-filesize "$2" -o "$3" "$1" \
+    || die "could not download $1"
+}
+
+fetch_checked() {
+  local url=$1 want=$2 dest=$3 got
+  [[ $want =~ ^[0-9a-f]{64}$ ]] || die "no sha256 is published for $url"
+  fetch "$url" 200000000 "$dest"
+  got=$(shasum -a 256 <"$dest" | cut -d' ' -f1)
+  [[ $got == "$want" ]] || die "sha256 mismatch for $url: got $got"
+}
+
+unpack() {
+  tar -xzf "$1" -C "$2" --no-same-owner --no-same-permissions || die "could not unpack $(basename "$1")"
+  rm -f "$1"
+}
+
+unprivileged() {
+  if [[ -n $as_nobody ]]; then
+    sudo -n -u nobody -- /usr/bin/env -i "$@"
+  else
+    /usr/bin/env -i "$@"
+  fi
+}
+
+runs() {
+  local tree=$1 want=$2 out
+  out=$(unprivileged PATH=/usr/bin:/bin HOME=/var/empty CLOUDSDK_CONFIG=/var/empty/gcloud CLOUDSDK_PYTHON="$tree/python/bin/python3" \
+    CLOUDSDK_CORE_DISABLE_USAGE_REPORTING=true "$tree/sdk/bin/gcloud" version 2>/dev/null) || return 1
+  [[ $(head -1 <<<"$out") == "Google Cloud SDK $want" ]] || return 1
+  unprivileged "$tree/python/bin/python3" -I -c 'import ssl, sqlite3' >/dev/null 2>&1
+}
+
+launcher_text() {
+  cat <<EOF
+#!/bin/sh
+CLOUDSDK_PYTHON=$trees/$1/python/bin/python3
+CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK=true
+export CLOUDSDK_PYTHON CLOUDSDK_COMPONENT_MANAGER_DISABLE_UPDATE_CHECK
+exec $trees/$1/sdk/bin/gcloud "\$@"
+EOF
+}
+
+current=""
+if [[ -e $launcher || -L $launcher ]]; then
+  [[ ! -L $launcher ]] && current=$(sed -n "s|^exec $trees/\([A-Za-z0-9.+-]*\)/sdk/bin/gcloud .*|\1|p" "$launcher")
+  [[ -n $current ]] || die "$launcher is not this updater's; move it away first"
+fi
+
+mkdir -p "$trees"
+rm -rf "$trees"/.new.*
+work=$(mktemp -d "$trees/.new.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+fetch "$sdk_base/components-2.json" 20000000 "$work/sdk.json"
+fetch "$python_api" 20000000 "$work/python.json"
+
+version=$(jq -r '.version' "$work/sdk.json")
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Google's list names no usable version"
+minor=$(jq -r '.components[] | select(.id == "bundled-python3-unix").version.version_string' "$work/sdk.json" | cut -d. -f1,2)
+[[ $minor =~ ^3\.[0-9]+$ ]] || die "Google's list names no Python version"
+read -r python_name python_sum python_url < <(jq -r --arg minor "${minor//./\\.}" '
+  [.assets[] | select(.name | test("^cpython-" + $minor + "\\.[0-9]+\\+[0-9]+-aarch64-apple-darwin-install_only_stripped\\.tar\\.gz$"))]
+  | if length == 1 then .[0] | "\(.name) \(.digest // "" | ltrimstr("sha256:")) \(.browser_download_url)" else "" end' "$work/python.json") || true
+[[ -n $python_name && $python_url == "$python_downloads"* ]] || die "there is no single Python $minor build for this Mac"
+
+python_version=${python_name#cpython-}
+release=$version-python-${python_version%%-*}
+if [[ $release == "$current" ]] && runs "$trees/$current" "$version"; then
+  say "up to date at $release"
+  exit 0
+fi
+
+chmod 755 "$work"
+mkdir "$work/tree" "$work/tree/sdk"
+for id in core gcloud-deps gcloud-crc32c-darwin-arm; do
+  read -r source sum < <(jq -r --arg id "$id" '.components[] | select(.id == $id).data | "\(.source) \(.checksum)"' "$work/sdk.json") || true
+  [[ $source =~ ^components/[A-Za-z0-9._-]+\.tar\.gz$ ]] || die "Google's list has no usable $id"
+  fetch_checked "$sdk_base/$source" "$sum" "$work/part.tar.gz"
+  unpack "$work/part.tar.gz" "$work/tree/sdk"
+done
+fetch_checked "$python_url" "$python_sum" "$work/part.tar.gz"
+unpack "$work/part.tar.gz" "$work/tree"
+runs "$work/tree" "$version" || die "the new gcloud $version does not run; keeping ${current:-none}"
+
+rm -rf "${trees:?}/$release"
+mv "$work/tree" "$trees/$release"
+launcher_text "$release" >"$launcher.new"
+chmod 755 "$launcher.new"
+mv -f "$launcher.new" "$launcher"
+say "installed $release (was ${current:-none})"
+
+for tree in "$trees"/*; do
+  [[ $tree == "$trees/$release" || $tree == "$trees/$current" ]] || rm -rf "$tree"
+done

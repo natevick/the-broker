@@ -1,0 +1,27 @@
+1	grants: an empty store written by TS and by Go ends in the same normalized file	go:internal/daemon:TestCaseGrantStoreRoundTrip
+2	grants: the write scripts produced a file for both	go:internal/daemon:TestCaseGrantStoreRoundTrip
+3	queue: an empty store written by TS and by Go ends in the same normalized file	go:internal/daemon:TestCaseQueueStoreRoundTrip
+4	queue: the write scripts produced a file for both	go:internal/daemon:TestCaseQueueStoreRoundTrip
+5	alerts: an empty store written by TS and by Go ends in the same normalized file	go:internal/daemon:TestCaseAlertStoreRoundTrip
+6	alerts: the write scripts produced a file for both	go:internal/daemon:TestCaseAlertStoreRoundTrip
+7	asks: an empty store written by TS and by Go ends in the same normalized file	go:internal/daemon:TestCaseAskStoreRoundTrip
+8	asks: the write scripts produced a file for both	go:internal/daemon:TestCaseAskStoreRoundTrip
+9	grants: TS wrote, Go reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseGrantStoreRoundTrip
+10	queue: TS wrote, Go reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseQueueStoreRoundTrip
+11	alerts: TS wrote, Go reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseAlertStoreRoundTrip
+12	asks: TS wrote, Go reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseAskStoreRoundTrip
+13	grants: TS wrote, Go reads: the pinned grant is found for its session and not for another	go:internal/daemon:TestCaseGrantStoreRoundTrip
+14	grants: TS wrote, Go reads: the short grants lapse on schedule and the 8h one outlives them	go:internal/daemon:TestCaseGrantStoreRoundTrip
+15	queue: TS wrote, Go reads: order survives and the expiry hook names each expired entry once	go:internal/daemon:TestCaseQueueStoreRoundTrip
+16	asks: TS wrote, Go reads: open asks lapse to expired and closed ones are dropped after retention	go:internal/daemon:TestCaseAskStoreRoundTrip
+17	alerts: TS wrote, Go reads: a dismissed alert stays dismissed across the round trip	go:internal/daemon:TestCaseAlertStoreRoundTrip
+18	grants: Go wrote, TS reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseGrantStoreRoundTrip
+19	queue: Go wrote, TS reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseQueueStoreRoundTrip
+20	alerts: Go wrote, TS reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseAlertStoreRoundTrip
+21	asks: Go wrote, TS reads, then prune and expiry at fixed times, give identical results and files	go:internal/daemon:TestCaseAskStoreRoundTrip
+22	grants: Go wrote, TS reads: the pinned grant is found for its session and not for another	go:internal/daemon:TestCaseGrantStoreRoundTrip
+23	grants: Go wrote, TS reads: the short grants lapse on schedule and the 8h one outlives them	go:internal/daemon:TestCaseGrantStoreRoundTrip
+24	queue: Go wrote, TS reads: order survives and the expiry hook names each expired entry once	go:internal/daemon:TestCaseQueueStoreRoundTrip
+25	asks: Go wrote, TS reads: open asks lapse to expired and closed ones are dropped after retention	go:internal/daemon:TestCaseAskStoreRoundTrip
+26	alerts: Go wrote, TS reads: a dismissed alert stays dismissed across the round trip	go:internal/daemon:TestCaseAlertStoreRoundTrip
+27	grants: a grant pinned to another boot is never found and drops out on load, in both	go:internal/daemon:TestCaseGrantStoreRoundTrip

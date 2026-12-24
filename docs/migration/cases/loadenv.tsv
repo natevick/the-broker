@@ -1,0 +1,22 @@
+1	E1: a KEY=VALUE line sets the variable	go:internal/config:TestCaseEnvFileLines
+2	E2: key and value are trimmed	go:internal/config:TestCaseEnvFileLines
+3	E3: one layer of double quotes is removed	go:internal/config:TestCaseEnvFileLines
+4	E4: one layer of single quotes is removed	go:internal/config:TestCaseEnvFileLines
+5	E5: mismatched quotes are kept as written	go:internal/config:TestCaseEnvFileLines
+6	E6: an empty value sets an empty string	go:internal/config:TestCaseEnvFileLines
+7	E7: only the first = splits key from value	go:internal/config:TestCaseEnvFileLines
+8	E8: a trailing comment is part of the value	go:internal/config:TestCaseEnvFileLines
+9	E9: leading whitespace on a line is ignored	go:internal/config:TestCaseEnvFileLines
+10	E10: a line with no = is skipped	go:internal/config:TestCaseEnvFileLines
+11	E11: a line whose = is first sets no variable	go:internal/config:TestCaseEnvFileLines
+12	E12: export is not parsed, the whole word is the key	go:internal/config:TestCaseEnvFileLines
+13	E13: a value may start with #	go:internal/config:TestCaseEnvFileLines
+14	E14: the summary counts the variables it set and names the file	go:internal/config:TestCaseEnvFileLines
+15	C1: CRLF line endings leave no carriage return in the value	go:internal/config:TestCaseEnvFileCrlfPresetAndEmpty
+16	W1: a variable already in the environment wins over the file	go:internal/config:TestEnvFileRealEnvironmentWinsAndSummaryCountsOnlySetVariables
+17	W2: the other variables in the file still load	go:internal/config:TestEnvFileRealEnvironmentWinsAndSummaryCountsOnlySetVariables
+18	W3: the summary does not count the one that was skipped	go:internal/config:TestEnvFileRealEnvironmentWinsAndSummaryCountsOnlySetVariables
+19	W4: an empty variable in the environment still wins	go:internal/config:TestCaseEnvFileCrlfPresetAndEmpty
+20	M1: a missing file is silent	go:internal/config:TestEnvFileMissingIsSilentAndDefaultsToCwdDotEnv
+21	M2: an empty file loads zero variables and says so	go:internal/config:TestCaseEnvFileCrlfPresetAndEmpty
+22	D1: with no BROKER_ENV_FILE the .env in the working directory is read	go:internal/config:TestCaseEnvFileDefaultsToTheWorkingDirectory

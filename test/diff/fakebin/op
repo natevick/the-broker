@@ -1,0 +1,42 @@
+#!/bin/sh
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+n=$(($(cat "$root/rec/count" 2>/dev/null || echo 0) + 1))
+echo "$n" > "$root/rec/count"
+printf 'op' > "$root/rec/$n.tool"
+printf '%s\0' "$@" > "$root/rec/$n.args"
+env -u SHLVL -u _ -0 > "$root/rec/$n.env"
+pwd -P > "$root/rec/$n.cwd"
+mode=$(cat "$root/ctl/mode" 2>/dev/null || echo ok)
+case "$mode" in
+  fail) echo "[ERROR] boom" >&2; exit 1 ;;
+  ratelimit) echo "Error: [ERROR] (429) Too Many Requests: You've reached the maximum number of this type of requests." >&2; exit 1 ;;
+  ratelimit2) echo "rate limit exceeded" >&2; exit 1 ;;
+  oldop) echo "[ERROR] 2026/12/17 10:00:00 unknown flag: --no-masking" >&2; exit 1 ;;
+esac
+[ -f "$root/ctl/err" ] && cat "$root/ctl/err" >&2
+rc=$(cat "$root/ctl/rc" 2>/dev/null || echo 0)
+case "$1" in
+  environment)
+    if [ -f "$root/ctl/out" ]; then cat "$root/ctl/out"; else echo "KEY=value-$n"; fi
+    exit "$rc" ;;
+  run)
+    envfile="${2#--env-file=}"
+    cp "$envfile" "$root/rec/$n.envfile" 2>/dev/null
+    shift 2
+    if [ "$1" = "--no-masking" ]; then
+      if [ -f "$root/ctl/out" ]; then cat "$root/ctl/out"; exit "$rc"; fi
+      while IFS='=' read -r k v; do
+        [ -n "$k" ] || continue
+        printf '%s=secret:%s:%s\0' "$k" "$v" "$OP_SERVICE_ACCOUNT_TOKEN"
+      done < "$envfile"
+      printf 'UNRELATED=leave-me-out\0'
+      exit 0
+    fi
+    shift
+    while IFS='=' read -r k v; do
+      case "$k" in ''|*[!A-Za-z0-9_]*|[0-9]*) continue ;; esac
+      export "$k=resolved-$v"
+    done < "$envfile"
+    exec "$@" ;;
+esac
+exit 9

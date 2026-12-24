@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+os=$(/usr/bin/uname -s)
+invoker_path=$PATH
+if [[ $os == Darwin && $EUID -eq 0 ]]; then
+  PATH=/usr/bin:/bin:/usr/sbin:/sbin
+fi
+
 owner=${INSTALL_OWNER:-root}
-group=${INSTALL_GROUP:-root}
+group=${INSTALL_GROUP:-$(id -gn root)}
 bin_dir=${BIN_DIR:-/usr/local/bin}
 backup_dir=${BACKUP_ROOT:-/var/backups}/broker-rex-$(date +%Y%m%d%H%M%S)-$$
 name=broker-rex
@@ -18,11 +24,46 @@ sources=("$repo_root/rex/go.mod" "$repo_root/.git")
 
 trusted_uids=" 0 $(id -u "$owner") ${SUDO_USER:+$(id -u "$SUDO_USER")} "
 
+uid_mode() {
+  if [[ $os == Darwin ]]; then
+    /usr/bin/stat -f '%u %Mp%Lp' "$1"
+  else
+    stat -c '%u %a' "$1"
+  fi
+}
+
+owner_mode() {
+  local facts
+  if [[ $os != Darwin ]]; then
+    stat -c '%U:%G %a' "$1"
+    return
+  fi
+  facts=$(/usr/bin/stat -f '%Su:%Sg %Mp%Lp' "$1") || return
+  echo "${facts/ 0/ }"
+}
+
+describe() {
+  local path facts
+  for path in "$@"; do
+    facts=$(owner_mode "$path")
+    echo "$facts $path"
+  done
+}
+
+acl_grants_write() {
+  local listing
+  [[ $os == Darwin ]] || return 1
+  listing=$(/bin/ls -lde "$1") || return 0
+  grep -Eq '^ *[0-9]+: .* allow .*(write|append|add_file|add_subdirectory|delete|chown)' <<<"$listing"
+}
+
 untrusted() {
   local path=$1 uid perm
-  read -r uid perm <<<"$(stat -c '%u %a' "$path")"
+  read -r uid perm <<<"$(uid_mode "$path")"
+  [[ -n $uid && -n $perm ]] || { echo "the owner and mode of $path cannot be read"; return 0; }
   perm=$((8#$perm))
   [[ $trusted_uids != *" $uid "* ]] && { echo "$path is owned by uid $uid"; return 0; }
+  acl_grants_write "$path" && { echo "$path has an access control list that grants write access"; return 0; }
   if (( perm & 022 )); then
     [[ -d $path && $uid -eq 0 ]] && (( perm & 01000 )) && return 1
     echo "$path is group- or world-writable"
@@ -44,9 +85,14 @@ for source in "${sources[@]}"; do
   done
 done
 
-as_builder=()
+as_builder=(env)
+inspect_as=(env)
 if [[ $EUID -eq 0 && -n ${SUDO_USER:-} ]]; then
   as_builder=(sudo -n -u "$SUDO_USER" -H --)
+  if [[ $os == Darwin ]]; then
+    as_builder+=(env "PATH=$invoker_path")
+    inspect_as=("${as_builder[@]}")
+  fi
 fi
 
 changed=0
@@ -70,12 +116,12 @@ backup() {
 }
 
 is_module_binary() {
-  go version -m "$1" 2>/dev/null | grep -q "^[[:space:]]mod[[:space:]]$module[[:space:]]"
+  "${inspect_as[@]}" go version -m "$1" 2>/dev/null | grep -q "^[[:space:]]mod[[:space:]]$module[[:space:]]"
 }
 
 install_file() {
   local src=$1 dest=$2 mode=$3
-  if [[ -f $dest ]] && cmp -s "$src" "$dest" && [[ $(stat -c '%U:%G %a' "$dest") == "$owner:$group ${mode#0}" ]]; then
+  if [[ -f $dest ]] && cmp -s "$src" "$dest" && [[ $(owner_mode "$dest") == "$owner:$group ${mode#0}" ]]; then
     echo "unchanged  $dest"
     return
   fi
@@ -127,9 +173,9 @@ install_file "$built" "$bin_dir/$name" 0755
 
 echo
 echo "verification"
-stat -c '%U:%G %a %n' "$bin_dir/$name"
+describe "$bin_dir/$name"
 check "$name is identical to the fresh build of HEAD" cmp -s "$built" "$bin_dir/$name"
-check "$name is $owner:$group 0755" test "$(stat -c '%U:%G %a' "$bin_dir/$name")" = "$owner:$group 755"
+check "$name is $owner:$group 0755" test "$(owner_mode "$bin_dir/$name")" = "$owner:$group 755"
 check "$name is a build of module $module" is_module_binary "$bin_dir/$name"
 
 echo

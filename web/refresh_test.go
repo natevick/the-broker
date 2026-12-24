@@ -217,3 +217,12 @@ func TestAbandonedRequestDoesNotPoisonTheGate(t *testing.T) {
 		t.Fatal("a client giving up marked the whole gate unhealthy")
 	}
 }
+
+func TestGateNeverReadsASuccessfulRefreshAsATimeout(t *testing.T) {
+	g, _, _ := refreshGate(t)
+	for i := range 20000 {
+		if err := g.Refresh(context.Background()); err != nil {
+			t.Fatalf("refresh %d succeeded and was reported as: %v", i, err)
+		}
+	}
+}

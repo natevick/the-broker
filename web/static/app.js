@@ -78,7 +78,7 @@ import { trackViewport } from "./viewport.js";
 import { activityControls, activityRows, revealFilter, grantsView, pageHead, sessionsView, settingsView } from "./screens.js";
 import { approvalsForPane, muxName, paneLabel, waitingCount } from "./termlib.js";
 import { dockArmed, dockElapsed, dockKey, freshDock, nextDock, pinDock } from "./docklib.js";
-import { alertsBadge } from "./alertslib.js";
+import { alertsBadge, keepFocus } from "./alertslib.js";
 import { alertsView } from "./alertsscreen.js";
 import { askNoteBody, approveOutcome } from "./asks.js";
 import { queuedTombstones } from "./queued.js";
@@ -105,6 +105,8 @@ const state = {
   repeats: { data: null, error: "", sel: 0, loading: false },
   alerts: { items: [], loaded: false, error: "", rev: -1 },
   alertsBusy: new Set(),
+  codeInputs: new Map(),
+  codeBusy: new Set(),
   grantForm: null,
   grantSheet: null,
   bypassOpen: false,
@@ -1539,6 +1541,45 @@ async function dismissAlert(a) {
   else paintActivity();
 }
 
+function codeInput(id) {
+  let input = state.codeInputs.get(id);
+  if (!input) {
+    input = h("input", { class: "input", type: "text", "aria-label": "Verification code", placeholder: "Paste the code", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false" });
+    state.codeInputs.set(id, input);
+  }
+  return input;
+}
+
+const focusedCodeInput = () => [...state.codeInputs.values()].find((input) => input === document.activeElement);
+
+function forgetCodeInputs(keep) {
+  for (const [id, input] of state.codeInputs) {
+    if (keep.has(id)) continue;
+    input.value = "";
+    state.codeInputs.delete(id);
+  }
+}
+
+function codeFieldGone() {
+  if (sheet.isOpen) return;
+  sheet.show({ title: "Sign-in link gone", body: h("p", { text: "It was used, withdrawn or expired while you were in its code field. Activity has the outcome." }), cancelLabel: "Close" });
+}
+
+async function sendSignInCode(id) {
+  const input = codeInput(id);
+  const code = input.value.trim();
+  if (code === "" || state.codeBusy.has(id)) return;
+  input.value = "";
+  input.blur();
+  state.codeBusy.add(id);
+  paintActivity();
+  const done = await guarded(api("/api/gcp/login/code", { id, code }));
+  state.codeBusy.delete(id);
+  if (done) flash("Code handed to gcloud. The requester gets the result.", "pass");
+  paintActivity();
+  if (!done && !sheet.isOpen) input.focus();
+}
+
 function repeatsActive() {
   return state.tab === "activity" && state.activity.kind === "repeats";
 }
@@ -1583,6 +1624,10 @@ async function openRepeat(index) {
 }
 
 function renderActivityPanel(panel, rebuild) {
+  keepFocus(focusedCodeInput, () => buildActivityPanel(panel, rebuild), codeFieldGone);
+}
+
+function buildActivityPanel(panel, rebuild) {
   let list = panel.querySelector(".activity-list");
   const unread = state.snap.alerts.unread;
   if (!list || rebuild || panel.dataset.unread !== String(unread)) {
@@ -1609,6 +1654,10 @@ function renderActivityPanel(panel, rebuild) {
 }
 
 function paintActivity() {
+  keepFocus(focusedCodeInput, paintActivityList, codeFieldGone);
+}
+
+function paintActivityList() {
   const list = $("panel").querySelector(".activity-list");
   if (!list || !state.snap) return;
   if (state.activity.kind === "repeats") {
@@ -1619,10 +1668,11 @@ function paintActivity() {
     return;
   }
   if (state.activity.kind === "alerts") {
-    const sig = JSON.stringify([state.alerts, state.snap.deviceCodes, [...state.alertsBusy], Math.floor(nowMs() / 60_000)]);
+    const sig = JSON.stringify([state.alerts, state.snap.deviceCodes, [...state.alertsBusy], [...state.codeBusy], Math.floor(nowMs() / 60_000)]);
     if (list.dataset.sig === sig) return;
     list.dataset.sig = sig;
-    replaceChildren(list, alertsView(state.alerts, state.snap.deviceCodes, { nowMs: nowMs(), busy: state.alertsBusy, frozen: !state.stream || !state.snap.connected, dismiss: dismissAlert, newSession: newSessionFromAlert, send: sendAlert, reload: loadAlerts }));
+    forgetCodeInputs(new Set(state.snap.deviceCodes.map((d) => d.id)));
+    replaceChildren(list, alertsView(state.alerts, state.snap.deviceCodes, { nowMs: nowMs(), busy: state.alertsBusy, frozen: !state.stream || !state.snap.connected, dismiss: dismissAlert, newSession: newSessionFromAlert, send: sendAlert, reload: loadAlerts, codeInput, codeBusy: state.codeBusy, sendCode: sendSignInCode }));
     return;
   }
   delete list.dataset.sig;
@@ -1742,6 +1792,8 @@ function showLock(message) {
   state.repeats = { data: null, error: "", sel: 0, loading: false };
   state.alerts = { items: [], loaded: false, error: "", rev: -1 };
   state.alertsBusy.clear();
+  forgetCodeInputs(new Set());
+  state.codeBusy.clear();
   state.inputGranted = false;
   state.editor = null;
   state.select = { on: false, ids: new Set() };

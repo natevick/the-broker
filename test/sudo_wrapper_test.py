@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 import json
 import os
+import pwd
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
+from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRAPPER = os.environ.get("BROKER_SUDO_EXEC", os.path.join(REPO, "host", "broker-sudo-exec"))
@@ -14,6 +17,30 @@ sys.dont_write_bytecode = True
 loader = SourceFileLoader("broker_sudo_exec", WRAPPER)
 wrapper = module_from_spec(spec_from_loader("broker_sudo_exec", loader))
 loader.exec_module(wrapper)
+
+DEBIAN_ONLY = frozenset(
+    "apt apt-get dpkg usermod useradd gpasswd systemctl add-apt-repository crontab docker vim.basic".split())
+
+
+def trusted_on_this_host(name):
+    try:
+        resolved, real = wrapper.resolve_command(name)
+        wrapper.check_provenance(resolved)
+        wrapper.check_provenance(real)
+    except wrapper.Refused:
+        return False
+    return True
+
+
+def check(argv):
+    name = os.path.basename(argv[0])
+    if sys.platform == "linux" or name not in DEBIAN_ONLY or trusted_on_this_host(argv[0]):
+        return wrapper.check(argv, "/")
+    stand_in = f"/usr/bin/{name}"
+    with mock.patch.object(wrapper, "resolve_command", return_value=(stand_in, stand_in)), \
+            mock.patch.object(wrapper, "check_provenance"):
+        return wrapper.check(argv, "/")
+
 
 ALLOWED = [
     ["id", "-u"],
@@ -63,7 +90,7 @@ class CheckTest(unittest.TestCase):
     def test_allowed(self):
         for argv in ALLOWED:
             with self.subTest(argv=argv):
-                real, final = wrapper.check(argv, "/")
+                real, final = check(argv)
                 self.assertEqual(final[1:], argv[1:])
                 self.assertTrue(os.path.isabs(final[0]) and os.path.isabs(real))
 
@@ -72,7 +99,7 @@ class CheckTest(unittest.TestCase):
             for argv in cases:
                 with self.subTest(argv=argv):
                     with self.assertRaises(wrapper.Refused) as ctx:
-                        wrapper.check(argv, "/")
+                        check(argv)
                     self.assertIn(reason, str(ctx.exception))
 
     def test_cwd_must_be_root(self):
@@ -98,7 +125,7 @@ class CheckTest(unittest.TestCase):
     def test_symlinked_argv0_in_agent_dir_fails_provenance(self):
         with tempfile.TemporaryDirectory() as tmp:
             link = os.path.join(tmp, "cp")
-            os.symlink("/usr/bin/cp", link)
+            os.symlink(shutil.which("cp", path=wrapper.MIN_PATH), link)
             with self.assertRaisesRegex(wrapper.Refused, "untrusted path"):
                 wrapper.check([link, "/srv/agent/a", "/usr/local/bin/a"], "/")
 
@@ -106,6 +133,96 @@ class CheckTest(unittest.TestCase):
         real, final = wrapper.check(["/usr/bin/id"], "/")
         self.assertEqual(final[0], "/usr/bin/id")
         self.assertEqual(real, os.path.realpath("/usr/bin/id"))
+
+class SpellingTest(unittest.TestCase):
+    def assert_refused(self, argv, reason="protected path"):
+        with self.subTest(argv=argv):
+            with self.assertRaises(wrapper.Refused) as ctx:
+                check(argv)
+            self.assertIn(reason, str(ctx.exception))
+
+    def link_to(self, target):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        link = os.path.join(tmp.name, "innocent")
+        os.symlink(target, link)
+        return link
+
+    def test_dot_dot_segments_do_not_hide_a_protected_path(self):
+        for path in ("/srv/agent/../../etc/sudoers", "/usr/local/../../etc/sudoers.d/x", "/srv/agent/./../../etc/shadow"):
+            self.assert_refused(["cat", path])
+
+    def test_dot_dot_after_a_symlink_follows_the_link_first(self):
+        self.assert_refused(["cat", self.link_to("/etc/ssh") + "/../sudoers"])
+        self.assert_refused(["cat", self.link_to("/srv/agent/.ssh/sub") + "/../id_ed25519"])
+
+    def test_dot_dot_after_a_symlink_to_an_unprotected_place_stays_allowed(self):
+        path = self.link_to("/usr/share") + "/../lib/x"
+        self.assertEqual(wrapper.check(["cat", path], "/")[1][1:], [path])
+
+
+@unittest.skipUnless(sys.platform == "darwin", "these spellings reach the protected files only on macOS")
+class DarwinSpellingTest(unittest.TestCase):
+    assert_refused = SpellingTest.assert_refused
+    link_to = SpellingTest.link_to
+
+    def test_resolved_and_firmlinked_forms(self):
+        sudoers = os.stat("/private/etc/sudoers")
+        for path in ("/private/etc/sudoers", "/private/etc/sudoers.d/x", "/private/etc/cron.d/x", "/private/var/root/x", "/var/root/x",
+                     "/System/Volumes/Data/private/etc/sudoers", "/System/Volumes/Data/private/etc/cron.d/x",
+                     "/.nofollow/private/etc/sudoers", "/.resolve/1/private/etc/sudoers", f"/.vol/{sudoers.st_dev}/{sudoers.st_ino}"):
+            self.assert_refused(["cat", path])
+
+    def test_case_variants(self):
+        for path in ("/ETC/SUDOERS", "/Private/Etc/Sudoers.d/x", "/private/ETC/CRON.D/x", "/srv/agent/.SSH/id_ed25519",
+                     "/srv/agent/app/.ENV", "/srv/agent/POLICY.YAML", "/library/launchdaemons/x.plist", "/USR/LOCAL/LIB/AGENT-BROKER/runner.py"):
+            self.assert_refused(["cat", path])
+
+    def test_unicode_variants_behind_a_symlink(self):
+        for target in ("/private/etc/\u017fudoers", "/private/etc/\u017fudoers.d/x", "/srv/agent/.\u017f\u017fh/id"):
+            self.assert_refused(["cat", self.link_to(target)])
+
+    def test_symlinks_to_other_spellings(self):
+        for target in ("/ETC/SUDOERS.D", "/private/etc/sudoers.d", "/System/Volumes/Data/private/etc/ssh"):
+            self.assert_refused(["cp", "/srv/agent/a", os.path.join(self.link_to(target), "x")])
+
+    def test_macos_locations(self):
+        for path in ("/var/db/dslocal/nodes/Default/groups/admin.plist", "/private/var/db/sudo/ts", "/Library/LaunchDaemons/x.plist",
+                     "/Library/LaunchAgents/x.plist", "/var/at/tabs/root", "/var/run/the-broker/exec.sock",
+                     "/var/db/the-broker/operator/.env", "/private/var/db/the-broker/run/approve.sock", "/dev/disk0", "/dev/rdisk0"):
+            self.assert_refused(["cat", path])
+
+    def test_the_callers_home(self):
+        caller = pwd.getpwuid(os.getuid())
+        with mock.patch.dict(os.environ, {"SUDO_USER": caller.pw_name}):
+            self.assert_refused(["cat", os.path.join(caller.pw_dir, "broker", "server.js")])
+            self.assert_refused(["cat", "/System/Volumes/Data" + os.path.join(caller.pw_dir, "broker")])
+        with mock.patch.dict(os.environ, {"SUDO_USER": "no-such-user-here"}):
+            self.assert_refused(["id"], "unknown caller")
+
+    def test_program_names_ignore_case(self):
+        for argv in (["BASH", "-c", "id"], ["/bin/Sh"], ["Env", "id"], ["/BIN/ZSH"], ["SUDO", "id"]):
+            self.assert_refused(argv, "denied program")
+
+    def test_macos_programs_that_run_commands_or_edit_accounts(self):
+        for argv in (["arch", "bash"], ["caffeinate", "id"], ["sandbox-exec", "-p", "x", "id"], ["xcrun", "bash"], ["open", "-a", "x"],
+                     ["login", "-f", "x"], ["launchctl", "submit"], ["osascript", "-e", "1"], ["dscl", ".", "-list", "/Users"],
+                     ["dseditgroup", "-o", "edit"], ["sysadminctl", "-addUser", "x"], ["pwpolicy", "-getaccountpolicies"],
+                     ["security", "authorizationdb", "read", "x"], ["installer", "-pkg", "x.pkg"], ["taskpolicy", "-b", "id"],
+                     ["lockf", "/tmp/l", "id"], ["ktrace", "trace", "-c", "id"], ["sc_usage", "-E", "id"], ["gnumake", "-f", "/tmp/m"],
+                     ["chpass", "x"], ["vifs"], ["edquota", "x"], ["dsenableroot", "-d"], ["unsetpassword"], ["mkpassdb"]):
+            self.assert_refused(argv, "denied program")
+
+    def test_bsdtar_follows_the_tar_rules(self):
+        for name in ("tar", "bsdtar", "/usr/bin/BSDTAR"):
+            self.assert_refused([name, "--use-compress-program=/tmp/x", "-tf", "/tmp/a"], "denied option for tar")
+
+    def test_unprotected_neighbours_stay_allowed(self):
+        for path in ("/private/etc/hosts", "/System/Volumes/Data/private/etc/hosts", "/Library/Preferences/x", "/private/var/db/x",
+                     "/tmp/x", "/SRV/agent/x"):
+            with self.subTest(path=path):
+                self.assertEqual(wrapper.check(["cat", path], "/")[1], ["/bin/cat", path])
+
 
 def run(*args):
     return subprocess.run([WRAPPER, *args], capture_output=True, text=True, cwd="/")

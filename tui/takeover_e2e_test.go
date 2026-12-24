@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -27,7 +26,7 @@ type e2e struct {
 func startE2E(t *testing.T, body string) *e2e {
 	t.Helper()
 	log := fakeRex(t, body)
-	sock := filepath.Join(t.TempDir(), "s")
+	sock := shortSock(t)
 	ln, err := net.Listen("unix", sock)
 	if err != nil {
 		t.Fatal(err)

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -109,6 +110,7 @@ func staticBuildID(fsys fs.FS) (string, error) {
 }
 
 type App struct {
+	brand       branding
 	build       string
 	origin      string
 	csp         string
@@ -167,6 +169,7 @@ type App struct {
 }
 
 type AppDeps struct {
+	Name       string
 	Origin     string
 	RPID       string
 	Gate       *Gate
@@ -220,8 +223,10 @@ func newApp(d AppDeps) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	brand := newBranding(d.Name)
 	app := &App{
-		build:       build,
+		brand:       brand,
+		build:       brand.buildID(build),
 		origin:      d.Origin,
 		csp:         contentPolicy(d.Origin),
 		gate:        d.Gate,
@@ -299,9 +304,9 @@ func (a *App) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /", files)
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { a.serveIndex(w, r, staticFS) })
-	mux.HandleFunc("GET /enroll", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, staticFS, "enroll.html")
-	})
+	mux.HandleFunc("GET /enroll", a.serveBranded(staticFS, "enroll.html", html.EscapeString))
+	mux.HandleFunc("GET /enroll.html", a.serveBranded(staticFS, "enroll.html", html.EscapeString))
+	mux.HandleFunc("GET /manifest.webmanifest", a.serveBranded(staticFS, "manifest.webmanifest", escapeJSON))
 	mux.HandleFunc("GET /api/auth/status", a.handleStatus)
 	mux.HandleFunc("POST /api/auth/client-error", a.handleClientError)
 	mux.HandleFunc("POST /api/auth/login/begin", a.handleLoginBegin)
@@ -324,6 +329,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /api/asks/deny", a.authed(a.handleAskDeny))
 	mux.HandleFunc("GET /api/alerts", a.authed(a.handleAlerts))
 	mux.HandleFunc("POST /api/alerts/dismiss", a.authed(a.handleAlertDismiss))
+	mux.HandleFunc("POST /api/gcp/login/code", a.authed(a.handleSignInCode))
 	mux.HandleFunc("POST /api/deny-batch", a.authed(a.handleDenyBatch))
 	mux.HandleFunc("POST /api/grant/preview", a.authed(a.handleGrantPreview))
 	mux.HandleFunc("POST /api/grant/create", a.authed(a.handleGrantCreate))
@@ -387,7 +393,8 @@ func (a *App) serveIndex(w http.ResponseWriter, r *http.Request, staticFS fs.FS)
 	h.Set("Content-Security-Policy", a.csp+"; style-src-elem 'self' 'nonce-"+nonce+"'")
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	page = bytes.ReplaceAll(page, []byte(styleNoncePlaceholder), []byte(nonce))
-	_, _ = w.Write(bytes.ReplaceAll(page, []byte(buildPlaceholder), []byte(a.build)))
+	page = bytes.ReplaceAll(page, []byte(buildPlaceholder), []byte(a.build))
+	_, _ = w.Write(a.brand.fill(page, html.EscapeString))
 }
 
 func (a *App) securityHeaders(next http.Handler) http.Handler {
@@ -868,7 +875,7 @@ func (a *App) handleEvents(w http.ResponseWriter, r *http.Request, s Session) {
 func (a *App) brokerFailure(w http.ResponseWriter, err error) {
 	status := http.StatusBadGateway
 	switch {
-	case errors.Is(err, errNotPending), errors.Is(err, errNotQueued), errors.Is(err, errNotShownAlert), errors.Is(err, errNotShownAsk), errors.Is(err, errNotGrant), errors.Is(err, errStale), errors.Is(err, errNoAlways):
+	case errors.Is(err, errNotPending), errors.Is(err, errNotQueued), errors.Is(err, errNotShownAlert), errors.Is(err, errNotShownAsk), errors.Is(err, errNotShownSignIn), errors.Is(err, errNotGrant), errors.Is(err, errStale), errors.Is(err, errNoAlways):
 		status = http.StatusConflict
 	case errors.Is(err, errBrokerDown):
 		status = http.StatusServiceUnavailable

@@ -1,0 +1,7 @@
+#!/bin/sh
+lib=/usr/local/lib/the-broker
+case "${1:-} ${2:-}" in
+  "agent list" | "agent focus" | "agent back" | "workspace list")
+    exec /usr/bin/sudo -n -u "${SUDO_USER:?is not set; start the panel with sudo from your own account}" -- "$lib/broker-rex-bridge" "$@" ;;
+esac
+exec "$lib/broker-rex-adapter" "$@"

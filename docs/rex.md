@@ -2,7 +2,7 @@
 
 the-broker supports two terminal multiplexers, herdr and rex, and talks to either one through the herdr CLI shape. Under rex, the broker is pointed at `broker-rex`, a herdr-compatible adapter binary (source in `rex/`, a separate Go module named `brokerrex`) that accepts the same argv, prints the same JSON and exits with the same statuses, but talks to a rex server. The broker's validation, argv and audit paths are the same code either way.
 
-The wire and audit field is still called `herdrPane`. It now means "multiplexer pane id": a rex block id such as `block:<uuid>`. Every id shape rex uses (`session:`, `window:`, `block:`) passes the broker's pane pattern, `^[A-Za-z0-9:_.-]{1,64}$` in broker-web and `PANE_RE` in `src/session.ts`.
+The wire and audit field is still called `herdrPane`. It now means "multiplexer pane id": a rex block id such as `block:<uuid>`. Every id shape rex uses (`session:`, `window:`, `block:`) passes the broker's pane pattern, `^[A-Za-z0-9:_.-]{1,64}$` in broker-web and `paneRE` in `internal/session`.
 
 herdr is the default when nothing is set. This page covers setting up rex, switching an existing herdr host to it ("Cutover", "Moving herdr sessions into rex") and what differs between the two.
 
@@ -38,7 +38,7 @@ If both `HERDR_ENV=1` and `REX_BLOCK` are set, herdr wins in the TUI. `HERDR_ENV
    - `agent_commands`: kind -> the single-line command typed into the new pane's shell by `agent start`. Without an entry the kind's own name is typed (`claude`, `codex`, ...). A command with a newline is refused.
    - `shell`: the shell new workspaces start (default: rex's own default).
 
-   The adapter finds the rex server from `BROKER_REX_SOCKET`, then a `unix://` `REX_SERVER`, then `$XDG_RUNTIME_DIR/rex/server.sock`, then `/run/user/<uid>/rex/server.sock`. It never starts a server. broker-web runs under systemd with no `XDG_RUNTIME_DIR`, which is fine: it falls through to the uid path. Because of that last step, anything that must not touch your live server (tests, experiments) has to set both `BROKER_REX_SOCKET` and `XDG_RUNTIME_DIR`; `HOME` and `XDG_*` are kept by broker-web's child environment.
+   The adapter finds the rex server from `BROKER_REX_SOCKET`, then a `unix://` `REX_SERVER` (`%20` and the like are decoded), then `$XDG_RUNTIME_DIR/rex/server.sock`, then `/run/user/<uid>/rex/server.sock`. It never starts a server. broker-web runs under systemd with no `XDG_RUNTIME_DIR`, which is fine: it falls through to the uid path. Because of that last step, anything that must not touch your live server (tests, experiments) has to set both `BROKER_REX_SOCKET` and `XDG_RUNTIME_DIR`; `HOME` and `XDG_*` are kept by broker-web's child environment.
 
 3. broker-web, in `~/.config/broker-web/env`:
 
@@ -54,7 +54,7 @@ If both `HERDR_ENV=1` and `REX_BLOCK` are set, herdr wins in the TUI. `HERDR_ENV
 | `BROKER_WEB_REX_BIN` | Only read with `BROKER_WEB_MUX=rex`. Absolute path of the adapter, default `/usr/local/bin/broker-rex`. A relative path stops start-up. |
 | `BROKER_WEB_ATTACH_REMOTE_BIN` | The command word run on a remote machine for an attach, after `env COLORTERM=truecolor`. Default `herdr`, or `broker-rex` with `BROKER_WEB_MUX=rex`. Must match `^[A-Za-z0-9_./-]{1,128}$` and not start with `-`, or start-up fails. Set it to an absolute path if `broker-rex` is not on the remote ssh `PATH`. |
 
-4. The approval TUI needs no setting: run `broker-approve` in a rex terminal. It finds the adapter on `PATH` (so `/usr/local/bin/broker-rex`) or via `BROKER_REX_BIN`. A `broker-rex` beside it in the checkout's `bin/` is used only if neither it nor `bin/` is group or world writable, which a `go build` under a `002` umask is not; root-owned `/usr/local/bin` always passes. It takes over Rex.app for a request instead of opening a popup, so `herdr plugin link` is not used.
+4. The approval TUI needs no setting: run `broker-approve` in a rex terminal. It finds the adapter on `PATH` (so `/usr/local/bin/broker-rex`) or via `BROKER_REX_BIN`. A `broker-rex` beside it in the checkout's `bin/` is used only if neither it nor `bin/` is group or world writable, which a `go build` under a `002` umask is not; root-owned `/usr/local/bin` always passes. It takes over Rex.app for a request instead of opening a popup, so `herdr plugin link` is not used. On macOS, where the TUI runs as another user, install with `--rex-user` (`docs/macos-port.md`, "Rex").
 
 ## Cutover
 
@@ -154,13 +154,13 @@ Remove the `BROKER_WEB_MUX` line and restart `broker-web`: `BROKER_WEB_HERDR_BIN
 | `agent attach <block> --takeover` | no (broker-web runs it through ssh itself) | none | web terminal |
 | `rpc-stdin` | no | none | the remote half of `--machine` |
 
-`agent list` fails (non-zero, `list_timeout` or the server's error) instead of printing a partial list; only a session or block that vanished mid-listing is skipped. Over `--machine` every wait is the command's budget plus 6 s but never more than its broker caller allows (agent list and workspace list 3 s, process-info 1.5 s, create 15 s, start 75 s, prompt 15 s, read 10 s, focus 3 s) minus 300 ms, the ssh runs in its own process group and dies with the adapter. Error codes beyond herdr's: `not_an_agent` (prompt to a non-agent pane), `agent_not_started` (the shell is back at its prompt and the agent never ran: binary missing or crashed at once; not a waiting code), `list_timeout`, `input_failed` (attach could not deliver input).
+`agent list` fails (non-zero, `list_timeout` or the server's error) instead of printing a partial list; only a session or block that vanished mid-listing is skipped. Over `--machine` every wait is the command's budget plus 6 s but never more than its broker caller allows (agent list and workspace list 3 s, process-info 1.5 s, create 15 s, start 75 s, prompt 15 s, read 10 s, focus 3 s) minus 300 ms, the ssh runs in its own process group and dies with the adapter (Linux: the parent-death signal; macOS: a `/bin/sh` watcher that kills the group when the pipe the adapter holds closes without a release). Error codes beyond herdr's: `not_an_agent` (prompt to a non-agent pane), `agent_not_started` (the shell is back at its prompt and the agent never ran: binary missing or crashed at once; not a waiting code), `list_timeout`, `input_failed` (attach could not deliver input).
 
 Environment: `BROKER_REX_SOCKET`, `REX_SERVER`, `XDG_RUNTIME_DIR` (server lookup), `BROKER_REX_CONFIG` (config path) and `REX_BLOCK` (the caller's own block).
 
 ## Validation
 
-`test/rex_parity.sh` is the single entry point. It builds the adapter, runs everything below against isolated rex servers (explicit short socket outside `/tmp`, both `BROKER_REX_SOCKET` and `XDG_RUNTIME_DIR` set, isolation proven before anything mutates), prints the matrix, and exits non-zero on any FAIL. It records `rex ls --json` on the default socket before and after and fails if it changed, and fails if any temp directory is left behind. Needs `rex`, `go`, `python3`, `node` and `aube ci` run once in the worktree for the TypeScript tests. `REX_PARITY_SHORT=1` skips the 60 s `agent_not_ready` test; `BROKER_REXLIVE_NO_REMOTE=1` skips the optional read-only `ssh agent-local` check; `BROKER_REXLIVE_REX` names a rex binary other than `/usr/bin/rex` to test against.
+`test/rex_parity.sh` is the single entry point. It builds the adapter, runs everything below against isolated rex servers (explicit short socket outside `/tmp`, both `BROKER_REX_SOCKET` and `XDG_RUNTIME_DIR` set, isolation proven before anything mutates), prints the matrix, and exits non-zero on any FAIL. It records `rex ls --json` on the default socket before and after and fails if it changed, and fails if any temp directory is left behind. Needs `rex`, `go`, `python3` and `node` (for the web frontend helpers). `REX_PARITY_SHORT=1` skips the 60 s `agent_not_ready` test; `BROKER_REXLIVE_NO_REMOTE=1` skips the optional read-only `ssh agent-local` check; `BROKER_REXLIVE_REX` names a rex binary other than `/usr/bin/rex` to test against.
 
 What each layer proves:
 
@@ -168,7 +168,7 @@ What each layer proves:
 - `web/` and `tui/` with `-tags rexlive`: the broker's own code driving the real `broker-rex` against an isolated rex server (`test/fixtures/fakeagent` stands in for Claude Code). Plain `go test` never needs rex.
 - Differential tests: the goldens in `rex/testdata/herdr`, repo fixtures, and read-only live herdr output are fed through the same broker parsers as the adapter's output.
 - `test/rex_claim_e2e_test.sh`: `REX_BLOCK` claimed by `broker-run`, through the broker, to the `herdrPane` on the wire.
-- The full existing suites with herdr as the default (Go, JS `node --test`, `broker_client_test.py`, TypeScript).
+- The full existing suites with herdr as the default (Go, JS `node --test`, `broker_client_test.py`).
 
 A MANUAL row needs a human or hardware the script cannot reach. It is never counted as PASS.
 
@@ -206,7 +206,7 @@ Last run of `test/rex_parity.sh` (all rows below are from the real run, 2026-11-
 | 26 | PASS | agent focus / agent back: a request takes the screen and gives it back | tui/takeover.go | `TestRexLiveFocusEventsReachTheTUI`, `TestAgentBackAsksOnlyTheAppsThatSwitched` |
 | 27 | PASS | sessions list incl. machine list --json | tui/sessions.go | `TestRexLiveSessionsListShowsAgentPanesWithWorkspaceLabelAndTitle`, `TestRexLiveSessionsListSkipsAnUnreachableMachineFromTheAdapterConfig`, `TestMachineListMatchesHerdrShape` |
 | 28 | PASS | agent focus | tui/sessions.go Focus | `TestRexLiveFocusJumpsToTheAgentsWindowWithoutAnApp`, `TestAgentFocusSelectsTheSessionInAppsAndToleratesRefusal` |
-| 29 | PASS | client: REX_BLOCK claimed -> herdrPane on the wire and in audit | client/broker-run, src/session.ts | `claim-e2e`, `TestRexLiveABlockClaimedThroughREXBLOCKLinksToItsSessionRow`, `python-client`, `ts` |
+| 29 | PASS | client: REX_BLOCK claimed -> herdrPane on the wire and in audit | client/broker-run, internal/session | `claim-e2e`, `TestRexLiveABlockClaimedThroughREXBLOCKLinksToItsSessionRow`, `python-client`, `daemon` |
 | 30 | PASS | differential: TUI parsers on herdr vs broker-rex output | tui parseAgents/parseWorkspaces/parseMachines | `TestRexDiffTUIParsersReadAdapterOutputLikeHerdrOutput`, `TestRexDiffMachineListParsesToTheSameLabelsAsHerdr` |
 | 31 | PASS | differential: web parsers on herdr vs broker-rex output | web parsePanes/parseWorkspaceLabels/parseCreatedPane | `TestRexDiffAgentListAndWorkspaceListFeedTheSameBrokerParsersWithTheSameFields` |
 | 32 | PASS | differential: error JSON shape and exit status | web/herdrstart.go parseHerdrError | `TestRexDiffErrorsHaveHerdrsShapeAndExitNonZero`, `TestUnknownCommandExitsTwo` |
@@ -225,7 +225,7 @@ Last run of `test/rex_parity.sh` (all rows below are from the real run, 2026-11-
 | 45 | PASS | herdr stays the default: web suite | cd web && go vet && go test | `suite-web` |
 | 46 | PASS | herdr stays the default: tui suite | cd tui && go vet && go test | `suite-tui` |
 | 47 | PASS | herdr stays the default: JS tests | web/jstest/*.test.mjs | `js` |
-| 48 | PASS | herdr stays the default: client + TS + typecheck | broker_client_test.py, tsx tests, tsc | `python-client`, `ts`, `typecheck` |
+| 48 | PASS | herdr stays the default: client + daemon | broker_client_test.py, go vet and go test internal/ | `python-client`, `daemon` |
 | 49 | PASS | installer for broker-rex and the flyio installer (umask 022) | deploy/install-*.sh | `install-broker-rex`, `install-flyio` |
 | 50 | PASS | default suites need no rex (build tag holds) | web/, tui/ | `guard-default-suites-need-no-rex`, `guard-isolation-core` |
 | 51 | PASS | isolation: live rex server untouched | rex ls --json on the default socket, before vs after | `live-rex-unchanged` |

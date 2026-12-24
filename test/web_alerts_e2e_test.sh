@@ -3,9 +3,11 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 REPO=$PWD
 BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-[ -w "$BASE" ] || BASE=/tmp
+[ -w "$BASE" ] || BASE=$(cd "${TMPDIR:-/tmp}" && pwd -P)
 ROOT=$(mktemp -d "$BASE/wa.XXXXXX")
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 trap 'killgrp "${BROKER_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
@@ -22,7 +24,7 @@ cat > "$ROOT/aws-bin" <<EOF2
 printf 'If the browser does not open, open the following URL:\n\nhttps://device.sso.us-east-1.amazonaws.com/\n\nThen enter the code:\n\n$CODE\n'
 while [ ! -e "$FINISH" ]; do sleep 0.1; done
 printf '{"accessToken":"SSOTOKENDONOTLOG","expiresAt":"%s","region":"us-east-1","startUrl":"https://example.awsapps.com/start","sessionName":"ops"}\n' \
-  "\$(date -u -d '+8 hours' +%Y-%m-%dT%H:%M:%SZ)" > "$TOKEN"
+  "\$(perl -MPOSIX -e 'print strftime(q(%Y-%m-%dT%H:%M:%SZ), gmtime(time + 28800))')" > "$TOKEN"
 EOF2
 chmod +x "$ROOT/aws-bin"
 cat > "$ROOT/aws/config" <<'EOF2'
@@ -36,9 +38,9 @@ BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" GRANTS_PATH="$ROOT/
   QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$APPROVE" BROKER_ENV_FILE="$ROOT/none.env" \
   AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" \
   APPROVAL_TIMEOUT_MS=30000 \
-  setsid npx tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+  setsid "${BROKER_CMD[@]}" > "$ROOT/broker.log" 2>&1 &
 BROKER_PID=$!
-for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(stat -c %a "$APPROVE" 2>/dev/null)" = 600 ] && break; sleep 0.25; done
+for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(file_mode "$APPROVE" 2>/dev/null)" = 600 ] && break; sleep 0.25; done
 if [ ! -S "$SOCK" ]; then echo "FAIL: broker never opened its sockets"; cat "$ROOT/broker.log"; exit 2; fi
 
 n=0; failed=0

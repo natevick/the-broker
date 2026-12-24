@@ -1,0 +1,33 @@
+1	S1: an alert gets a generated id	go:internal/alerts:TestCaseAlertIdsDiskAndCopies
+2	S2: it carries the timestamp, text, caller label and starts unread	go:internal/alerts:TestAnAlertIsStoredWithAnIdTimestampAndUnreadFlag
+3	S3: two alerts get different ids	go:internal/alerts:TestCaseAlertIdsDiskAndCopies
+4	S7: text is capped at the limit	go:internal/alerts:TestTextIsCappedAtFourThousandUnitsWithAnEllipsis
+5	S8: every entry is on disk	go:internal/alerts:TestCaseAlertIdsDiskAndCopies
+6	S9: the file is 0600	go:internal/alerts:TestAnAlertIsStoredWithAnIdTimestampAndUnreadFlag
+7	S10: list returns copies, not the live entries	go:internal/alerts:TestCaseAlertIdsDiskAndCopies
+8	P1: a new store reads the entries back after a restart	go:internal/alerts:TestCaseAlertIdsDiskAndCopies
+9	P2: dismiss marks one read and keeps it	go:internal/alerts:TestDismissMarksReadAndSurvivesARestart
+10	P3: dismissing an unknown id is false	go:internal/alerts:TestDismissMarksReadAndSurvivesARestart
+11	P4: the read mark survives a restart	go:internal/alerts:TestDismissMarksReadAndSurvivesARestart
+12	P5: dismissing an already-read alert changes nothing	go:internal/alerts:TestCaseAlertChangeNotices
+13	P6: a real dismiss fires onChange once	go:internal/alerts:TestCaseAlertChangeNotices
+14	P7: an add fires onChange once	go:internal/alerts:TestCaseAlertChangeNotices
+15	B1: only the last 500 are kept	go:internal/alerts:TestOnlyTheNewestFiveHundredAlertsAreKept go:internal/alerts:TestCaseAlertOldestAreDropped
+16	B2: the oldest were the ones dropped	go:internal/alerts:TestCaseAlertOldestAreDropped
+17	B3: the file is bounded the same way after a restart	go:internal/alerts:TestOnlyTheNewestFiveHundredAlertsAreKept
+18	R1: one caller is limited to its share in the window	go:internal/alerts:TestACallerIsLimitedToTwentyAlertsInTheWindowAndTheWindowSlides
+19	R2: past the limit the answer is rate	go:internal/alerts:TestACallerIsLimitedToTwentyAlertsInTheWindowAndTheWindowSlides
+20	R3: another caller is not affected	go:internal/alerts:TestACallerIsLimitedToTwentyAlertsInTheWindowAndTheWindowSlides
+21	R4: the window slides: the noisy caller may send again	go:internal/alerts:TestACallerIsLimitedToTwentyAlertsInTheWindowAndTheWindowSlides
+22	R5: many callers together are held to the global ceiling	go:internal/alerts:TestAllCallersTogetherAreLimitedToSixtyInTheWindow
+23	D1: a damaged line is skipped, the rest is kept	go:internal/alerts:TestUnreadableLinesAreSkippedNotFatal
+24	D2: a missing file is an empty store, and its directory is created	go:internal/alerts:TestCaseAlertMissingFile
+25	F1: the largest possible alerts frame stays well under broker-web's 16 MiB frame limit	go:internal/alerts:TestCaseAlertLargestFrameStaysUnderTheWebLimit
+26	L1: the peer wire label drops claims, pid and starttime	go:internal/daemon:TestCaseAlertLabelDropsTheClaimAndTheIdentity
+27	L2: the rate-limit key is the root's id, never a claim	go:internal/daemon:TestCaseAlertLabelDropsTheClaimAndTheIdentity
+28	C1: a device code is listed with its session, code, url and expiry	go:internal/alerts:TestADeviceCodeIsHeldUntilItsTTLThenDropped
+29	C2: adding fires onChange	go:internal/alerts:TestADeviceCodeIsHeldUntilItsTTLThenDropped
+30	C3: removing drops it and fires onChange	go:internal/alerts:TestCaseDeviceCodeRemovedTwiceIsQuiet
+31	C4: removing twice is quiet	go:internal/alerts:TestCaseDeviceCodeRemovedTwiceIsQuiet
+32	C5: an unfinished login's code expires by itself, with a change event	go:internal/alerts:TestCaseDeviceCodeExpiresOnItsOwnTimer
+33	C6: the default lifetime matches AWS's ten minutes	go:internal/alerts:TestADeviceCodeIsHeldUntilItsTTLThenDropped

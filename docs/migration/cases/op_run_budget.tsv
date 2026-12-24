@@ -1,0 +1,12 @@
+1	FP1: the tripwire is clean, so OP_PATH is the fake and not the real op	go:internal/hostexec:TestRunBudget
+2	FP2: a credentialed exec reaches the fake op run, so the path under test executes	go:internal/hostexec:TestRunBudget
+3	FP3: the fake was asked to `run --env-file`	go:internal/hostexec:TestRunBudget
+4	R1: over the 10-minute budget the exec is refused before spawning op	go:internal/hostexec:TestRunBudget
+5	R2: over the daily budget the exec is refused before spawning op	go:internal/hostexec:TestRunBudget
+6	C1: the run that op itself reports as rate limited fails with op's exit code after one spawn	go:internal/hostexec:TestRunBudget
+7	C2: the next credentialed exec for that account is refused during the cooldown with no spawn	go:internal/hostexec:TestRunBudget
+8	C3: another account is unaffected by the cooldown	go:internal/hostexec:TestRunBudget
+9	C4: a child's own 'rate limit exceeded' output does not start a 1Password cooldown	go:internal/hostexec:TestRunBudget
+10	C5: a successful run whose output mentions 429 does not start a cooldown	go:internal/hostexec:TestRunBudget
+11	C6: every spawned credentialed exec was counted in the state file	go:internal/hostexec:TestRunBudget
+12	W1: index.ts passes the profile's account to host.exec	go:internal/daemon:TestACredentialedExecOverTheOpBudgetIsRefusedForTheProfilesAccount

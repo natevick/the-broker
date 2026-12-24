@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/charmbracelet/lipgloss"
+	"github.com/lucasb-eyer/go-colorful"
 	"github.com/muesli/termenv"
 )
 
@@ -35,9 +36,11 @@ var (
 	tabOff  = base.Foreground(colInk3)
 	ink     = base.Foreground(colInk)
 
-	colBadge = lipgloss.Color("#d19a66")
+	colBadge  = lipgloss.Color("#d19a66")
+	colPurple = lipgloss.Color("#c678dd")
 
-	ctxPalette = []string{"#61afef", "#56b6c2", "#c678dd", "#abb2bf", string(colBadge)}
+	ctxPalette = []string{"#61afef", "#56b6c2", string(colPurple), "#abb2bf", string(colBadge)}
+	brandStops = []lipgloss.Color{colPass, colRunning, colAccent, colPurple}
 
 	cBadge = base.Foreground(colBadge)
 )
@@ -52,6 +55,14 @@ const (
 )
 
 var tabNames = []string{"Approvals", "Sessions", "Grants", "Activity", "Mode"}
+
+func gradient(stops []lipgloss.Color, at float64) lipgloss.Color {
+	at *= float64(len(stops) - 1)
+	i := min(int(at), len(stops)-2)
+	from, _ := colorful.Hex(string(stops[i]))
+	to, _ := colorful.Hex(string(stops[i+1]))
+	return lipgloss.Color(from.BlendLab(to, at-float64(i)).Clamped().Hex())
+}
 
 func rootBadge() string {
 	return base.Foreground(colBg).Background(colFail).Bold(true).Padding(0, 1).Render("ROOT")

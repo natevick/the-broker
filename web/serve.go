@@ -70,7 +70,7 @@ func serve(ctx context.Context, cfg Config, node Node, host HostIdentitySource, 
 	}
 	chat := setupChat(cfg, clock, log)
 	app, err := newApp(AppDeps{
-		Origin: origin, RPID: fqdn, Gate: gate, Creds: creds, Codes: codes,
+		Name: cfg.Name, Origin: origin, RPID: fqdn, Gate: gate, Creds: creds, Codes: codes,
 		Sessions: sessions, Broker: broker, Push: pushStore, Notifier: notifier, VAPIDPub: vapidPublic,
 		Herdr: herdr, Approval: cfg.ApprovalMachines, Agents: cfg.SessionAgents, Ask: cfg.Ask, Panes: panes, Audit: audit, Advisor: advisor, Chat: chat, Upload: setupUploads(cfg, chat), Devices: devices, DevicePush: deviceNotifier, Clock: clock, Log: log,
 	})

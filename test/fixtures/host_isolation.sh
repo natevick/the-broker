@@ -1,3 +1,5 @@
+. "$(dirname "${BASH_SOURCE[0]}")/portable.sh"
+
 setup_host_isolation() {
   local root=$1
   mkdir -p "$root/bin" "$root/etc/curlhome"

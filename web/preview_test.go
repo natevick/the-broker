@@ -23,6 +23,7 @@ import (
 
 const (
 	previewPortEnv   = "BROKER_WEB_PREVIEW_PORT"
+	previewNameEnv   = "BROKER_WEB_PREVIEW_NAME"
 	previewUnlockURL = "/__preview/unlock"
 	previewEmptyURL  = "/__preview/empty"
 	previewNodeID    = "nPREVIEW"
@@ -384,6 +385,7 @@ func newPreviewServer(t *testing.T, origin string) *previewServer {
 		t.Cleanup(func() { audit.Close() })
 		d.Origin = origin
 		d.RPID = "localhost"
+		d.Name = os.Getenv(previewNameEnv)
 		d.Herdr = herdrDir.herdr("agent")
 		d.Panes = newPanes(panes, fx.clock.Now, slog.New(slog.NewTextHandler(&syncBuffer{}, nil)), nil)
 		d.Audit = audit

@@ -1,0 +1,53 @@
+1	FP1: the tripwire is clean, so OP_PATH is the fake and not the real op	go:internal/op:TestFP_TheTripwireIsCleanAndTheFakeOpRuns
+2	FP2: the test accounts are registered as profiles	go:internal/op:TestFP_TheTripwireIsCleanAndTheFakeOpRuns
+3	FP3: a first read really runs the fake op and returns its output	go:internal/op:TestFP_TheTripwireIsCleanAndTheFakeOpRuns
+4	H1: a second read inside the TTL is served from memory with no op invocation	go:internal/op:TestHold
+5	H2: a caller that mutates its result does not change what is held	go:internal/op:TestHold
+6	H3: still held just inside the TTL	go:internal/op:TestHold
+7	H4: after the TTL the next read invokes op once	go:internal/op:TestHold
+8	H5: profile b on the same account has its own entry, so it invokes op	go:internal/op:TestHold
+9	S1: concurrent reads of one profile all get the same environment	go:internal/op:TestSingleFlight
+10	S2: five concurrent reads of one profile share one op invocation	go:internal/op:TestSingleFlight
+11	F1: a failed read throws an OpError naming the profile	go:internal/op:TestFailuresAreNotHeld
+12	F2: a second read after the failure invokes op again, so the failure was not held	go:internal/op:TestFailuresAreNotHeld
+13	F3: a non-rate-limit failure does not start a cooldown	go:internal/op:TestFailuresAreNotHeld
+14	F4: once op recovers the read succeeds, and that success is then held	go:internal/op:TestFailuresAreNotHeld
+15	L1: control: a is held before lockdown	go:internal/op:TestLockdownDropsHeldReads
+16	L2: entering lockdown drops the held read, so the next read invokes op	go:internal/op:TestLockdownDropsHeldReads
+17	L3: index.ts registers dropHeldReads on the lockdown hook	go:internal/daemon:TestEnteringLockdownDropsHeldReadsAndSaysSoOnlyWhenItDroppedSome
+18	L4: a read in flight when lockdown starts is not held afterwards	go:internal/op:TestLockdownDropsHeldReads
+19	T1: with the TTL at 0 every sequential read invokes op	go:internal/op:TestZeroTTLSharesNothing
+20	T2: with the TTL at 0 concurrent reads are not shared either	go:internal/op:TestZeroTTLSharesNothing
+21	B1: three reads within budget all invoke op	go:internal/op:TestReadBudget
+22	B2: the read over budget is refused with no op invocation	go:internal/op:TestReadBudget
+23	B3: the refusal names the account, the count, the window and when it frees up	go:internal/op:TestReadBudget
+24	B4: the budget is per account, so another account is unaffected	go:internal/op:TestReadBudget
+25	B5: a different profile on the exhausted account is refused too	go:internal/op:TestReadBudget
+26	B6: when the oldest read leaves the window one read is allowed again	go:internal/op:TestReadBudget
+27	B7: the window slides rather than resets: the next read is refused again	go:internal/op:TestReadBudget
+28	B8: dropping the hold does not refund the budget	go:internal/op:TestReadBudget
+29	B9: three concurrent reads on two profiles of one account against a budget of 2 invoke op twice and refuse once	go:internal/op:TestConcurrentReadsAgainstABudget
+30	B10: reads served from the hold do not count against the budget	go:internal/op:TestHeldReadsDoNotCountAgainstTheBudget
+31	B11: failed invocations count against the budget	go:internal/op:TestFailedInvocationsCountAgainstTheBudget
+32	C1: an op rate-limit response is a failed read that invokes op once	go:internal/op:TestCooldown
+33	C2: the next read fails fast during the cooldown with no op invocation	go:internal/op:TestCooldown
+34	C3: the cooldown message names the account, says op was not invoked, and gives the time	go:internal/op:TestCooldown
+35	C4: another profile on the cooled-down account fails fast too	go:internal/op:TestCooldown
+36	C5: another account is unaffected by the cooldown	go:internal/op:TestCooldown
+37	C6: still cooling down before the cooldown ends	go:internal/op:TestCooldown
+38	C7: after the cooldown ends op is invoked again	go:internal/op:TestCooldown
+39	C8: a read already held is still served during the cooldown	go:internal/op:TestCooldown
+40	C9: the 'rate limit exceeded' wording also starts the cooldown	go:internal/op:TestOtherRateLimitWording
+41	D1: budget 0 and cooldown 0 disable those guards	go:internal/op:TestGuardsCanBeDisabled
+42	DB1: reads up to the daily limit all invoke op	go:internal/op:TestDailyBudget
+43	DB2: the read over the daily limit is refused with no op invocation	go:internal/op:TestDailyBudget
+44	DB3: the daily refusal names the account, count, limit and when it frees up	go:internal/op:TestDailyBudget
+45	DB4: the day slides: once the oldest read is 24 h old one read is allowed again, then refused	go:internal/op:TestDailyBudget
+46	DB5: the state file is mode 0600 and holds only account names mapped to timestamps	go:internal/op:TestDailyBudget
+47	DB6: the state file holds no token, environment value or reference	go:internal/op:TestDailyBudget
+48	DB7: a restarted process still refuses: the state file kept the day's reads	go:internal/op:TestDailyBudget
+49	DB8: a restarted process reads again once the day has passed	go:internal/op:TestDailyBudget
+50	DB9: an unreadable state file starts the day empty instead of failing every read	go:internal/op:TestDailyBudget
+51	DB10: OP_ACCOUNT_<NAME>_DAILY_READS overrides the default for that account	go:internal/op:TestDailyBudget
+52	DB11: an account with no override uses OP_READ_DAILY_BUDGET	go:internal/op:TestDailyBudget
+53	W1: no secret was written to disk: the cache dir was never created	go:internal/op:TestDailyBudget

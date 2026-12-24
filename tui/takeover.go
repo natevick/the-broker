@@ -302,7 +302,7 @@ func (m model) rexKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	key := msg.String()
 	gap := time.Since(m.keyAt)
 	m.keyAt = time.Now()
-	typing := m.editor != nil || m.modeArm && m.modeWant == "bypass"
+	typing := m.editor != nil || m.signInOpen() || m.modeArm && m.modeWant == "bypass"
 	if m.quiet() || m.holdKey != "" {
 		if key != "esc" || m.holdKey != "" {
 			m.requireQuiet()
@@ -365,6 +365,7 @@ func (m model) releaseRexKey() (tea.Model, tea.Cmd) {
 		quits := m.heldKey.String() == "ctrl+c" || !m.prompting() && !m.helpOn && m.editor == nil
 		if quits && m.editor == nil && !m.confirmQuit {
 			m.helpOn = false
+			m.closeSignIn()
 			m.clearPrompts()
 			m.confirmQuit = true
 			return m, nil
@@ -373,7 +374,7 @@ func (m model) releaseRexKey() (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 	case "esc":
-		if m.take.active && m.editor == nil && m.tab == tabApprovals && !m.prompting() && !m.helpOn && len(m.marks) == 0 {
+		if m.take.active && m.editor == nil && !m.signInOpen() && m.tab == tabApprovals && !m.prompting() && !m.helpOn && len(m.marks) == 0 {
 			m.take.wantBack = true
 			return m, nil
 		}

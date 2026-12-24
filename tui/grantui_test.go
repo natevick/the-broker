@@ -18,7 +18,6 @@ import (
 func quietModel(t *testing.T) model {
 	t.Helper()
 	t.Setenv("HERDR_ENV", "")
-	t.Setenv("CMUX_FOCUS", "0")
 	m := newModel()
 	m.w, m.h = 120, 30
 	m.resize()

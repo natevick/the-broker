@@ -1,0 +1,158 @@
+1	F1: a valid filing returns an id matching the wire regex	go:internal/asks:TestCaseAskFiling
+2	F2: an 8-line body is stored with every newline kept	go:internal/asks:TestCaseAskFiling
+3	F3: the record starts pending and expires 24h after filing	go:internal/asks:TestCaseAskFiling
+4	F4: filing emits exactly one ask-filed event	go:internal/asks:TestCaseAskFiling
+5	F5: the filed event carries lengths and ids, never the title or body	go:internal/asks:TestCaseAskFiling
+6	F6: id, state and timestamps in the payload are ignored	go:internal/asks:TestCaseAskFiling
+7	F7: minted ids use only the 31-character alphabet	go:internal/asks:TestCaseAskFiling
+8	V: a non-object is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+9	V: null is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+10	V: an array is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+11	V: a subject with an unknown prefix is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+12	V: a subject with free text is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+13	V: an uppercase hex subject is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+14	V: a subject of 15 hex characters is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+15	V: an unknown source is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+16	V: a missing source is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+17	V: a title with a newline is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+18	V: a blank title is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+19	V: a title of 121 characters is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+20	V: a title with a right-to-left override is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+21	V: a title with a tab is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+22	V: a non-string title is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+23	V: a body with an escape character is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+24	V: a body with a right-to-left override is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+25	V: a body with a tab is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+26	V: a body with a carriage return is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+27	V: a body with a NUL is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+28	V: a body with a line separator is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+29	V: a body with a lone surrogate is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+30	V: a body of 2001 characters is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+31	V: a non-string body is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+32	V: a title with a variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+33	V: a body with a variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+34	V: a title with a supplementary variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+35	V: a body with a supplementary variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+36	V: a title with a Mongolian free variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+37	V: a body with a Mongolian free variation selector is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+38	V: a title with a Hangul filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+39	V: a body with a Hangul filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+40	V: a title with a Hangul choseong filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+41	V: a body with a Hangul choseong filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+42	V: a title with a Hangul jungseong filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+43	V: a body with a Hangul jungseong filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+44	V: a title with a halfwidth Hangul filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+45	V: a body with a halfwidth Hangul filler is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+46	V: a title with a braille blank is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+47	V: a body with a braille blank is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+48	V: a title with a combining grapheme joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+49	V: a body with a combining grapheme joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+50	V: a title with a Khmer inherent vowel is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+51	V: a body with a Khmer inherent vowel is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+52	V: a title with a private-use character is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+53	V: a body with a private-use character is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+54	V: a title with an unassigned code point is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+55	V: a body with an unassigned code point is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+56	V: a title with a zero-width space is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+57	V: a body with a zero-width space is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+58	V: a title with a zero-width joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+59	V: a body with a zero-width joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+60	V: a title with a byte order mark is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+61	V: a body with a byte order mark is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+62	V: a title with a word joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+63	V: a body with a word joiner is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+64	V: a title with a tag character is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+65	V: a body with a tag character is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+66	V: a title that smuggles text in variation selectors is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+67	V: a body that smuggles text in variation selectors is refused with 400 and nothing is stored	go:internal/asks:TestCaseAskRefusals
+68	V: a title of 120 characters and a body of 2000 are accepted	go:internal/asks:TestCaseAskAcceptedText
+69	V: an empty body is accepted	go:internal/asks:TestCaseAskAcceptedText
+70	V: ordinary non-Latin text is accepted	go:internal/asks:TestCaseAskAcceptedText
+71	L1: an app.honeybadger.io https link is kept	go:internal/asks:TestCaseAskLinks
+72	L2: a one.newrelic.com https link is kept	go:internal/asks:TestCaseAskLinks
+73	L: http is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+74	L: another host is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+75	L: a lookalike suffix is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+76	L: userinfo that hides the real host is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+77	L: credentials on an allowed host is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+78	L: a port is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+79	L: a javascript URL is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+80	L: a non-URL is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+81	L: a non-string is dropped, and the ask is still filed	go:internal/asks:TestCaseAskLinks
+82	R1: a repeat page returns 201 with the id it superseded	go:internal/asks:TestCaseAskRepeats
+83	R2: the earlier ask is superseded and points at the new one	go:internal/asks:TestCaseAskRepeats
+84	R3: exactly one pending ask is left	go:internal/asks:TestCaseAskRepeats
+85	R4: a different subject does not supersede anything	go:internal/asks:TestCaseAskRepeats
+86	R5: an ask that is mid-approval is not superseded, and the refile is refused	go:internal/asks:TestCaseAskRepeats
+87	C1: 25 distinct asks are accepted	go:internal/asks:TestCaseAskOpenCap
+88	C2: the 26th gets 429 and is not stored	go:internal/asks:TestCaseAskOpenCap
+89	C3: at the cap, a repeat of an open subject still replaces its ask	go:internal/asks:TestCaseAskOpenCap
+90	C4: an ask that is mid-approval still counts as open	go:internal/asks:TestCaseAskOpenCap
+91	C5: deciding one frees a slot	go:internal/asks:TestCaseAskOpenCap
+92	A1: approve moves pending to approving with a 5-minute lease	go:internal/asks:TestCaseAskApproveSettleDeny
+93	A2: a second approve of the same ask is refused	go:internal/asks:TestCaseAskApproveSettleDeny
+94	A3: an unknown id is refused on approve, deny and settle	go:internal/asks:TestCaseAskApproveSettleDeny
+95	A4: deny is refused while approving	go:internal/asks:TestCaseAskApproveSettleDeny
+96	A5: settle needs exactly one of pane or error	go:internal/asks:TestCaseAskApproveSettleDeny
+97	A6: settle refuses a pane with a newline or no text	go:internal/asks:TestCaseAskApproveSettleDeny
+98	A7: settle with an error returns the ask to pending with a cleaned lastError	go:internal/asks:TestCaseAskApproveSettleDeny
+99	A8: a failed start emits ask-start-failed with the error	go:internal/asks:TestCaseAskApproveSettleDeny
+100	A9: approving again clears the old error	go:internal/asks:TestCaseAskApproveSettleDeny
+101	A10: settle with a pane approves and records the pane	go:internal/asks:TestCaseAskApproveSettleDeny
+102	A11: the approve event names the pane	go:internal/asks:TestCaseAskApproveSettleDeny
+103	A12: an approved ask is not pending, deniable or settleable again	go:internal/asks:TestCaseAskApproveSettleDeny
+104	A13: settle on a pending ask is refused	go:internal/asks:TestCaseAskApproveSettleDeny
+105	A14: deny moves pending to denied, emits ask-deny, and approve is then refused	go:internal/asks:TestCaseAskApproveSettleDeny
+106	A15: approve is refused when the broker says so, and the ask stays pending	go:internal/asks:TestCaseAskApproveSettleDeny
+107	A16: deny still works under that refusal	go:internal/asks:TestCaseAskApproveSettleDeny
+108	T1: one millisecond before 24h the ask is still pending	go:internal/asks:TestCaseAskExpiry
+109	T2: at 24h it is expired, off the open list, and stamped	go:internal/asks:TestCaseAskExpiry
+110	T3: expiry emits ask-expired exactly once	go:internal/asks:TestCaseAskExpiry
+111	T4: an expired ask cannot be approved or denied	go:internal/asks:TestCaseAskExpiry
+112	T5: a decided ask is still readable just inside 7 days	go:internal/asks:TestCaseAskExpiry
+113	T6: and gone at 7 days	go:internal/asks:TestCaseAskExpiry
+114	T7: an approving ask keeps its lease until the lease ends	go:internal/asks:TestCaseAskExpiry
+115	T8: a lapsed lease returns the ask to pending and emits ask-lease-lapsed	go:internal/asks:TestCaseAskExpiry
+116	T9: settle after the lease lapsed is refused, so a late result cannot approve	go:internal/asks:TestCaseAskExpiry
+117	T10: ttlMs from the hooks sets the expiry	go:internal/asks:TestCaseAskExpiry
+118	P1: the file is mode 0600	go:internal/asks:TestCaseAskPersistence
+119	P2: a new store reloads the file	go:internal/asks:TestCaseAskPersistence
+120	P3: an ask that was approving at restart comes back pending with ask-lease-lapsed	go:internal/asks:TestCaseAskPersistence
+121	P4: and that recovery is written back to disk	go:internal/asks:TestCaseAskPersistence
+122	P5: an unreadable line is skipped without losing the others	go:internal/asks:TestCaseAskPersistence
+123	P6: every change notifies listeners	go:internal/asks:TestCaseAskPersistence
+124	P7: a failed write throws and leaves memory as it was	go:internal/asks:TestCaseAskPersistence
+125	B1: 3000 refiles of one subject leave one open ask	go:internal/asks:TestCaseAskFlapAndTrim
+126	B2: and the file holds a bounded number of records, not 3000	go:internal/asks:TestCaseAskFlapAndTrim
+127	B3: and stays under 1 MB	go:internal/asks:TestCaseAskFlapAndTrim
+128	B4: the last 300 refiles cost no more than 3x the first 300	go:internal/asks:TestCaseAskFlapAndTrim
+129	B5: denied asks are kept only up to a count, oldest dropped first	go:internal/asks:TestCaseAskFlapAndTrim
+130	B6: trimming closed asks never drops an open one	go:internal/asks:TestCaseAskFlapAndTrim
+131	K1: approve returns a lease token	go:internal/asks:TestCaseAskLeaseTokens
+132	K2: the token is in no record or listing, so a filer cannot read it	go:internal/asks:TestCaseAskLeaseTokens
+133	K3: settle without a token, or with a wrong one, is refused	go:internal/asks:TestCaseAskLeaseTokens
+134	K4: after A's lease lapsed, B's approve takes the ask with a different token	go:internal/asks:TestCaseAskLeaseTokens
+135	K5: A's late settle with a pane is refused and does not approve the ask	go:internal/asks:TestCaseAskLeaseTokens
+136	K6: A's late settle with an error is refused and B's lease survives	go:internal/asks:TestCaseAskLeaseTokens
+137	K7: B settles with its own token and the ask is approved with B's pane	go:internal/asks:TestCaseAskLeaseTokens
+138	K8: a token does not survive a restart	go:internal/asks:TestCaseAskLeaseTokens
+139	O1: the record carries the filer's cgroup and pid	go:internal/asks:TestCaseAskProvenance
+140	O2: the ask-filed event names the filer	go:internal/asks:TestCaseAskProvenance
+141	O3: a filer outside the allowed units is refused with 403 and nothing is stored	go:internal/asks:TestCaseAskProvenance
+142	O4: even an allowed second filer cannot replace another filer's pending ask	go:internal/asks:TestCaseAskProvenance
+143	O5: and the original filer still can	go:internal/asks:TestCaseAskProvenance
+144	O6: a second filer can file a different subject	go:internal/asks:TestCaseAskProvenance
+145	O7: once the earlier ask is decided, either filer can refile its subject	go:internal/asks:TestCaseAskProvenance
+146	O8: a refused filer is reported to the refusal hook	go:internal/asks:TestCaseAskProvenance
+147	U1: refiling a subject whose ask is mid-approval is refused with 409	go:internal/asks:TestCaseAskMidApprovalRefile
+148	U2: after the start fails there is still exactly one pending ask for the subject, and a refile supersedes it	go:internal/asks:TestCaseAskMidApprovalRefile
+149	N1: a 512-character link is kept	go:internal/asks:TestCaseAskLinkLength
+150	N2: a 513-character link is dropped and the ask is still filed	go:internal/asks:TestCaseAskLinkLength
+151	N3: a million-character link is dropped and the ask is still filed	go:internal/asks:TestCaseAskLinkLength
+152	X1: control - an approve a minute before expiry is accepted	go:internal/asks:TestCaseAskExpiryAgainstLease
+153	X2: when its lease lapses past expiry the ask is expired, not pending	go:internal/asks:TestCaseAskExpiryAgainstLease
+154	X3: and it cannot be approved	go:internal/asks:TestCaseAskExpiryAgainstLease
+155	X4: an approve at the exact expiry moment is refused	go:internal/asks:TestCaseAskExpiryAgainstLease
+156	Y1: settle with a pane is refused in lockdown and the ask stays approving	go:internal/asks:TestCaseAskSettleInLockdown
+157	Y2: settle with an error still works in lockdown	go:internal/asks:TestCaseAskSettleInLockdown
+158	M1: a source that does not match the subject prefix is refused	go:internal/asks:TestCaseAskSourceMustMatchSubject

@@ -1,0 +1,56 @@
+rec.grants.expiryFor.1	{"value":1792155600000}
+rec.grants.expiryFor.2	{"value":1792180800000}
+rec.grants.expiryFor.3	{"value":null}
+rec.grants.expiryFor.4	{"value":1792195200000}
+rec.grants.expiryFor.5	{"value":1792152005000}
+rec.grants.expiryFor.6	{"value":2792152000000}
+rec.grants.expiryFor.7	{"undefined":true}
+rec.grants.expiryFor.8	{"undefined":true}
+rec.grants.expiryFor.9	{"undefined":true}
+rec.grants.expiryFor.10	{"undefined":true}
+rec.grants.expiryFor.11	{"undefined":true}
+rec.grants.expiryFor.12	{"undefined":true}
+rec.grants.expiryFor.13	{"undefined":true}
+rec.grants.grantSkippedForAutonomous.1	{"value":true}
+rec.grants.grantSkippedForAutonomous.2	{"value":true}
+rec.grants.grantSkippedForAutonomous.3	{"value":false}
+rec.grants.grantSkippedForAutonomous.4	{"value":false}
+rec.grants.isGrantWrite.1	{"value":true}
+rec.grants.isGrantWrite.2	{"value":true}
+rec.grants.isGrantWrite.3	{"value":true}
+rec.grants.isGrantWrite.4	{"value":false}
+rec.grants.isGrantWrite.5	{"value":false}
+rec.grants.execSocketBlock.1	{"value":"grant"}
+rec.grants.execSocketBlock.2	{"value":"grant"}
+rec.grants.execSocketBlock.3	{"value":"grant"}
+rec.grants.execSocketRefusal.1	{"value":"Grants can only be created, edited, extended or revoked by a human on the approval socket."}
+rec.grants.execSocketBlock.4	{"value":"approval"}
+rec.grants.execSocketBlock.5	{"value":"approval"}
+rec.grants.execSocketBlock.6	{"value":"approval"}
+rec.grants.execSocketBlock.7	{"value":"approval"}
+rec.grants.execSocketRefusal.2	{"value":"Mode and activity operations are only accepted on the approval socket."}
+rec.grants.execSocketBlock.8	{"value":null}
+rec.grants.execSocketBlock.9	{"value":null}
+rec.grants.execSocketBlock.10	{"value":null}
+rec.grants.execSocketBlock.11	{"value":null}
+rec.grants.execSocketRefusal.3	{"value":null}
+rec.grants.validCredList.1	{"value":false}
+rec.grants.validCredList.2	{"value":false}
+rec.grants.validCredList.3	{"value":false}
+rec.grants.validCredList.4	{"value":true}
+rec.grant_prefill.exactGrantPattern.1	{"value":"git status --short"}
+rec.grant_prefill.exactGrantPattern.2	{"value":"echo ?"}
+rec.grant_prefill.exactGrantPattern.3	{"value":"psql -c \"SELECT a, b FROM t WHERE x = 'y'\""}
+rec.grant_prefill.exactGrantPattern.4	{"value":"psql -c \"SELECT * FROM t\""}
+rec.grant_prefill.exactGrantPattern.5	{"value":"echo \"a\\\"b\\\\c\""}
+rec.grant_prefill.exactGrantPattern.6	{"value":"git \"\" x"}
+rec.grant_prefill.exactGrantPattern.7	{"value":"echo \"*\""}
+rec.grant_prefill.exactGrantPattern.8	{"value":"echo \"**\" \"a*b\""}
+rec.grant_prefill.exactGrantPattern.9	{"value":"echo \"a b\""}
+rec.activity_mode.expiryFor.1	{"value":1798051974342}
+rec.audit_duration.commandAuditResult.1	{"value":{"exitCode":2,"durationMs":1500,"stdout":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","stderr":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}
+rec.audit_duration.commandAuditResult.2	{"value":{"exitCode":0,"durationMs":0,"stdout":"","stderr":""}}
+rec.audit_duration.commandAuditResult.3	{"value":{"exitCode":0,"durationMs":1000,"stdout":"","stderr":""}}
+rec.audit_duration.commandAuditResult.4	{"value":{"exitCode":7,"durationMs":10,"stdout":"","stderr":""}}
+rec.audit_duration.commandAuditResult.5	{"value":{"exitCode":0,"durationMs":5}}
+rec.audit_duration.commandAuditResult.6	{"value":{"exitCode":0,"durationMs":1200,"stdout":"ok","stderr":""}}

@@ -16,6 +16,15 @@ var errNotShownAlert = errors.New("that alert is not in the list you were shown"
 
 var deviceLinkHost = regexp.MustCompile(`^(device\.sso\.[a-z0-9-]+\.amazonaws\.com|[a-z0-9-]+\.awsapps\.com|[a-z0-9-]+\.signin\.aws)$`)
 
+var signInLinkHost = regexp.MustCompile(`^accounts\.google\.com$`)
+
+const (
+	kindGcpLogin     = "gcp-login"
+	maxSignInCodeLen = 512
+)
+
+var errNotShownSignIn = errors.New("that sign-in is no longer waiting")
+
 type alertItem struct {
 	ID   string `json:"id"`
 	At   string `json:"at"`
@@ -35,6 +44,7 @@ type deviceCodeItem struct {
 	UserCode        string `json:"userCode"`
 	At              string `json:"at"`
 	ExpiresAt       string `json:"expiresAt"`
+	Kind            string `json:"kind"`
 }
 
 type AlertView struct {
@@ -60,6 +70,7 @@ type DeviceCodeView struct {
 	Link      bool   `json:"link"`
 	Code      string `json:"code"`
 	ExpiresAt int64  `json:"expiresAt"`
+	Kind      string `json:"kind,omitempty"`
 }
 
 func millis(raw string) int64 {
@@ -81,19 +92,24 @@ func alertView(a alertItem) AlertView {
 	}
 }
 
-func deviceLinkOK(raw string) bool {
+func deviceLinkOK(raw string) bool { return httpsHostIn(raw, deviceLinkHost) }
+
+func httpsHostIn(raw string, hosts *regexp.Regexp) bool {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil {
 		return false
 	}
-	return deviceLinkHost.MatchString(strings.ToLower(u.Hostname()))
+	return hosts.MatchString(strings.ToLower(u.Hostname()))
 }
 
 func deviceCodeView(d deviceCodeItem) DeviceCodeView {
-	link := cleanLine(d.VerificationURL)
+	link, kind, hosts := cleanLine(d.VerificationURL), cleanLine(d.Kind), deviceLinkHost
+	if kind == kindGcpLogin {
+		hosts = signInLinkHost
+	}
 	return DeviceCodeView{
-		ID: cleanLine(d.ID), Session: cleanLine(d.Session), URL: link, Link: deviceLinkOK(link),
-		Code: cleanLine(d.UserCode), ExpiresAt: millis(d.ExpiresAt),
+		ID: cleanLine(d.ID), Session: cleanLine(d.Session), URL: link, Link: httpsHostIn(link, hosts),
+		Code: cleanLine(d.UserCode), ExpiresAt: millis(d.ExpiresAt), Kind: kind,
 	}
 }
 
@@ -162,6 +178,47 @@ func (b *Broker) AlertDismiss(ctx context.Context, id string) (reply, error) {
 	r, err := b.call(ctx, map[string]any{"type": "alerts.dismiss", "id": id}, 0)
 	r.Error = cleanLine(r.Error)
 	return r, err
+}
+
+func (b *Broker) signInShown(id string) bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return id != "" && slices.ContainsFunc(b.deviceCodes, func(d deviceCodeItem) bool { return d.ID == id && d.Kind == kindGcpLogin })
+}
+
+func (b *Broker) SignInCode(ctx context.Context, id, code string) (reply, error) {
+	if !b.signInShown(id) {
+		return reply{}, errNotShownSignIn
+	}
+	r, err := b.call(ctx, map[string]any{"type": "gcp.login.code", "code": code}, 0)
+	r.Error = cleanLine(r.Error)
+	return r, err
+}
+
+func (a *App) handleSignInCode(w http.ResponseWriter, r *http.Request, s Session) {
+	var body struct {
+		ID   string `json:"id"`
+		Code string `json:"code"`
+	}
+	if !readJSON(w, r, &body) {
+		return
+	}
+	code := strings.TrimSpace(body.Code)
+	if code == "" || len(code) > maxSignInCodeLen {
+		writeError(w, http.StatusBadRequest, "paste the verification code Google showed you")
+		return
+	}
+	res, err := a.broker.SignInCode(r.Context(), body.ID, code)
+	if err != nil {
+		a.brokerFailure(w, err)
+		return
+	}
+	if !res.OK {
+		writeError(w, http.StatusUnprocessableEntity, res.Error)
+		return
+	}
+	a.audit(s, "gcp.login.code", "signin", cleanLine(body.ID))
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
 func (a *App) handleAlerts(w http.ResponseWriter, r *http.Request, s Session) {

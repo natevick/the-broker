@@ -1,5 +1,13 @@
 import { relTime } from "./lib.js";
 
+export function keepFocus(focused, paint, lost) {
+  const field = focused();
+  paint();
+  if (!field) return;
+  field.focus();
+  if (focused() !== field) lost();
+}
+
 export function alertsBadge(snap) {
   if (!snap || !snap.alerts) return 0;
   return snap.alerts.unread + (Array.isArray(snap.deviceCodes) ? snap.deviceCodes.length : 0);

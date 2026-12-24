@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
 	"syscall"
 	"time"
@@ -36,9 +37,17 @@ func stateOSC(state string) string {
 	return "state=" + state + ":app=claude-code"
 }
 
+func termiosRequests() (get, set uintptr) {
+	if runtime.GOOS == "darwin" {
+		return 0x40487413, 0x80487414
+	}
+	return 0x5401, 0x5402
+}
+
 func raw() func() {
+	get, set := termiosRequests()
 	var t syscall.Termios
-	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, 0, syscall.TCGETS, uintptr(unsafe.Pointer(&t))); e != 0 {
+	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, 0, get, uintptr(unsafe.Pointer(&t))); e != 0 {
 		return func() {}
 	}
 	saved := t
@@ -46,8 +55,8 @@ func raw() func() {
 	t.Iflag &^= syscall.ICRNL | syscall.IXON | syscall.INLCR
 	t.Oflag &^= syscall.OPOST
 	t.Cc[syscall.VMIN], t.Cc[syscall.VTIME] = 1, 0
-	syscall.Syscall(syscall.SYS_IOCTL, 0, syscall.TCSETS, uintptr(unsafe.Pointer(&t)))
-	return func() { syscall.Syscall(syscall.SYS_IOCTL, 0, syscall.TCSETS, uintptr(unsafe.Pointer(&saved))) }
+	syscall.Syscall(syscall.SYS_IOCTL, 0, set, uintptr(unsafe.Pointer(&t)))
+	return func() { syscall.Syscall(syscall.SYS_IOCTL, 0, set, uintptr(unsafe.Pointer(&saved))) }
 }
 
 // awaitEnter appends every byte it receives to REXFAKE_KEYLOG, when that is

@@ -76,8 +76,11 @@ func runRemote(ctx context.Context, machine string, args []string, spec commandS
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	cmd := exec.CommandContext(ctx, sshBin, sshArgs(m)...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
+	cmd, release, err := tetheredCommand(ctx, sshBin, sshArgs(m))
+	if err != nil {
+		return err
+	}
+	defer release()
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.Stdin = bytes.NewReader(payload)
 	out := &cappedWriter{w: io.stdout, max: remoteMaxStdout}

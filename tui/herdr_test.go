@@ -208,6 +208,9 @@ func TestRexBinResolution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+		t.Fatal(err)
+	}
 	exeDir := filepath.Dir(exe)
 	if info, err := os.Stat(exeDir); err == nil {
 		if err := os.Chmod(exeDir, 0o755); err == nil {

@@ -1,0 +1,8 @@
+1	a pending add carries the countdown window	go:internal/daemon:TestCaseApprovalFrames
+2	aws identity is copied and STS is not minted yet	go:internal/daemon:TestCaseApprovalFrames
+3	the frame keeps the session label and drops the pid	go:internal/daemon:TestCaseApprovalFrames
+4	a request with no aws omits the identity and still carries the window	go:internal/daemon:TestCaseApprovalFrames
+5	a request with no timeout omits timeoutMs	go:internal/daemon:TestCaseApprovalFrames
+6	a pane that connects later sees the same window and an unminted STS	go:internal/daemon:TestCaseApprovalFrames
+7	replay of a request with no aws still has no identity	go:internal/daemon:TestCaseApprovalFrames
+8	replay of an open-ended request still omits timeoutMs	go:internal/daemon:TestCaseApprovalFrames

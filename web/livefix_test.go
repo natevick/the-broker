@@ -224,18 +224,41 @@ func TestQuickApproveCountsEveryCoveredField(t *testing.T) {
 	if why := quickRefusal(plain()); why != "" {
 		t.Fatal(why)
 	}
-	long := strings.Repeat("a", quickCommandLimit)
+	long := strings.Repeat("a", 4000)
+	tooLong := strings.Repeat("a", quickCommandLimit)
 	for name, set := range map[string]func(*event, string){
 		"cwd": func(e *event, v string) { e.Cwd = v }, "aws profile": func(e *event, v string) { e.AWS.Profile = v },
 		"aws account": func(e *event, v string) { e.AWS.AccountID = v }, "aws role": func(e *event, v string) { e.AWS.RoleName = v },
 		"argv": func(e *event, v string) { e.Argv = []string{v} },
+		"profile": func(e *event, v string) { e.Profile = v }, "credential": func(e *event, v string) { e.Credentials = []string{v} },
+		"details": func(e *event, v string) { e.Details = v },
 	} {
-		for _, bad := range []string{long, "a\u202eb", "a\x7fb"} {
+		bads := []string{"a\u202eb", "a\x7fb", tooLong}
+		if name != "details" {
+			bads = append(bads, "a\nb")
+		}
+		for _, bad := range bads {
 			e := plain()
 			set(&e, bad)
 			if quickRefusal(e) == "" {
 				t.Errorf("%s: accepted %.10q", name, bad)
 			}
+		}
+		e := plain()
+		set(&e, long)
+		if why := quickRefusal(e); why != "" {
+			t.Errorf("%s: refused a long value: %s", name, why)
+		}
+	}
+	e := plain()
+	e.Details = "first line\n\nthird line\n"
+	if why := quickRefusal(e); why != "" {
+		t.Errorf("multi-line details refused: %s", why)
+	}
+	for _, bad := range []string{"a\r\nb", "a\n\u202eb", "a\n\x1b[2Jb"} {
+		e.Details = bad
+		if quickRefusal(e) == "" {
+			t.Errorf("details: accepted %q", bad)
 		}
 	}
 }

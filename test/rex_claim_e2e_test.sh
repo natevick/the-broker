@@ -7,6 +7,8 @@ mkdir -p "$CACHE"
 ROOT=$(mktemp -d "$CACHE/rexclaim.XXXXXX")
 ROOT=$(cd "$ROOT" && pwd -P)
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 trap 'killgrp "${BROKER_PID:-}" "${PANE_PID:-}"; wait 2>/dev/null; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
@@ -53,7 +55,7 @@ PY
 PATH="$ROOT/bin:$PATH" TMPDIR="$ROOT/tmp" BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" AUDIT_PATH="$ROOT/run/audit.jsonl" \
   QUEUE_PATH="$ROOT/run/queue.jsonl" ASKS_PATH="$ROOT/run/asks.jsonl" GRANTS_PATH="$ROOT/broker/grants.json" \
   APPROVE_SOCKET="$ROOT/run/approve.sock" BROKER_ENV_FILE="$ROOT/none.env" APPROVAL_TIMEOUT_MS=8000 \
-  setsid node_modules/.bin/tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+  setsid "${BROKER_CMD[@]}" > "$ROOT/broker.log" 2>&1 &
 BROKER_PID=$!
 for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ -S "$ROOT/run/approve.sock" ] && break; sleep 0.25; done
 if [ ! -S "$SOCK" ]; then echo "FAIL: broker never opened its socket"; cat "$ROOT/broker.log"; exit 2; fi

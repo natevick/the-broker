@@ -1,0 +1,8 @@
+1	the Go writer ran every event	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+2	both writers produced the same number of lines	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+3	the audit files are byte-identical	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+4	every event kind produced a line	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+5	every family in the script is exercised	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+6	the lines carry the ambient session on exec lines and not on grant or mode lines	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+7	no raw C1, line separator or format character reaches the file	go:internal/audit:TestGoldenLinesMatchTheTypeScriptWriter
+8	every audit.log call site in src has a family here (add one when this count moves)	go:internal/audit:TestEveryGoAuditCallSiteHasAFamily

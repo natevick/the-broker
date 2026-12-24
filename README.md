@@ -14,7 +14,8 @@ supports two: [herdr](https://herdr.dev) and rex. Pick one per host; see
 
 To start a fork: copy `policy.example.yaml` to `policy.yaml` and
 `config/site.example.json` to `config/site.json`, then edit both for your
-profiles and tools.
+profiles and tools. `name` and `icon` in the site config are what the approval
+pane and the web app call themselves ([docs/tui.md](docs/tui.md#name)).
 
 ## Why
 
@@ -39,12 +40,15 @@ agent: broker-run --profile work --cred GH_TOKEN -- gh pr create …
   → POST /exec on /run/the-broker/exec.sock   (argv, never a shell string)
   → boundary guard: refuse paths touching the broker's own dir, .ssh, .env, …
   → policy.yaml: allow (run) / ask (approve first) / deny
-  → op run --env-file=<op:// refs> resolves the secrets IN MEMORY
+  → op run --no-masking resolves the op:// refs once; the broker holds the values in memory
   → sudo -n --preserve-env=GH_TOKEN -u agentrun -- gh pr create …
 ```
 
 Secrets reach the command through the **environment**, never argv (argv is world
-readable in `/proc`). The broker never writes a resolved secret to disk.
+readable in `/proc`). The broker never writes a resolved secret to disk. It holds resolved values
+in its own memory for `OP_SECRET_HOLD_TTL_MS` (default 10 minutes), keyed by service-account token
+and reference and cleared on lockdown, and masks them in command output itself. OTP references and
+`OP_SECRET_HOLD_TTL_MS=0` keep one `op run` per command, with op's own masking.
 
 ## Multiplexers: herdr or rex
 
@@ -74,18 +78,14 @@ simultaneously and the first answer wins:
 - **broker-web** (`web/`, a PWA over the tailnet) — the same approvals on a phone
   or desktop, with Web Push. It holds `approve.sock` open like the TUI does.
 - **Terminal pane** (`bin/broker-approve`, a Go/Bubble Tea TUI) — runs as
-  `operator` against a `0600` socket, in a cmux Dock panel. A fixed-height
+  `operator` against a `0600` socket. A fixed-height
   frame with numbered tabs (Approvals, Sessions, Grants, Activity, Mode): a list
   of pending requests beside a detail pane with the full quoted command, the
   claimed session and workspace, creds, AWS identity and a draining countdown
-  (`docs/tui.md`). It reveals and focuses itself on a new request, and when the queue
-  drains it hides the sidebar and hands the keyboard back. It does not put the
-  sidebar back — a Dock surface is exempt from cmux's keyboard-focus gate, so
-  revealing it re-steals the keyboard unconditionally. `CMUX_FOCUS=0` disables
-  the whole thing; the terminal bell is the attention channel that always works. Inside a
+  (`docs/tui.md`). The terminal bell rings for each new request. Inside a
   herdr pane (`HERDR_ENV`, `HERDR_PANE_ID` and `HERDR_BIN_PATH` all set) or a
-  rex block (`REX_BLOCK` set, `HERDR_ENV` not) it skips the focus grab and
-  instead reports the pane as `blocked` while requests wait and `idle` once the
+  rex block (`REX_BLOCK` set, `HERDR_ENV` not) it
+  reports the pane as `blocked` while requests wait and `idle` once the
   queue drains, with the pending count, repo and profile (never the command) as
   the message. Under rex it also brings its pane forward in Rex.app on a Mac and hands it
   back after the decision (`docs/tui.md`, "Taking the screen").
@@ -110,17 +110,20 @@ credentials the agent holds — that would let it approve its own requests.
 ## Layout
 
 ```
-src/            broker daemon (TypeScript, run with tsx)
-  index.ts        HTTP-over-unix-socket API, approval race, policy-write path
-  policy.ts       argv-aware allow/ask rules, joined-string deny globs, canary linter
-  readclass.ts    which asks are determinable reads and run unprompted (docs/auto-approve-reads.md)
-  hostexec.ts     op run → sudo → agentrun, argv-direct (no shell)
-  isolation.ts    the home/config environment a credentialed run gets (docs/isolation.md)
-  paneapproval.ts 0600 socket serving the terminal approval pane
-  approval.ts     approval request and result types, the Allow Always preview
-  alerts.ts       the alert store behind /notify and the in-memory AWS device codes
-  writeguard.ts   boundary paths that are refused even with approval
-  sudo.ts         root-request shape checks and the always-ask gate
+cmd/the-broker/ the daemon's main program (Go)
+internal/       its packages, each with a README where the rules are not obvious
+  daemon          HTTP over the unix sockets, approval race, write path, approval socket
+  policy          argv-aware allow/ask rules, joined-string deny globs, canary linter
+  readclass       which asks are determinable reads and run unprompted (docs/auto-approve-reads.md)
+  hostexec, op    held secrets (or op run) → sudo → the runner, argv-direct (no shell)
+  isolation       the home/config environment a credentialed run gets (docs/isolation.md)
+  approval        approval request and result types, the Allow Always preview
+  grants, queue, asks, alerts   the stores
+  aws, gcp        short-lived cloud credentials (docs/aws.md, docs/gcp.md)
+  session         which agent session a request came from
+  writeguard      boundary paths that are refused even with approval
+  sudo            root-request shape checks and the always-ask gate
+  platform        what differs between Linux and macOS
 tui/            Go source for the approval TUI
 client/         agent side, installed to ~/.local/bin
   broker-run      the only way the agent runs anything credentialed
@@ -170,8 +173,8 @@ spaces, and `*` inside is a literal star, not a wildcard. `\"` and `\\` are the
 only escapes. An unterminated quote, an unknown escape, text glued after the
 closing quote, or a quote inside an unquoted token fails lint. Deny rules refuse
 quotes: they glob the joined command, so a quote would be a literal character
-that never matches the token it was written for. `parsePattern()` in
-`src/policy.ts` is the one tokenizer for lint, matching, the canary probe and
+that never matches the token it was written for. `ParsePattern` in
+`internal/policy` is the one tokenizer for lint, matching, the canary probe and
 grants.
 
 Allow Always writes `<argv0> <subcommand> **` only for an allowlisted
@@ -311,23 +314,68 @@ agent wrote is approving that file's contents as root code.
 no approval. Each addition is a reviewed change to `deploy/sudoers.d/` plus a
 re-run of the installer.
 
+**Brokered commands** — `/etc/sudoers.d/broker-exec`: the operator may run
+`broker-umask-exec` as the runner. Classic `sudo`, on macOS too, writes the value
+of every credential it passes on to the system log, so its log is off for this
+one program; the broker's audit log records each command. `sudo-rs` logs no
+values, and the installer leaves the setting out there. If brokered commands ran
+under classic `sudo` before this rule was installed, treat those credentials as
+logged and rotate them.
+
+**GCP token handoff** — `/etc/sudoers.d/broker-runner`: the operator may run the
+few programs in [docs/gcp.md](docs/gcp.md#handoff) as the runner.
+
+**Rex on macOS** — `/etc/sudoers.d/broker-rex`, only with `--rex-user`: the
+operator may list and show that person's rex terminals, and nothing else. See
+[docs/macos-port.md](docs/macos-port.md#rex).
+
+**macOS** — `install-root-access.sh` takes `BROKER_USER`, `BROKER_RUNNER_USER`
+and `BROKER_AGENT_USER` (default `operator`, `agentrun`, `agent`), and skips the
+pre-approved systemd restart. The wrapper compares protected paths by file
+identity and ignores case there, because one file has many spellings on macOS.
+
+## Install the daemon
+
+The daemon is one static Go binary, from `cmd/` and `internal/`. Build it as
+yourself, then run one installer as root. Both installers first check that the
+new binary loads the installed policy and that it passes lint, and change nothing
+if it does not ([docs/cutover.md](docs/cutover.md)).
+
+```bash
+tools/build-go.sh
+
+sudo bash deploy/install-daemon.sh                       # Linux: installs it and restarts the broker unit
+sudo bash deploy/install-daemon.sh --rollback            # back to the binary and unit it replaced
+
+bash deploy/macos/install.sh --agent AGENT --dry-run     # macOS: print every step first
+sudo bash deploy/macos/install.sh --agent AGENT
+sudo bash deploy/macos/install.sh --agent AGENT --with-gcloud   # also a root-owned gcloud, updated every night
+sudo bash deploy/macos/install.sh --uninstall
+```
+
+What the macOS installer creates, how to approve and how to remove it are in
+[docs/macos-port.md](docs/macos-port.md#deploy-on-macos). `AGENT` is the
+existing, non-admin user the agent runs as.
+
 ## Development
 
 ```bash
-npm install
-npx tsc --noEmit                                    # typecheck
+go vet ./... && go test ./...                       # the daemon
+test/run_all.sh                                     # the whole suite (LINUX_ONLY=1 steps run on Linux only)
+test/diff/run.sh                                    # the daemon's answers against the recorded ones (test/diff/README.md)
+test/diff/run.sh --accept                           # after an edit to a policy file: list and save the answers that moved
+go run ./cmd/the-broker policy-check policy.example.yaml config/site.example.json   # does this policy load and pass lint
 (cd tui && CGO_ENABLED=0 go build -ldflags="-s -w" -o ../bin/broker-approve .)
 (cd web && go vet ./... && go test ./... && go build -buildvcs=false -o ../bin/broker-web .)   # web app, see docs/web-setup.md
 node --test web/jstest/lib.test.mjs                 # web frontend helpers
 ./test/install_broker_rex_test.sh                   # rex adapter installer, docs/rex.md
 ```
 
-Deploy = copy changed files into the broker user's checkout and
-`sudo systemctl restart the-broker`.
+Deploy = build and run the installer again.
 
 ## Not committed
 
-`.env` (SA tokens, bot token), `run/` (audit log, queue, sockets), the built
+`.env` (SA tokens), `run/` (audit log, queue, sockets), the built
 binary. See `.env.example` for the shape of the config.
 
 ## License

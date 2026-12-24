@@ -1,0 +1,10 @@
+1	intake refuses 123	go:internal/sudo:TestExecIntakeError
+2	intake refuses null	go:internal/sudo:TestExecIntakeError
+3	intake refuses true	go:internal/sudo:TestCaseIntakeRefusesABooleanOrObjectReason
+4	intake refuses {"a":1}	go:internal/sudo:TestCaseIntakeRefusesABooleanOrObjectReason
+5	intake refuses ["because"]	go:internal/sudo:TestExecIntakeError
+6	intake allows a missing reason	go:internal/sudo:TestExecIntakeError
+7	intake allows a string reason	go:internal/sudo:TestExecIntakeError
+8	sudo still refuses a non-string reason	go:internal/sudo:TestRequestErrorRefusesWhatARootRequestMayNotCarry
+9	a numeric reason is omitted from the audit line	go:internal/audit:TestANonStringReasonIsDroppedAndAStringReasonKept
+10	a string reason is still written	go:internal/audit:TestEntryKeyOrderIsTheCallSitesLiteralOrder

@@ -153,9 +153,12 @@ class Flow(unittest.TestCase):
         os.chmod(path, 0o755)
         held = open(path, "r+b")
         self.addCleanup(held.close)
-        with self.assertRaises(tu.UpdateError):
+        if sys.platform == "darwin":
             self.run_tool()
-        self.run_tool(pin=(1, 2, 0))
+        else:
+            with self.assertRaises(tu.UpdateError, msg="PLATFORM: needs Linux ETXTBSY, a file held open for writing can still be executed here"):
+                self.run_tool()
+            self.run_tool(pin=(1, 2, 0))
         with open(path, "rb") as handle:
             self.assertEqual(handle.read(), self.good)
         held.seek(0, 2)

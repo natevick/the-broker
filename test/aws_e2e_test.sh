@@ -7,7 +7,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(mktemp -d)
 . test/fixtures/host_isolation.sh
-trap 'killgrp "${BROKER_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
+. test/fixtures/broker_impl.sh
+. test/fixtures/sso_portal.sh
+broker_cmd || exit 2
+trap 'killgrp "${BROKER_PID:-}" "${PORTAL_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
 mkdir -p "$ROOT/broker" "$ROOT/run" "$ROOT/aws/sso/cache"
 CALLS="$ROOT/aws-calls.log"
@@ -26,6 +29,8 @@ exp=\$(( ( \$(date +%s) + 3600 ) * 1000 ))
 printf '{"roleCredentials":{"accessKeyId":"AKIA-TESTKEY-%s","secretAccessKey":"S","sessionToken":"T","expiration":%s}}\n' "\$role" "\$exp"
 EOF
 chmod +x "$ROOT/aws-bin"
+
+start_sso_portal "$ROOT" aws-calls.log || exit 2
 
 cat > "$ROOT/aws/config" <<'EOF'
 [sso-session ops]
@@ -62,10 +67,10 @@ PY
 cat > "$ROOT/broker/policy.yaml" <<'EOF'
 default: ask
 rules:
-  - match: "aws sts get-caller-identity*"
+  - match: "aws sts get-caller-identity **"
     action: allow
     creds: [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN]
-  - match: "aws configure list*"
+  - match: "aws configure list **"
     action: allow
 aws_profiles:
   corp-prd-ro: allow
@@ -77,7 +82,8 @@ BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" AUDIT_PATH="$ROOT/r
   QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$ROOT/run/approve.sock" \
   BROKER_ENV_FILE="$ROOT/none.env" AWS_HOME="$ROOT/aws" AWS_CONFIG_FILE="$ROOT/aws/config" \
   AWS_SSO_CACHE_DIR="$ROOT/aws/sso/cache" AWS_BIN="$ROOT/aws-bin" \
-  setsid npx tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+  AWS_SSO_PORTAL_URL="$PORTAL_URL" \
+  setsid "${BROKER_CMD[@]}" > "$ROOT/broker.log" 2>&1 &
 BROKER_PID=$!
 # shellcheck disable=SC2016
 setsid bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done; kill -KILL -- "-$2" 2>/dev/null' _ "$$" "$BROKER_PID" >/dev/null 2>&1 &

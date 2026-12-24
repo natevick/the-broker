@@ -64,6 +64,9 @@ def main():
             model = json.load(handle)
         shapes = model['shapes']
         by_cli = {cli_name(name): definition for name, definition in model['operations'].items()}
+        params = {}
+        for command, name in index.execute('select command, argname from param_table where parent = ?', ('aws.' + service,)):
+            params.setdefault(command, []).append(name)
         outfile = {row[0] for row in index.execute("select command from param_table where parent = ? and argname = 'outfile'", ('aws.' + service,))}
         for op in commands:
             definition = by_cli.get(op)
@@ -74,6 +77,7 @@ def main():
                 'custom': definition is None,
                 'streaming': bool(output) and streams_blob(shapes, output),
                 'outfile': op in outfile,
+                'params': sorted(params.get(op, [])),
                 'sensitive': output_hits(shapes, output) if output and READ_OP.match(op) else [],
             }))
 

@@ -1,0 +1,16 @@
+1	activity.subscribe replies ok and writes nothing	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+2	activity.subscribe replays the audit line byte for byte	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+3	a new audit line is streamed unchanged	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+4	a client that did not subscribe gets no activity frames	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+5	activity.clear is refused and the file is unchanged	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+6	activity.subscribe ignores a client-supplied line	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+7	mode.subscribe reports normal	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+8	bypass without a duration is refused	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+9	indefinite bypass is refused	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+10	an unknown mode is refused	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+11	bypass 15m is finite and about fifteen minutes	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+12	subscribers are told about the mode change	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+13	a client that did not subscribe gets no mode frames	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+14	lockdown is one set and runs the lockdown hook	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+15	normal reverts lockdown	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket
+16	a mode change is audited and that line was streamed	go:internal/daemon:TestCaseActivityAndModeOverTheApprovalSocket

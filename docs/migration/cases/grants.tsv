@@ -1,0 +1,114 @@
+1	D1: create without a duration field defaults to 15 minutes	go:internal/grants:TestCaseGrantDurations
+2	D2: the default is 15 minutes for an AWS profile too	go:internal/grants:TestCaseGrantDurations
+3	D3: the presets resolve to 1h, 8h and indefinite	go:internal/grants:TestCaseGrantDurations
+4	D4: until-midnight is the next broker-local midnight	go:internal/grants:TestCaseGrantDurations
+5	D5: custom milliseconds are accepted with no cap	go:internal/grants:TestCaseGrantDurations
+6	D6: nonsense durations are refused	go:internal/grants:TestCaseGrantDurations
+7	D7: an indefinite grant is stored with a null expiry	go:internal/grants:TestTheFileIsPrettyPrintedWithTwoSpacesInVersionedFormatAtMode0600
+8	G5: a direct grant stores the canonical 1Password profile and matches it	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+9	G5: hyphens in a profile name become underscores	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+10	U2: an autonomous request skips a credential grant and a watched one does not	go:internal/grants:TestACredentialedGrantIsSkippedForAutonomousRequests
+11	U2: an autonomous request skips an AWS grant	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+12	U2: an autonomous request still uses a credential-free grant	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+13	U2: the helper flags cred and aws grants only when autonomous	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+14	U3: a direct AWS grant stores the resolved account and role, not the client's	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+15	U3: an AWS grant without an account and role is dropped on load	go:internal/grants:TestCaseGrantProfilesAutonomyAndAws
+16	a grant pattern the submodule canary matches is refused	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+17	editing a grant onto a submodule canary is refused and the grant stays	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+18	U5: a grants file that is not mode 0600 is refused	go:internal/grants:TestAFileThatIsNotMode0600IsRefused
+19	U5: mode 0600 owned by the broker uid is loaded	go:internal/grants:TestCaseGrantFilesOnLoad
+20	U5: sound() drops a grant that textError rejects	go:internal/grants:TestCaseGrantFilesOnLoad
+21	U6: a grant.create body and a grant* key are grant writes; an exec body is not	go:internal/grants:TestCaseGrantExecSocketBlock
+22	U6: exec.sock refuses grant writes with the approval-socket error	go:internal/grants:TestCaseGrantExecSocketBlock
+23	U6: exec.sock refuses mode.* and activity.* even with a command	go:internal/grants:TestCaseGrantExecSocketBlock
+24	U6: a plain exec and a type without the dot are not an exec-socket block	go:internal/grants:TestCaseGrantExecSocketBlock
+25	M1: grants.json is mode 0600	go:internal/grants:TestTheFileIsPrettyPrintedWithTwoSpacesInVersionedFormatAtMode0600
+26	M2: the atomic write leaves no temp file behind	go:internal/grants:TestCaseGrantLifecycle
+27	T8: a grant matches in its exact creation context, creds in any order	go:internal/grants:TestCaseGrantLifecycle
+28	T8: a grant doesn't match under a different 1P profile	go:internal/grants:TestCaseGrantLifecycle
+29	T8: a grant doesn't match under a different AWS profile	go:internal/grants:TestCaseGrantLifecycle
+30	T8: a grant doesn't match under a different creds set (subset, superset, none)	go:internal/grants:TestCaseGrantLifecycle
+31	T8: a grant doesn't match a different command	go:internal/grants:TestCaseGrantLifecycle
+32	L1: ["A\nB"] is not the same cred set as ["A","B"]	go:internal/grants:TestCaseGrantLifecycle
+33	L1: a cred name that is not an identifier is rejected	go:internal/grants:TestCaseGrantLifecycle
+34	T4: create refuses the canary-opening pattern 'bash *'	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+35	T4: create refuses the canary-opening pattern '*'	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+36	T4: create refuses the canary-opening pattern 'sudo *'	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+37	T4: create refuses the canary-opening pattern 'curl *'	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+38	T4: create refuses the canary-opening pattern 'rm -rf *'	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+39	T4: edit refuses a canary-opening pattern and leaves the grant unchanged	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+40	T4: a clean edit changes match and note only, never the context	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+41	** is rejected unless it is the last token	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+42	edit rejects a mid-pattern ** and leaves the grant	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+43	C1: root is refused on create	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+44	C2: wildcard creds, a profile without creds, and an unlisted AWS profile are refused	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+45	C3: extend needs an explicit duration and counts from now	go:internal/grants:TestCaseGrantRefusedPatternsAndEdits
+46	C4: use counts	go:internal/grants:TestUseCountsAndRecordsTheRequestThatUsedTheGrant
+47	T6: grants survive a broker restart (reload from file)	go:internal/grants:TestCaseGrantLifecycle
+48	T6: uses and expiry survive the restart	go:internal/grants:TestCaseGrantLifecycle
+49	T5: an expired grant stops matching	go:internal/grants:TestAGrantNeverOutlivesItsExpiry
+50	T5: an expired grant is pruned from the file and audited as expired	go:internal/grants:TestAGrantNeverOutlivesItsExpiry
+51	T5: expired grants are pruned on load	go:internal/grants:TestAnExpiredGrantInTheFileIsDroppedOnLoad
+52	C5: revoke removes the grant	go:internal/grants:TestARevokedGrantIsGoneAndItsIdIsTombstoned
+53	C6: every operation was audited	go:internal/grants:TestCaseGrantLifecycle
+54	C7: a hand-edited canary grant is dropped on load	go:internal/grants:TestCaseGrantFilesOnLoad
+55	sound() drops a grant whose ** is not last	go:internal/grants:TestCaseGrantFilesOnLoad
+56	L1: sound() drops a grant whose cred name is not an identifier	go:internal/grants:TestCaseGrantFilesOnLoad
+57	C8: a corrupt file is quarantined and the store starts empty	go:internal/grants:TestACorruptFileIsQuarantinedAndTheStoreStartsEmpty
+58	C9: a failed write refuses the create and changes nothing	go:internal/grants:TestCaseGrantFilesOnLoad
+59	M1: revoke with an unwritable dir leaves find() empty	go:internal/grants:TestCaseGrantFailedWrites
+60	M1: a failed save is not reported as not-found	go:internal/grants:TestCaseGrantFailedWrites
+61	M1: a second revoke of the same id is not-found, and disk still has both	go:internal/grants:TestCaseGrantFailedWrites
+62	M1: the revoke is audited even when the write failed	go:internal/grants:TestCaseGrantFailedWrites
+63	M1: the next prune retries the write and records tombstones	go:internal/grants:TestCaseGrantFailedWrites
+64	M1: a tombstoned id cannot come back from disk	go:internal/grants:TestCaseGrantFailedWrites
+65	U1: a failed expiry save still drops the grant from memory	go:internal/grants:TestCaseGrantFailedWrites
+66	U1: the expired grant is still on disk after the failed save	go:internal/grants:TestCaseGrantFailedWrites
+67	U1: the next prune retries the expiry write	go:internal/grants:TestCaseGrantFailedWrites
+68	L3: a failed use save still increments memory and emits the use event	go:internal/grants:TestCaseGrantFailedWrites
+69	L3: the next prune persists the use count	go:internal/grants:TestCaseGrantFailedWrites
+70	W1: grants.json is a boundary file anywhere, like policy.yaml	go:internal/writeguard:TestBoundarySegmentsAndBasenames
+71	W2: the write guard refuses grants.json even with an allow root	go:internal/writeguard:TestWritesOutsideAllowRootsAreRefused
+72	P0: the approval socket is mode 0600	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+73	P1: grant.subscribe replies with the current grants	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+74	P2: grant.create over the approval socket returns the grant	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+75	P3: a subscribed client is told about the change	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+76	P4: a client that never subscribed receives no grant traffic	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+77	P5: edit, extend, list and revoke work over the socket	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+78	P6: an unknown grant operation is refused	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+79	L4: match '?' does not throw and matches only itself	go:internal/grants:TestCaseGrantQuestionMarkIsLiteral
+80	L4: '?' in a URL is literal	go:internal/grants:TestCaseGrantQuestionMarkIsLiteral
+81	L4: '1?3' does not match '3'	go:internal/grants:TestCaseGrantQuestionMarkIsLiteral
+82	L4: inside a * token, ? is literal	go:internal/grants:TestCaseGrantQuestionMarkIsLiteral
+83	L4: creating a '?' grant over the socket replies instead of killing the broker	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+84	T3: root can't be granted: creating from a root request is refused and the request stays pending	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+85	P7: a pattern that doesn't cover the pending request is refused	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+86	P8: creating from a pending request approves it	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+87	P9: the grant takes its context from the pending request, never the client	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+88	L3: creating from a pending request counts that run	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+89	P10: the executed request can learn which grant approved it	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+90	P11: creating from an already-settled request is refused	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+91	P12: the existing decision protocol is unchanged	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+92	U3: a grant from a pending request keeps the account and role the human saw	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+93	pending bare star is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+94	pending double star is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+95	pending branch glob is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+96	pending star path is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+97	pending format star is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+98	pending rm star is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+99	pending space in a token is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+100	pending empty token is not stored as a pattern	go:internal/grants:TestCaseGrantFromPendingArgv
+101	a match pre-filled with the joined argv is the same refusal when a token contains *	go:internal/grants:TestCaseGrantFromPendingArgv
+102	a pre-fill differing only in whitespace is refused: "git push origin  *"	go:internal/grants:TestCaseGrantFromPendingArgv
+103	a pre-fill differing only in whitespace is refused: "git push origin * "	go:internal/grants:TestCaseGrantFromPendingArgv
+104	a pre-fill differing only in whitespace is refused: " git push origin *"	go:internal/grants:TestCaseGrantFromPendingArgv
+105	a pre-fill differing only in whitespace is refused: "git\tpush origin *"	go:internal/grants:TestCaseGrantFromPendingArgv
+106	a clean pending argv becomes an exact grant	go:internal/grants:TestCaseGrantFromPendingArgv
+107	an explicit pattern that is not the joined argv is stored and matches only what it says	go:internal/grants:TestCaseGrantFromPendingArgv
+108	a grant from a pending request stores the exact argv with nothing escaped	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+109	that literal ? matches only the same token	go:internal/daemon:TestCaseGrantsOverTheApprovalSocket
+110	cap: extra revokes keep the newest tombstones and drop the oldest	go:internal/grants:TestCaseGrantTombstoneCap
+111	cap: an id still inside the cap cannot be written back	go:internal/grants:TestCaseGrantTombstoneCap
+112	cap: an id trimmed past the cap can be written back	go:internal/grants:TestCaseGrantTombstoneCap
+113	cap: a tombstone whose grant is still on disk is kept and the grant is dropped	go:internal/grants:TestCaseGrantTombstoneCap
+114	cap: a revoke that has not been persisted is kept past the cap	go:internal/grants:TestCaseGrantTombstoneCap

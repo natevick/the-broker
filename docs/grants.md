@@ -113,16 +113,16 @@ Claude Code CLI process, read from the kernel. Every agent session runs as the
 unix user `agent`, so a claimed `CLAUDE_CODE_SESSION_ID`, an environment
 variable, or a key file is only a label.
 
-On each `exec.sock` request the broker reads `/proc/uptime` before the body.
-It reads the connecting pid, uid, and gid with `SO_PEERCRED` only when that
-identity can change the outcome: a session grant could turn an ask into a
-run, or an approval will show the session (sudo, a file write, a policy
-write, or an AWS login). Anything else stays unverified, and the claimed id
-is not its label. Node has no API for the credentials, so it passes the
-request socket to a short `/usr/bin/python3 -I` helper. The path is absolute
-so the broker does not search `PATH`. The uid must be `agent`'s, or a uid listed in
+When it accepts a connection on `exec.sock`, the broker notes the time and
+asks the kernel for the pid and uid of the process that connected
+(`SO_PEERCRED` on Linux, `LOCAL_PEERPID` and `LOCAL_PEERCRED` on macOS). It
+works out the session only when that can change the outcome: a session grant
+could turn an ask into a run, or an approval will show the session (sudo, a
+file write, a policy write, or an AWS or gcloud login). Anything else stays
+unverified, and the claimed id is not its label. The uid must be the agent's
+(`agent` on the original host), or a uid listed in
 `BROKER_CALLER_UIDS` when that variable is set. A malformed or empty override
-matches nobody. It then reads `/proc/<pid>/stat` twice and keeps the pid
+matches nobody. It then reads the process twice and keeps the pid
 only when both reads show the same start time, so a reused pid does not
 inherit the previous process. It walks parent pids, at most 32 steps, to the
 nearest session root, including the connecting process itself. A session root
@@ -132,18 +132,24 @@ or the versioned Claude binary: an argv0 or exe path under
 `2.1.296`. Nearest wins. `claude remote-control` is one process; each child
 running `…/claude/versions/2.1.296` with its own `--session-id` is a separate
 session. A grant for one of those children does not match the others.
-`/proc/<pid>/exe` is often unreadable across uids, so the walk uses `comm`
-and `cmdline`, and exe when the kernel allows the read. The identity is that
-pid plus field 22 of its `stat` (the process start time). The walk stops at
-pid 1, a cycle, or depth 32. When the request arrives, before the body is
-read, the broker reads `/proc/uptime` and turns the first field into ticks
-at 100 Hz (`USER_HZ`). That count is kept if the peer check runs later in
-the same request. The connecting process and the session root must both
-have a start time at or before that count. A process that starts later does
-not belong to this request. An uptime file that cannot be read leaves the
-request unverified, and a later read is not used in its place. Any failure
+The path of the program is often unreadable across uids, so the walk uses the
+name and the arguments, and the path when the kernel allows the read. The
+identity is that pid plus the start time of the process. The walk stops at
+pid 1, a cycle, or depth 32. The connecting process and the session root must
+both have started before the connection was accepted. A process that started
+later does not belong to it, also when a later request uses the same
+connection. If the time cannot be read the request is unverified. Any failure
 leaves the request unverified. The command itself still runs through the
 same decision order.
+
+| | Linux | macOS |
+|---|---|---|
+| Process name, parent, start time | `/proc/<pid>/stat`, start time in ticks since boot | `sysctl kern.proc.pid`, start time in wall-clock microseconds |
+| Arguments | `/proc/<pid>/cmdline`, exact | `/bin/ps`, split at spaces |
+| Time of the connection | `/proc/uptime` | the wall clock; if it was set since, the request is unverified |
+
+Because `ps` does not show where an argument ends, a process on macOS with more
+than one `--session-id`, or more than one `--resume`, is unverified.
 
 Same-uid descendants of that process are that session. A process that sets
 its own `comm` or argv0 to `claude`, or its `comm` to a semver, is its own
@@ -158,7 +164,7 @@ descendant of session A's claude, so it is session A.
 (else `REX_BLOCK`, inside a rex terminal) to `herdrPane` on the exec body when
 those values are non-empty. The label
 The operator sees is not that claim. It is taken from the session root's own
-`/proc/<pid>/cmdline`: `--session-id <id>` when that value is a session id,
+arguments: `--session-id <id>` when that value is a session id,
 otherwise `--resume <id>` when that value is a session id. A `--resume` URL
 is not an id. When the root has neither, the label is `pid <n>` for that
 root. The claimed id is shown only as `claims <id>`, and the status is

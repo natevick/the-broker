@@ -60,6 +60,16 @@ func (p processInfo) label() string {
 	return ""
 }
 
+func paneCwd(child, foreground *processInfo) string {
+	if child == nil {
+		return ""
+	}
+	if child.Cwd == "" && foreground != nil {
+		return foreground.Cwd
+	}
+	return child.Cwd
+}
+
 func isShell(name string) bool { return slices.Contains(shellNames, name) }
 
 func normalizeApp(app string) string {

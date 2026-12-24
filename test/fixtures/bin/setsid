@@ -1,0 +1,34 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+no warnings "exec";
+use POSIX ();
+
+my $wait = 0;
+while (@ARGV && $ARGV[0] =~ /^-/) {
+    my $opt = shift @ARGV;
+    last if $opt eq '--';
+    if ($opt eq '-w' || $opt eq '--wait') { $wait = 1; next }
+    if ($opt eq '-c' || $opt eq '--ctty' || $opt eq '-f' || $opt eq '--fork') { next }
+    print STDERR "setsid: unsupported option $opt\n";
+    exit 2;
+}
+unless (@ARGV) {
+    print STDERR "usage: setsid [-w] program [arguments]\n";
+    exit 2;
+}
+
+if ($wait || getpgrp(0) == $$) {
+    my $pid = fork();
+    defined $pid or die "setsid: fork: $!\n";
+    if ($pid) {
+        exit 0 unless $wait;
+        waitpid($pid, 0);
+        exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);
+    }
+}
+POSIX::setsid() != -1 or die "setsid: $!\n";
+exec { $ARGV[0] } @ARGV or do {
+    print STDERR "setsid: failed to execute $ARGV[0]: $!\n";
+    exit($! == POSIX::ENOENT() ? 127 : 126);
+};

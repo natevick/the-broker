@@ -479,20 +479,20 @@ func TestAttachRestoresTheTerminalModeOnExit(t *testing.T) {
 	s := startRex(t)
 	b := startEchoProgram(t, s, "", "TERMIOS")
 	p := startAttach(t, s, b.Block, 100, 30)
-	before, err := unix.IoctlGetTermios(int(p.pty.Fd()), unix.TCGETS)
+	before, err := unix.IoctlGetTermios(int(p.pty.Fd()), termiosRequest)
 	if err != nil {
 		t.Fatal(err)
 	}
 	p.waitOutput("TERMIOS")
 	waitFor(t, 5*time.Second, "raw mode", func() bool {
-		t, err := unix.IoctlGetTermios(int(p.pty.Fd()), unix.TCGETS)
+		t, err := unix.IoctlGetTermios(int(p.pty.Fd()), termiosRequest)
 		return err == nil && t.Lflag&unix.ICANON == 0
 	})
 	p.send("Q")
 	p.waitOutput("rx:51")
 	p.send("exit\r")
 	p.waitExit(15 * time.Second)
-	after, err := unix.IoctlGetTermios(int(p.pty.Fd()), unix.TCGETS)
+	after, err := unix.IoctlGetTermios(int(p.pty.Fd()), termiosRequest)
 	if err != nil {
 		t.Fatal(err)
 	}

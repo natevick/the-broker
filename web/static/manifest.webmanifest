@@ -1,6 +1,6 @@
 {
-  "name": "agent",
-  "short_name": "agent",
+  "name": "__BROKER_TITLE__",
+  "short_name": "__BROKER_TITLE__",
   "description": "Approve and manage the agent's requests (the-broker)",
   "start_url": "/",
   "scope": "/",

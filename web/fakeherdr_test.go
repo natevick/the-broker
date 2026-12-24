@@ -29,6 +29,9 @@ func TestMain(m *testing.M) {
 	if os.Getenv(fakeHerdrEnv) != "" {
 		os.Exit(fakeHerdr(os.Args[1:]))
 	}
+	if resolved, err := filepath.EvalSymlinks(os.TempDir()); err == nil {
+		os.Setenv("TMPDIR", resolved)
+	}
 	os.Exit(m.Run())
 }
 
@@ -179,12 +182,12 @@ func fakeAttach(dir string, args []string) int {
 		signal.Ignore(syscall.SIGTERM, syscall.SIGHUP)
 	}
 	var t syscall.Termios
-	ioctlTermios(0, syscall.TCGETS, &t)
+	ioctlTermios(0, termiosGet, &t)
 	t.Lflag &^= syscall.ECHO | syscall.ICANON | syscall.ISIG | syscall.IEXTEN
 	t.Iflag &^= syscall.ICRNL | syscall.IXON | syscall.INLCR
 	t.Oflag &^= syscall.OPOST
 	t.Cc[syscall.VMIN], t.Cc[syscall.VTIME] = 1, 0
-	ioctlTermios(0, syscall.TCSETS, &t)
+	ioctlTermios(0, termiosSet, &t)
 
 	child := exec.Command(os.Args[0])
 	child.Env = []string{fakeHerdrEnv + "=1", "BW_FAKE_ROLE=sleep"}
@@ -290,15 +293,6 @@ func (d *fakeHerdrDir) waitAttaches(n int) []fakeAttachInfo {
 func (d *fakeHerdrDir) stdin(pid int) string {
 	raw, _ := os.ReadFile(filepath.Join(d.dir, "stdin."+strconv.Itoa(pid)))
 	return string(raw)
-}
-
-func processAlive(pid int) bool {
-	raw, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
-	if err != nil {
-		return false
-	}
-	end := strings.LastIndex(string(raw), ")")
-	return end > 0 && end+2 < len(raw) && raw[end+2] != 'Z'
 }
 
 func waitDead(t *testing.T, what string, pids ...int) {

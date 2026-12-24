@@ -23,6 +23,7 @@ func rexClient(t *testing.T) (model, string, func() []string) {
 	log := fakeRex(t, fakeApps)
 	m := newModel()
 	m.conn = c.conn
+	t.Cleanup(m.herdr.close)
 	return m, log, sent
 }
 

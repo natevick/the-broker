@@ -20,7 +20,7 @@ const (
 	deviceNonceHeader = "X-Broker-Nonce"
 	deviceSigHeader   = "X-Broker-Signature"
 
-	quickCommandLimit = 600
+	quickCommandLimit = 8192
 	deviceReasonLimit = 300
 	tailLines         = 40
 	tailLimit         = 4000
@@ -42,21 +42,25 @@ type DeviceRequestView struct {
 }
 
 // quickRefusal says why a request may not be approved with the quick key, or
-// "". Everything the approval covers has to be on the card, exactly.
+// "". Everything the approval covers has to be on the card, exactly. Assent's
+// card fetches the whole request and scrolls, so the limit is generous; it
+// stays because a very tall UILabel can render blank. Details keep their line
+// breaks on the card (cleanBlock), so a newline there is allowed. Anywhere
+// else a newline would be shown as a space (argv) or dropped (cleanLine), so
+// it refuses.
 func quickRefusal(e event) string {
 	switch {
 	case e.Root:
 		return "root request"
 	case len(e.Argv) == 0:
 		return "not a plain command"
-	case strings.Contains(e.Details, "\n"):
-		return "has details to review"
 	}
-	covered := append(slices.Clone(e.Argv), e.Details, e.Profile, e.Cwd)
+	covered := append(slices.Clone(e.Argv), e.Profile, e.Cwd)
 	covered = append(covered, e.Credentials...)
 	if e.AWS != nil {
 		covered = append(covered, e.AWS.Profile, e.AWS.AccountID, e.AWS.RoleName)
 	}
+	covered = append(covered, strings.Split(e.Details, "\n")...)
 	size := len(quoteArgv(e.Argv))
 	for i, text := range covered {
 		if !printableASCII(text) {

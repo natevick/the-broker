@@ -23,4 +23,4 @@ esac
 printf 'header = "Authorization: Bearer %s"\n' "$PERPLEXITY_API_KEY" \
   | curl -q -K - -sS --max-time 45 https://api.perplexity.ai/chat/completions \
     -H "Content-Type: application/json" \
-    --data "$1"
+    --data-raw "$1"

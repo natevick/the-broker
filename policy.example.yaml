@@ -1,6 +1,6 @@
 # policy.example.yaml — a starting policy: copy it to policy.yaml and edit
 # =============================================================================
-# ENGINE FACTS (src/policy.ts, src/index.ts, src/hostexec.ts):
+# ENGINE FACTS (internal/policy, internal/daemon, internal/hostexec):
 #   - EXECUTION is argv-direct (spawn, shell:false) — the command is NEVER a
 #     shell. So `;` `&&` `|` `$()` `` ` `` `>` in args are literal arguments,
 #     not operators. (No metacharacter-deny tier — it would block legit args
@@ -587,8 +587,6 @@ rules:
     action: deny
   - match: "aws *--profile*"
     action: deny
-  - match: "composio-api * *..*"
-    action: deny
   - match: "rwx logs **"
     action: deny
     argv: true
@@ -701,8 +699,7 @@ rules:
   - match: "aws *cloudfront get-distribution* **"
     action: ask
   # Credentials in the output: VPN pre-shared keys, bundle upload signatures,
-  # Verified Access and ALB OIDC client secrets. The --filters forms must ask
-  # here because `aws * describe-* --filters *` below would allow them.
+  # Verified Access and ALB OIDC client secrets.
   - match: "aws *ec2 describe-vpn-connections* --filters *"
     action: ask
   - match: "aws *ec2 describe-bundle-tasks* --filters *"
@@ -777,8 +774,6 @@ rules:
   - match: "aws s3 ls * --recursive"
     action: allow
     creds: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
-  - match: "aws s3api list-* **"
-    action: allow
 
   # ===========================================================================
   # Everything else asks: `default` is ask, so a command that misses every
@@ -793,3 +788,13 @@ rules:
 aws_profiles:
   example-ro: allow
   example-rw: ask
+
+gcp_profiles:
+  example-ro:
+    service_account: reader@example-project-1.iam.gserviceaccount.com
+    project: example-project-1
+    tier: allow
+  example-rw:
+    service_account: writer@example-project-1.iam.gserviceaccount.com
+    project: example-project-1
+    tier: ask

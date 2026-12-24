@@ -72,6 +72,24 @@ func TestUnknownCommandExitsTwo(t *testing.T) {
 	}
 }
 
+func TestAnEscapedSocketAddressIsDecodedAndAPathIsNot(t *testing.T) {
+	t.Setenv("BROKER_REX_SOCKET", "")
+	for address, want := range map[string]string{
+		"unix:///Users/a/Library/Application%20Support/rex/server.sock": "/Users/a/Library/Application Support/rex/server.sock",
+		"unix:///run/user/1000/rex/server.sock":                         "/run/user/1000/rex/server.sock",
+		"unix:///a/100%/server.sock":                                    "/a/100%/server.sock",
+	} {
+		t.Setenv("REX_SERVER", address)
+		if got := socketPath(); got != want {
+			t.Errorf("%s: %s", address, got)
+		}
+	}
+	t.Setenv("BROKER_REX_SOCKET", "/a/b%20c/server.sock")
+	if got := socketPath(); got != "/a/b%20c/server.sock" {
+		t.Errorf("a plain path was decoded: %s", got)
+	}
+}
+
 func TestSocketResolutionOrder(t *testing.T) {
 	t.Setenv("BROKER_REX_SOCKET", "/a/one.sock")
 	t.Setenv("REX_SERVER", "unix:///b/two.sock")

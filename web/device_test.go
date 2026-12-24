@@ -189,10 +189,10 @@ func TestOneKeyCannotServeTwoRoles(t *testing.T) {
 func TestDeviceKeysHaveOnlyTheirOwnPowers(t *testing.T) {
 	fx, d := deviceFixture(t)
 	root := map[string]any{"root": true}
-	long := map[string]any{"argv": []string{"echo", strings.Repeat("x", quickCommandLimit)}}
+	long := map[string]any{"argv": []string{"echo", strings.Repeat("x", 7000)}, "credentials": []string{"OP_SERVICE_ACCOUNT_TOKEN"}}
 	hidden := map[string]any{"argv": []string{"echo", "a\nrm -rf x"}}
 	bidi := map[string]any{"argv": []string{"echo", "a\u202eb"}}
-	details := map[string]any{"details": "2 bytes\n+ a line"}
+	details := map[string]any{"details": "2 bytes\n+ a line\n"}
 	write := map[string]any{"action": writeFilePrefix + "/tmp/x", "argv": []string{}}
 	cases := []struct {
 		name     string
@@ -207,19 +207,23 @@ func TestDeviceKeysHaveOnlyTheirOwnPowers(t *testing.T) {
 		{"quick approves with a one-line note", keyQuick, "approve", map[string]any{"details": "not with these credentials"}, 200},
 		{"quick denies root", keyQuick, "deny", root, 200},
 		{"quick cannot approve root", keyQuick, "approve", root, 403},
-		{"quick cannot approve a long command", keyQuick, "approve", long, 403},
+		{"quick approves a long command", keyQuick, "approve", long, 200},
 		{"quick cannot approve a multi-line command", keyQuick, "approve", hidden, 403},
 		{"quick cannot approve bidi text", keyQuick, "approve", bidi, 403},
 		{"quick cannot approve right-to-left letters", keyQuick, "approve", map[string]any{"argv": []string{"rsync", "\u05d0/1", "\u05d0/2"}}, 403},
 		{"quick cannot approve look-alikes", keyQuick, "approve", map[string]any{"argv": []string{"g\u0456t"}}, 403},
 		{"quick cannot approve a blank letter", keyQuick, "approve", map[string]any{"argv": []string{"a\u3164b"}}, 403},
 		{"quick cannot approve an odd note", keyQuick, "approve", map[string]any{"details": "x\u202ey"}, 403},
-		{"quick counts the note", keyQuick, "approve", map[string]any{"details": strings.Repeat("x", quickCommandLimit-10)}, 403},
-		{"quick counts credentials", keyQuick, "approve", map[string]any{"credentials": []string{strings.Repeat("X", quickCommandLimit)}}, 403},
-		{"quick counts the profile", keyQuick, "approve", map[string]any{"profile": strings.Repeat("x", quickCommandLimit)}, 403},
-		{"quick counts the AWS role", keyQuick, "approve", map[string]any{"aws": map[string]any{"profile": "p", "accountId": "1", "roleName": strings.Repeat("x", quickCommandLimit)}}, 403},
+		{"quick cannot approve a command past the limit", keyQuick, "approve", map[string]any{"argv": []string{"echo", strings.Repeat("x", quickCommandLimit)}}, 403},
+		{"quick approves a long note", keyQuick, "approve", map[string]any{"details": strings.Repeat("x", 4000)}, 200},
+		{"quick approves long credentials", keyQuick, "approve", map[string]any{"credentials": []string{strings.Repeat("X", 4000)}}, 200},
+		{"quick approves a long profile", keyQuick, "approve", map[string]any{"profile": strings.Repeat("x", 4000)}, 200},
+		{"quick approves a long AWS role", keyQuick, "approve", map[string]any{"aws": map[string]any{"profile": "p", "accountId": "1", "roleName": strings.Repeat("x", 4000)}}, 200},
+		{"quick cannot approve a carriage return in details", keyQuick, "approve", map[string]any{"details": "a\r\nb"}, 403},
+		{"quick cannot approve a tab in details", keyQuick, "approve", map[string]any{"details": "a\n\tb"}, 403},
+		{"quick cannot approve a newline in the directory", keyQuick, "approve", map[string]any{"cwd": "/a\n/b"}, 403},
 		{"quick approves with credentials", keyQuick, "approve", map[string]any{"credentials": []string{"GH_TOKEN"}}, 200},
-		{"quick cannot approve hidden details", keyQuick, "approve", details, 403},
+		{"quick approves multi-line details", keyQuick, "approve", details, 200},
 		{"quick cannot approve a write", keyQuick, "approve", write, 403},
 		{"full approves root", keyFull, "approve", root, 200},
 		{"full approves a long command", keyFull, "approve", long, 200},

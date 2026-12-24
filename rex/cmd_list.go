@@ -151,9 +151,7 @@ func runAgentList(ctx context.Context, args []string, io streams) error {
 			TabID: b.WindowID, WorkspaceID: b.SessionID,
 			TerminalTitle: cleanText(snap.Title), TerminalTitleStripped: stripTitleGlyph(snap.Title),
 		}
-		if snap.Child != nil {
-			row.Cwd = snap.Child.Cwd
-		}
+		row.Cwd = paneCwd(snap.Child, snap.Foreground)
 		if snap.Foreground != nil {
 			row.ForegroundCwd = snap.Foreground.Cwd
 		}

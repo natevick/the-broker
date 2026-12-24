@@ -1,25 +1,48 @@
 #!/usr/bin/env bash
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
-BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-[ -w "$BASE" ] || BASE=/tmp
+OS=$(uname -s)
+if [ "$OS" = Darwin ]; then
+  BASE=$(cd /tmp && pwd -P)
+else
+  BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+  [ -w "$BASE" ] || BASE=$(cd "${TMPDIR:-/tmp}" && pwd -P)
+fi
 ROOT=$(mktemp -d "$BASE/ae.XXXXXX")
+chmod 755 "$ROOT"
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 stop_broker() { killgrp "${BROKER_PID:-}"; BROKER_PID=""; }
 trap 'stop_broker; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
 mkdir -p "$ROOT/bin" "$ROOT/broker" "$ROOT/run"
+chmod 755 "$ROOT/run"
+[ "$OS" = Darwin ] && chgrp "$(id -g)" "$ROOT" "$ROOT/run"
 SOCK="$ROOT/run/exec.sock"
 APPROVE="$ROOT/run/approve.sock"
 AUDIT="$ROOT/run/audit.jsonl"
 ASKS="$ROOT/run/asks.jsonl"
 CLIENT="$PWD/client/broker-run"
-MYCG=$(sed -n 's/^0:://p' /proc/self/cgroup)
-PEERUNIT="ask-peer-e2e-$$"
-PEERCG="/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/$PEERUNIT.scope"
-if [ -z "$MYCG" ] || ! systemd-run --user --scope --quiet --unit="probe-$PEERUNIT" -- true >/dev/null 2>&1; then
-  echo "HARNESS DEFECT: needs a cgroup v2 host and systemd-run --user --scope"; exit 2
+PEERCLIENT=$CLIENT
+if [ "$OS" = Darwin ]; then
+  PEER=${BROKER_TEST_PEER_USER:-}
+  if [ -z "$PEER" ] || ! sudo -n -u "$PEER" true 2>/dev/null || [ "$(id -u "$PEER")" = "$(id -u)" ]; then
+    echo "SETUP: BROKER_TEST_PEER_USER must be a second local user reachable by sudo -n -u"; exit 2
+  fi
+  MYCG="/uid/$(id -u)"
+  PEERCG="/uid/$(id -u "$PEER")"
+  cp -R "$PWD/client" "$ROOT/peerclient"
+  chmod -R a+rX "$ROOT/peerclient"
+  PEERCLIENT=$ROOT/peerclient/broker-run
+else
+  MYCG=$(sed -n 's/^0:://p' /proc/self/cgroup)
+  PEERUNIT="ask-peer-e2e-$$"
+  PEERCG="/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/$PEERUNIT.scope"
+  if [ -z "$MYCG" ] || ! systemd-run --user --scope --quiet --unit="probe-$PEERUNIT" -- true >/dev/null 2>&1; then
+    echo "PLATFORM: needs a cgroup v2 host and systemd-run --user --scope"; exit 2
+  fi
 fi
 ID_RE='^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$'
 
@@ -102,11 +125,11 @@ start_broker() {
   BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" GRANTS_PATH="$ROOT/broker/grants.json" AUDIT_PATH="$AUDIT" \
     QUEUE_PATH="$ROOT/run/queue.jsonl" ASKS_PATH="$ASKS" ASK_TTL_MS="${1:-}" APPROVE_SOCKET="$APPROVE" BROKER_ENV_FILE="$ROOT/none.env" ASK_FILER_UNITS="${2:-$MYCG}" \
     PATH="$ROOT/bin:$PATH" BROKER_SUDO_WRAPPER="$PWD/host/broker-sudo-exec" APPROVAL_TIMEOUT_MS=8000 \
-    setsid npx tsx src/index.ts >> "$ROOT/broker.log" 2>&1 &
+    setsid "${BROKER_CMD[@]}" >> "$ROOT/broker.log" 2>&1 &
   BROKER_PID=$!
   # shellcheck disable=SC2016
   setsid bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done; kill -KILL -- "-$2" 2>/dev/null' _ "$$" "$BROKER_PID" >/dev/null 2>&1 &
-  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(stat -c %a "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
+  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(file_mode "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
   echo "FAIL: broker never opened its sockets"; cat "$ROOT/broker.log"; exit 2
 }
 start_broker
@@ -138,7 +161,7 @@ state_of() { show "$1" | jf "d['state']"; }
 deny_all() { for id in $(open_ids); do rpc "{\"type\":\"asks.deny\",\"id\":\"$id\"}" > /dev/null; done; }
 id_of() { body_of "$1" | jf "d['id']"; }
 
-t "E0: approve.sock is mode 0600" "$(stat -c %a "$APPROVE")" 600
+t "E0: approve.sock is mode 0600" "$(file_mode "$APPROVE")" 600
 t "E1: the open list starts empty" "$(open_count)" 0
 
 ID8=$(mk eight 1 | BROKER_SOCKET="$SOCK" "$CLIENT" --ask)
@@ -263,14 +286,19 @@ stop_broker
 start_broker "" "$MYCG,$PEERCG"
 PX=$(id_of "$(file_ask good 710)")
 t "F3: the record names the cgroup that filed it" "$(show "$PX" | jf "d['filer']['unit']")" "$MYCG"
-scope_gone() { for _ in $(seq 1 100); do systemctl --user is-active --quiet "$PEERUNIT.scope" || return 0; sleep 0.1; done; }
-peer_run() {
-  systemd-run --user --scope --quiet --unit="$PEERUNIT" -- bash -c 'BROKER_SOCKET="$1" "$2" "${@:3}"' _ "$SOCK" "$CLIENT" "$@"
-  local rc=$?
-  scope_gone
-  return $rc
-}
-PEER_SEEN=$(systemd-run --user --scope --quiet --unit="$PEERUNIT" -- sed -n 's/^0:://p' /proc/self/cgroup); scope_gone
+if [ "$OS" = Darwin ]; then
+  peer_run() { (cd / && sudo -n -u "$PEER" env BROKER_SOCKET="$SOCK" "$PEERCLIENT" "$@"); }
+  PEER_SEEN="/uid/$(cd / && sudo -n -u "$PEER" id -u)"
+else
+  scope_gone() { for _ in $(seq 1 100); do systemctl --user is-active --quiet "$PEERUNIT.scope" || return 0; sleep 0.1; done; }
+  peer_run() {
+    systemd-run --user --scope --quiet --unit="$PEERUNIT" -- bash -c 'BROKER_SOCKET="$1" "$2" "${@:3}"' _ "$SOCK" "$PEERCLIENT" "$@"
+    local rc=$?
+    scope_gone
+    return $rc
+  }
+  PEER_SEEN=$(systemd-run --user --scope --quiet --unit="$PEERUNIT" -- sed -n 's/^0:://p' /proc/self/cgroup); scope_gone
+fi
 t "F4: control - a run under systemd-run really is in the second cgroup" "$PEER_SEEN" "$PEERCG"
 mk good 710 | sed 's/Triage failed: Timeout::Error/forged by the other peer/' | peer_run --ask > "$ROOT/peer1.out" 2> "$ROOT/peer1.err"
 t "F5: a second allowed filer cannot replace the first filer's ask" "$(state_of "$PX")$(grep -c 'another filer' "$ROOT/peer1.err")" pending1
@@ -293,7 +321,7 @@ t "T3: and it is off the open list" "$(open_ids | grep -c "$T1")" 0
 
 stop_broker
 sleep 0.5
-LEFT=$(/bin/ps -eo pid,cmd | grep -F "$ROOT" | grep -vc grep)
+LEFT=$(/bin/ps -eo pid,args | grep -F "$ROOT" | grep -vc grep)
 t "O1: no broker process from this run is left behind" "$LEFT" 0
 
 EXPECTED=69

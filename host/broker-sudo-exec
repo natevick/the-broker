@@ -1,13 +1,18 @@
 #!/usr/bin/python3 -I
+import errno
+import functools
 import json
 import os
+import pwd
 import re
 import shutil
 import sys
 import syslog
+import unicodedata
 
+DARWIN = sys.platform == "darwin"
 MIN_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-MIN_ENV = {"PATH": MIN_PATH, "HOME": "/root", "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
+MIN_ENV = {"PATH": MIN_PATH, "HOME": "/var/root" if DARWIN else "/root", "LANG": "C.UTF-8", "DEBIAN_FRONTEND": "noninteractive"}
 
 SHELLS = "sh bash dash zsh ksh mksh csh tcsh fish rbash busybox toybox"
 INTERPRETERS = "python perl ruby node nodejs deno bun php lua luajit tclsh wish expect awk gawk mawk nawk irb guile gdb strace ltrace valgrind"
@@ -21,12 +26,19 @@ REPO_CODE_RUNNERS = "git make cmake ninja meson npm npx pnpm yarn pip pip3 pipx 
 APT_SOURCE_CHANGERS = "add-apt-repository apt-key"
 DENIED_PROGRAMS = frozenset(" ".join([SHELLS, INTERPRETERS, EXEC_WRAPPERS, PRIVILEGE_TOOLS, EDITORS_AND_PAGERS, CONTAINER_TOOLS,
                                       SCHEDULERS, REPO_CODE_RUNNERS, APT_SOURCE_CHANGERS]).split())
+DARWIN_DENIED_PROGRAMS = frozenset(("arch caffeinate login sandbox-exec launchctl xcrun open osascript swift automator lldb dtrace dtruss"
+                                    " dscl dseditgroup sysadminctl dsimport pwpolicy security installer taskpolicy lockf ktrace sc_usage gnumake"
+                                    " chpass vifs edquota dsenableroot unsetpassword mkpassdb").split())
 PROTECTED_PATHS = tuple("""/etc/sudoers /etc/sudoers.d /etc/sudo.conf /etc/pam.d /etc/security /etc/shadow /etc/gshadow /etc/passwd /etc/group /etc/subuid /etc/subgid
 /etc/polkit-1 /etc/ssh /etc/ld.so.preload /etc/ld.so.conf /etc/ld.so.conf.d /etc/crontab /etc/cron.d /etc/cron.hourly /etc/cron.daily
 /etc/cron.weekly /etc/cron.monthly /var/spool/cron /etc/apt/sources.list /etc/apt/sources.list.d /etc/apt/trusted.gpg /etc/apt/trusted.gpg.d
 /etc/apt/keyrings /etc/apt/apt.conf.d /etc/systemd/system/the-broker.service /etc/systemd/system/the-broker.service.d /root /home/operator
 /run/the-broker /boot /usr/local/sbin/broker-sudo-exec /usr/local/bin/broker-umask-exec /usr/local/lib/the-broker /etc/the-broker""".split())
 PROTECTED_DEVICE_PREFIXES = ("/dev/sd", "/dev/nvme", "/dev/vd", "/dev/mapper", "/dev/dm-", "/dev/mem", "/dev/kmem", "/dev/port")
+DARWIN_PROTECTED_PATHS = tuple("""/var/root /var/db/dslocal /var/db/sudo /var/at /var/run/the-broker /var/db/the-broker /Library/LaunchDaemons
+/Library/LaunchAgents""".split())
+DARWIN_PROTECTED_DEVICE_PREFIXES = ("/dev/disk", "/dev/rdisk")
+DARWIN_PATH_ALIAS_SEGMENTS = {".vol", ".nofollow", ".resolve"}
 SECRET_DIR_SEGMENTS, SECRET_CONFIG_DIRS, SECRET_BASENAMES = {".ssh", ".gnupg"}, {"op", "gh"}, {".credentials.json", "policy.yaml"}
 MODE_SETTING_PROGRAMS = {"chmod", "install", "mkdir"}
 ACCOUNT_PROGRAMS = set("usermod useradd gpasswd adduser addgroup groupmod groupadd deluser delgroup userdel groupdel newusers".split())
@@ -72,6 +84,59 @@ def is_protected(path):
             or bool(SECRET_DIR_SEGMENTS & set(parts)) or any(a == ".config" and b in SECRET_CONFIG_DIRS for a, b in zip(parts, parts[1:]))
             or parts[-1].endswith(".env") or parts[-1] in SECRET_BASENAMES)
 
+def fold(text):
+    return unicodedata.normalize("NFD", text).casefold() if DARWIN else text
+
+def file_identity(path):
+    try:
+        st = os.stat(path)
+    except OSError as error:
+        if error.errno in (errno.ENOENT, errno.ENOTDIR, errno.ENAMETOOLONG):
+            return None
+        raise Refused(f"cannot verify path {path}: {error.strerror}")
+    return st.st_dev, st.st_ino
+
+@functools.lru_cache(maxsize=None)
+def deepest_existing(path):
+    missing = []
+    while file_identity(path) is None:
+        path, name = os.path.split(path)
+        missing.insert(0, fold(name))
+    return file_identity(path), missing
+
+def caller_home():
+    caller = os.environ.get("SUDO_USER")
+    if not caller:
+        return ()
+    try:
+        home = pwd.getpwnam(caller).pw_dir
+    except KeyError:
+        raise Refused(f"unknown caller: {caller}")
+    return (home,) if home != "/" else ()
+
+def same_file_as_protected(path):
+    anchors = [(protected, *deepest_existing(protected)) for protected in PROTECTED_PATHS + DARWIN_PROTECTED_PATHS + caller_home()]
+    parts = path.split("/")
+    for end in range(1, len(parts) + 1):
+        identity, rest = file_identity("/".join(parts[:end]) or "/"), parts[end:]
+        if identity is None:
+            break
+        for protected, anchor, missing in anchors:
+            if identity == anchor and [fold(part) for part in rest[:len(missing)]] == missing:
+                return "/".join([protected, *rest[len(missing):]])
+    return None
+
+def protected_form(path):
+    if not DARWIN:
+        return path if is_protected(path) else None
+    folded = fold(path)
+    if DARWIN_PATH_ALIAS_SEGMENTS & set(folded.split("/")):
+        return path
+    same_file = same_file_as_protected(path)
+    if same_file:
+        return same_file
+    return path if is_protected(folded) or folded.startswith(DARWIN_PROTECTED_DEVICE_PREFIXES) else None
+
 def path_candidates(arg):
     found = [arg] + ([arg.split("=", 1)[1]] if "=" in arg else []) + ([arg[arg.index("/"):]] if arg.startswith("-") and "/" in arg else [])
     return [c for c in found if c.startswith(("/", "~", ".")) or "/" in c]
@@ -81,9 +146,10 @@ def check_path(token, cwd):
         user, _, rest = token[1:].partition("/")
         token = ("/root" if user in ("", "root") else f"/home/{user}") + ("/" + rest if rest else "")
     lexical = os.path.normpath(os.path.join(cwd, token))
-    for path in (lexical, os.path.realpath(lexical)):
-        if is_protected(path):
-            raise Refused(f"protected path: {path}")
+    for path in (lexical, os.path.realpath(lexical), os.path.realpath(os.path.join(cwd, token))):
+        protected = protected_form(path)
+        if protected:
+            raise Refused(f"protected path: {protected}")
 
 def relative_path_token(arg):
     value = arg.split("=", 1)[1] if "=" in arg else None if arg.startswith("-") else arg
@@ -152,13 +218,16 @@ def check(argv, cwd):
     resolved, real = resolve_command(argv[0])
     check_provenance(resolved)
     check_provenance(real)
-    names = program_names(resolved) | program_names(real)
-    if names & DENIED_PROGRAMS:
-        raise Refused(f"denied program: {sorted(names & DENIED_PROGRAMS)[0]}")
+    names = {fold(name) for name in program_names(resolved) | program_names(real)}
+    denied = names & (DENIED_PROGRAMS | DARWIN_DENIED_PROGRAMS if DARWIN else DENIED_PROGRAMS)
+    if denied:
+        raise Refused(f"denied program: {sorted(denied)[0]}")
     for token in [cwd, resolved, real] + [c for a in argv[1:] for c in path_candidates(a)]:
         check_path(token, cwd)
     for token in filter(None, map(relative_path_token, argv[1:])):
         raise Refused(f"relative path argument (use an absolute path): {token}")
+    if DARWIN and "bsdtar" in names:
+        names.add("tar")
     for prog in names:
         check_program_rules(prog, argv[1:])
     return real, [resolved] + argv[1:]

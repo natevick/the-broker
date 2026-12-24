@@ -1,0 +1,26 @@
+1	FP3: the good policy loads clean (a rejected policy would deny everything)	go:internal/aws:TestGate
+2	P1: an unlisted profile denies	go:internal/aws:TestGate
+3	P2: allow profile + allow command -> allow	go:internal/aws:TestGate
+4	P3: ask profile + allow command -> ask	go:internal/aws:TestGate
+5	P4: allow profile + ask command -> ask	go:internal/aws:TestGate
+6	P5: allow profile + deny command -> deny	go:internal/aws:TestGate
+7	P6a: allow-always took effect on the command	go:internal/aws:TestGate
+8	P6b: allow-always does NOT widen the write profile	go:internal/aws:TestGate
+9	P6c: allow-always does NOT reach an unlisted profile	go:internal/aws:TestGate
+10	P7a: a wildcard profile key is rejected	go:internal/aws:TestGate
+11	P7b: the rejected policy fails closed	go:internal/aws:TestGate
+12	P8: an invalid action value is rejected	go:internal/aws:TestGate
+13	R1: resolves to the configured account + role	go:internal/aws:TestGate
+14	R2: near-miss "corp-prd" resolves to null, never a neighbour	go:internal/aws:TestGate
+15	R2: near-miss "corp/prd-ro" resolves to null, never a neighbour	go:internal/aws:TestGate
+16	R2: near-miss "corp prd ro" resolves to null, never a neighbour	go:internal/aws:TestGate
+17	R2: near-miss "CORP-PRD-RO" resolves to null, never a neighbour	go:internal/aws:TestGate
+18	R2: near-miss "../../etc/passwd" resolves to null, never a neighbour	go:internal/aws:TestGate
+19	R2: near-miss "" resolves to null, never a neighbour	go:internal/aws:TestGate
+20	M1: minted with the resolved role	go:internal/aws:TestGate
+21	FP1: the CLI-call counter is live	go:internal/aws:TestGate
+22	M2: a second mint is served from memory	go:internal/aws:TestGate
+23	M3a: a config change is picked up	go:internal/aws:TestGate
+24	M3b: re-pointing the alias re-mints, never serves the old role's creds	go:internal/aws:TestGate
+25	M4a: flushCache reports what it dropped	go:internal/aws:TestGate
+26	M4b: a post-flush mint hits the CLI again (what lockdown relies on)	go:internal/aws:TestGate

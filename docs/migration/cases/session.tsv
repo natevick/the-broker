@@ -1,0 +1,62 @@
+1	the versioned binary is a session root	go:internal/session:TestTheVersionedBinaryIsASessionRoot
+2	a semver comm is a session root when argv0 was rewritten	go:internal/session:TestIsClaudeProcessMatrix
+3	an exe path under claude/versions/<semver> is a session root	go:internal/session:TestIsClaudeProcessMatrix
+4	an argument that mentions claude is not the CLI	go:internal/session:TestIsClaudeProcessMatrix
+5	argv0 basename claude counts when comm was rewritten	go:internal/session:TestIsClaudeProcessMatrix
+6	a path component named claude is not enough	go:internal/session:TestIsClaudeProcessMatrix
+7	a versions directory that is not a semver is not a session root	go:internal/session:TestIsClaudeProcessMatrix
+8	a partial version is not a semver comm	go:internal/session:TestIsClaudeProcessMatrix
+9	the walk stops at the versioned child, not the remote-control parent	go:internal/session:TestTheWalkStopsAtTheVersionedChildNotTheRemoteControlParent
+10	the remote-control parent is its own session	go:internal/session:TestTheWalkStopsAtTheVersionedChildNotTheRemoteControlParent
+11	one remote-control parent with two versioned children is two sessions	go:internal/session:TestOneRemoteControlParentWithTwoVersionedChildrenIsTwoSessions
+12	a grant from one versioned child does not match the other	go:internal/session:TestAGrantFromOneVersionedChildDoesNotMatchTheOther
+13	a process with no claude ancestor is not a session	go:internal/session:TestAProcessWithNoClaudeAncestorIsNotASession
+14	a cycle does not walk forever	go:internal/session:TestACycleDoesNotWalkForever
+15	pid 1 is not a session	go:internal/session:TestPid1IsNotASession
+16	a claude at depth 32 is the session	go:internal/session:TestTheWalkDepthCapIs32
+17	a claude past the depth cap is not	go:internal/session:TestTheWalkDepthCapIs32
+18	stat comm may contain spaces and parentheses, and starttime is field 22	go:internal/session:TestStatCommMayContainSpacesAndStarttimeIsField22
+19	a truncated stat is not a process	go:internal/session:TestStatCommMayContainSpacesAndStarttimeIsField22
+20	readProc uses stat and cmdline argv0	go:internal/session:TestReadProcUsesStatAndCmdlineArgv0 go:internal/platform:TestSnapshotOfAnotherProcess
+21	a missing pid does not throw	go:internal/session:TestReadProcUsesStatAndCmdlineArgv0 go:internal/platform:TestSnapshotOfAMissingProcess
+22	live /proc/self parses and the starttime is stable	go:internal/session:TestTheLiveSnapshotOfThisProcessParsesAndTheStarttimeIsStable go:internal/platform:TestSnapshotOfThisProcess
+23	a pid whose starttime changes between reads is not confirmed	go:internal/session:TestAPidWhoseStarttimeChangesBetweenReadsIsNotConfirmed
+24	a stable starttime is the same process	go:internal/session:TestAPidWhoseStarttimeChangesBetweenReadsIsNotConfirmed
+25	processAlive requires the same starttime	go:internal/session:TestProcessAliveRequiresTheSameStarttime
+26	a claim that matches the root cmdline is that session	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession go:internal/session:TestObserveLowercasesABootIDThatHasLetters
+27	the same root stays verified	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+28	a process that claims another id is labeled as itself	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+29	each mismatched claim is counted	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+30	the owner stays verified after the other process claimed its id	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+31	a dead session does not hand its label to the next claimer	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+32	no session root is unverified and the claim is not the label	go:internal/session:TestNoSessionRootIsUnverifiedAndTheClaimIsNotTheLabel
+33	a bare claude root with a claim is verified, not a mismatch	go:internal/session:TestABareClaudeRootWithAClaimIsVerifiedNotAMismatch
+34	a named resume with a claim is verified, not a mismatch	go:internal/session:TestANamedResumeWithAClaimIsVerifiedNotAMismatch
+35	a uid that is not an expected caller is unverified	go:internal/session:TestAUidThatIsNotAnExpectedCallerIsUnverified
+36	a peercred failure is unverified, not a throw	go:internal/session:TestAPeercredFailureIsUnverifiedAndLoggedOnceThenEveryHundredth
+37	a claimed id or pane that is not a label is dropped	go:internal/session:TestAClaimThatMatchesTheRootCmdlineIsThatSession
+38	a rex block, session and window id is a usable pane label, and a leading dash or a 65th character is not	go:internal/session:TestARexBlockSessionAndWindowIdIsAUsablePaneLabel
+39	--session-id wins over a resume URL, and a resume URL alone is not an id	go:internal/session:TestSessionFlagWinsOverAResumeURLAndAResumeURLAloneIsNotAnID
+40	the short id is the first 8 characters	go:internal/session:TestShortIDIsTheFirst8CharactersAfterACsePrefix go:internal/session:TestShortSessionID
+41	a cse_ prefix is stripped so short labels differ	go:internal/session:TestShortIDIsTheFirst8CharactersAfterACsePrefix
+42	a missing boot id is unverified	go:internal/session:TestABootIDThatIsMissingMalformedOrUnreadableIsUnverified
+43	a malformed boot id is unverified	go:internal/session:TestABootIDThatIsMissingMalformedOrUnreadableIsUnverified
+44	an unreadable boot id is unverified	go:internal/session:TestABootIDThatIsMissingMalformedOrUnreadableIsUnverified
+45	observe stores the boot id lowercase	go:internal/session:TestObserveStoresTheBootIDLowercase go:internal/session:TestObserveLowercasesABootIDThatHasLetters
+46	a pin matches only this boot while the process is alive	go:internal/grants:TestPinAliveRequiresMatchingWellFormedBootIdsAndALiveProcess
+47	uptime ticks are centiseconds, floored	go:internal/session:TestUptimeTicksAreCentisecondsFloored
+48	live uptime is a tick count	go:internal/session:TestTheLiveArrivalCoversAProcessThatIsAlreadyRunning
+49	a peer that starts after the request is unverified	go:internal/session:TestAPeerThatStartsAfterTheRequestIsUnverified go:internal/platform:TestWallArrivalCovers
+50	a root that starts after the request is unverified	go:internal/session:TestARootThatStartsAfterTheRequestIsUnverified go:internal/platform:TestWallArrivalCovers
+51	a starttime equal to the arrival ticks is verified	go:internal/session:TestAStarttimeEqualToTheArrivalTicksIsVerifiedAndOneTickLaterIsNot go:internal/platform:TestWallArrivalCovers
+52	one tick later is unverified	go:internal/session:TestAStarttimeEqualToTheArrivalTicksIsVerifiedAndOneTickLaterIsNot go:internal/platform:TestWallArrivalCovers
+53	an unreadable uptime is unverified	go:internal/session:TestAnUnreadableUptimeIsUnverified go:internal/platform:TestWallArrivalFailsClosedWhenTheClockIsUnreadable
+54	a throwing uptime read is unverified	go:internal/session:TestAnUnreadableUptimeIsUnverified go:internal/platform:TestWallArrivalFailsClosedWhenTheClockIsUnreadable
+55	a non-integer arrival count is unverified	go:internal/session:TestANonIntegerOrNegativeArrivalCountIsNotAnArrival
+56	the default caller uid is the agent user	go:internal/config:TestExpectedUIDsDefaultsToTheAgentUser go:internal/session:TestTheDefaultCallerUidIsTheAgentUserAndTheListReplacesIt go:internal/platform:TestLookupUID go:internal/platform:TestParseDsclUniqueID
+57	BROKER_CALLER_UIDS replaces that list	go:internal/config:TestExpectedUIDsPrefersTheVariableOverTheUserLookup go:internal/session:TestTheDefaultCallerUidIsTheAgentUserAndTheListReplacesIt
+58	a malformed caller list matches nobody	go:internal/session:TestTheDefaultCallerUidIsTheAgentUserAndTheListReplacesIt go:internal/config:TestParseUIDList
+59	an empty caller list matches nobody	go:internal/session:TestTheDefaultCallerUidIsTheAgentUserAndTheListReplacesIt go:internal/config:TestParseUIDList
+60	SO_PEERCRED returns the connecting process pid	go:internal/platform:TestPeerCredReportsTheConnectingProcessNotTheListeningOne
+61	peercred on an HTTP unix socket still returns the client and the response is readable	go:internal/daemon:TestAnHTTPRequestOnAUnixSocketCarriesTheClientsPidAndTheResponseIsReadable
+62	a destroyed socket is unverified	go:internal/platform:TestPeerCredOfADestroyedSocketFails

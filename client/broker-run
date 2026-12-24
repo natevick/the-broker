@@ -30,12 +30,15 @@ usage() {
   echo "   or: broker-run --queue [--reason R] [--profile P --cred K ...] -- <cmd> [args...]   # queue it for Approve/Deny in broker-web; prints the queued id" >&2
   echo "   or: broker-run --aws-profiles" >&2
   echo "   or: broker-run --aws-login SSO_SESSION   # watch broker-web for the device code" >&2
+  echo "   or: broker-run --gcp GCP_PROFILE [--reason R] -- <cmd> [args...]" >&2
+  echo "   or: broker-run --gcp-profiles" >&2
+  echo "   or: broker-run --gcp-login [--reason R]   # open the link in broker-web or broker-approve and paste the code there" >&2
   echo "   or: broker-run --sudo [--reason R] -- <cmd> [abs-path args...]   # as root, in /; approval on every call" >&2
   echo "   or: ... | broker-run --write <destPath> [--reason R]" >&2
   exit 2
 }
 
-profile=""; creds=""; reason=""; write_dest=""; policy_write=""; notify=""; ask=""; ask_show=""; aws_profile=""; aws_list=""; aws_login=""; sudo=""; queue=""; max_time=600
+profile=""; creds=""; reason=""; write_dest=""; policy_write=""; notify=""; ask=""; ask_show=""; aws_profile=""; aws_list=""; aws_login=""; gcp_profile=""; gcp_list=""; gcp_login=""; sudo=""; queue=""; max_time=600
 while [ $# -gt 0 ]; do
   case "$1" in
     --sudo) sudo="1"; shift ;;
@@ -45,6 +48,10 @@ while [ $# -gt 0 ]; do
     --aws-profiles) aws_list="1"; shift ;;
     --aws-login)
       if [ $# -ge 2 ] && [ "${2#-}" = "$2" ]; then aws_login="$2"; shift 2; else usage; fi ;;
+    --gcp)
+      if [ $# -ge 2 ] && [ -n "$2" ] && [ "${2#-}" = "$2" ]; then gcp_profile="$2"; shift 2; else usage; fi ;;
+    --gcp-profiles) gcp_list="1"; shift ;;
+    --gcp-login) gcp_login="1"; shift ;;
     --cred|--credentials) creds="$2"; shift 2 ;;
     --reason) reason="$2"; shift 2 ;;
     --cwd)
@@ -66,17 +73,27 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ -n "$sudo" ] && [ -n "$profile$creds$aws_profile$aws_list$aws_login$write_dest$policy_write$notify$ask$ask_show" ]; then
-  echo "broker-run: --sudo cannot be combined with --profile, --cred, --aws*, --write, --policy, --notify, --ask or --ask-show (root runs in /; use absolute paths)" >&2
+if [ -n "$sudo" ] && [ -n "$profile$creds$aws_profile$aws_list$aws_login$gcp_profile$gcp_list$gcp_login$write_dest$policy_write$notify$ask$ask_show" ]; then
+  echo "broker-run: --sudo cannot be combined with --profile, --cred, --aws*, --gcp*, --write, --policy, --notify, --ask or --ask-show (root runs in /; use absolute paths)" >&2
   exit 2
 fi
 
-if [ -n "$queue" ] && [ -n "$sudo$write_dest$policy_write$notify$ask$ask_show$aws_list$aws_login" ]; then
-  echo "broker-run: --queue cannot be combined with --sudo, --write, --policy, --notify, --ask, --ask-show, --aws-profiles or --aws-login" >&2
+if [ -n "$queue" ] && [ -n "$sudo$write_dest$policy_write$notify$ask$ask_show$aws_list$aws_login$gcp_list$gcp_login" ]; then
+  echo "broker-run: --queue cannot be combined with --sudo, --write, --policy, --notify, --ask, --ask-show, --aws-profiles, --aws-login, --gcp-profiles or --gcp-login" >&2
   exit 2
 fi
 
-if [ -n "$ask$ask_show" ] && { [ $# -gt 0 ] || [ -n "$profile$creds$reason$aws_profile$aws_list$aws_login$write_dest$policy_write$notify$sudo" ] || { [ -n "$ask" ] && [ -n "$ask_show" ]; }; }; then
+if [ -n "$gcp_profile$gcp_login" ] && [ -n "$write_dest$policy_write$notify" ]; then
+  echo "broker-run: --gcp and --gcp-login cannot be combined with --write, --policy or --notify" >&2
+  exit 2
+fi
+
+if [ -n "$gcp_login" ] && { [ $# -gt 0 ] || [ -n "$profile$creds$aws_profile$aws_login$gcp_profile" ]; }; then
+  echo "broker-run: --gcp-login takes only --reason; run it first, then use --gcp <profile> -- <cmd>" >&2
+  exit 2
+fi
+
+if [ -n "$ask$ask_show" ] && { [ $# -gt 0 ] || [ -n "$profile$creds$reason$aws_profile$aws_list$aws_login$gcp_profile$gcp_list$gcp_login$write_dest$policy_write$notify$sudo" ] || { [ -n "$ask" ] && [ -n "$ask_show" ]; }; }; then
   echo "broker-run: --ask and --ask-show take no other flags or arguments" >&2
   exit 2
 fi
@@ -103,6 +120,28 @@ if not ps:
 w = max(len(p["name"]) for p in ps)
 for p in ps:
     print("%-*s  %-12s  %-28s  %s" % (w, p["name"], p["accountId"], p["roleName"], p.get("policy","?")))
+'
+  exit $?
+fi
+
+if [ -n "$gcp_list" ]; then
+  curl -s --max-time 30 --unix-socket "$SOCK" http://localhost/gcp/profiles | python3 -c '
+import sys, json
+try: d = json.load(sys.stdin)
+except Exception: sys.stderr.write("broker-run: bad broker response\n"); sys.exit(1)
+if d.get("error"):
+    sys.stderr.write("broker-run: %s\n" % d["error"])
+    if "not found" in str(d["error"]).lower():
+        sys.stderr.write("the running broker has no /gcp/profiles route, so it has no gcloud support\n")
+    sys.exit(1)
+ps = d.get("profiles") or []
+if not ps:
+    sys.stderr.write("broker reachable, but its policy lists no GCP profiles\n"); sys.exit(1)
+w = max(len(p["name"]) for p in ps)
+j = max(len(p["project"]) for p in ps)
+a = max(len(p["serviceAccount"]) for p in ps)
+for p in ps:
+    print("%-*s  %-*s  %-*s  %s" % (w, p["name"], j, p["project"], a, p["serviceAccount"], p.get("policy","?")))
 '
   exit $?
 fi
@@ -191,11 +230,20 @@ if os.environ.get("REASON"): body["reason"] = os.environ["REASON"]
 print(json.dumps(body))
 PY
 )
+elif [ -n "$gcp_login" ]; then
+  max_time=900
+  payload=$(REASON="$reason" python3 - <<'PY'
+import json, os
+body = {"gcpLogin": True}
+if os.environ.get("REASON"): body["reason"] = os.environ["REASON"]
+print(json.dumps(body))
+PY
+)
 else
   if [ $# -lt 1 ]; then
     usage
   fi
-  payload=$(PROFILE="$profile" CREDS="$creds" REASON="$reason" AWS="$aws_profile" SUDO="$sudo" QUEUE="$queue" python3 - "$@" <<'PY'
+  payload=$(PROFILE="$profile" CREDS="$creds" REASON="$reason" AWS="$aws_profile" GCP="$gcp_profile" SUDO="$sudo" QUEUE="$queue" python3 - "$@" <<'PY'
 import json, os, sys
 argv = sys.argv[1:]
 body = {"command": argv[0]}
@@ -204,6 +252,7 @@ if os.environ.get("QUEUE"):   body["autonomous"] = True
 if argv[1:]:               body["args"] = argv[1:]
 if os.environ.get("PROFILE"): body["profile"] = os.environ["PROFILE"]
 if os.environ.get("AWS"):     body["awsProfile"] = os.environ["AWS"]
+if os.environ.get("GCP"):     body["gcpProfile"] = os.environ["GCP"]
 if os.environ.get("CREDS"):   body["credentials"] = os.environ["CREDS"].split(",")
 if os.environ.get("REASON"):  body["reason"] = os.environ["REASON"]
 print(json.dumps(body))
@@ -225,8 +274,16 @@ if pane:
 print(json.dumps(body))
 ')
 
-resp=$(curl -s --max-time "$max_time" --unix-socket "$SOCK" http://localhost/exec \
-  -H 'content-type: application/json' -d "$payload")
+post_exec=(-s --max-time "$max_time" --unix-socket "$SOCK" http://localhost/exec -H 'content-type: application/json' -d "$payload")
+if [ -n "$gcp_profile$gcp_login" ]; then
+  resp=$(curl --fail-early -s --fail --max-time 30 --unix-socket "$SOCK" -o /dev/null http://localhost/gcp/profiles --next "${post_exec[@]}")
+  if [ $? -eq 22 ]; then
+    echo "broker-run: the running broker has no gcloud support (GET /gcp/profiles failed). Nothing was run." >&2
+    exit 1
+  fi
+else
+  resp=$(curl "${post_exec[@]}")
+fi
 
 # Surface stdout (or the broker's error/queued message) and propagate exit code.
 printf '%s' "$resp" | QUEUE="$queue" python3 -c '

@@ -292,6 +292,16 @@ func (b *Broker) handleLine(line string) {
 		if head.Type == "alerts.result" {
 			b.deliverLocked(raw.Ref, reply{OK: !failed, Error: raw.Error, Raw: line})
 		}
+	case "gcp.login.result":
+		var raw struct {
+			Ref   int    `json:"ref"`
+			OK    bool   `json:"ok"`
+			Error string `json:"error"`
+		}
+		if json.Unmarshal([]byte(line), &raw) != nil {
+			return
+		}
+		b.deliverLocked(raw.Ref, reply{OK: raw.OK, Error: raw.Error})
 	case "asks", "asks.result":
 		var raw struct {
 			Ref   int             `json:"ref"`

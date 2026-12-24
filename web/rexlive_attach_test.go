@@ -111,12 +111,12 @@ func TestRexLiveAttachTypedInputReachesTheBlockIncludingMultiByteCharacters(t *t
 	a := attachShell(t, h, shell, 100, 30)
 	a.wait("$ ")
 
-	a.write("echo héllo 日本 | od -An -tx1\r")
+	a.write("echo héllo 日本 | od -An -tx1 | tr -s ' '\r")
 	a.wait("68 c3 a9 6c 6c 6f 20 e6 97 a5 e6 9c ac 0a")
 
 	a.write("echo ab\xe6\x97")
 	time.Sleep(60 * time.Millisecond)
-	a.write("\xa5cd | od -An -tx1\r")
+	a.write("\xa5cd | od -An -tx1 | tr -s ' '\r")
 	a.wait("61 62 e6 97 a5 63 64 0a")
 }
 

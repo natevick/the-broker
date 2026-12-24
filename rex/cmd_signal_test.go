@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/base64"
+	"io"
 	"os"
 	"os/exec"
 	"strings"
@@ -39,6 +40,9 @@ func runWithTTY(t *testing.T, env []string, args ...string) ttyRun {
 		t.Fatal(err)
 	}
 	slave.Close()
+	var tty bytes.Buffer
+	drained := make(chan struct{})
+	go func() { _, _ = io.Copy(&tty, master); close(drained) }()
 	done := make(chan struct{})
 	go func() { _ = cmd.Wait(); close(done) }()
 	select {
@@ -47,15 +51,10 @@ func runWithTTY(t *testing.T, env []string, args ...string) ttyRun {
 		_ = cmd.Process.Kill()
 		t.Fatal("command hung")
 	}
-	_ = syscall.SetNonblock(int(master.Fd()), true)
-	var tty bytes.Buffer
-	buf := make([]byte, 8192)
-	for {
-		n, err := master.Read(buf)
-		tty.Write(buf[:n])
-		if err != nil || n == 0 {
-			break
-		}
+	select {
+	case <-drained:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the terminal was not closed")
 	}
 	return ttyRun{stdout: out.String(), tty: tty.String(), code: cmd.ProcessState.ExitCode()}
 }

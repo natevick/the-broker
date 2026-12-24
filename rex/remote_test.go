@@ -384,15 +384,6 @@ func TestEveryRemoteCommandGivesUpBeforeItsBrokerCallerDoes(t *testing.T) {
 	}
 }
 
-func processGone(pid int) bool {
-	raw, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/stat")
-	if err != nil {
-		return true
-	}
-	fields := strings.Fields(string(raw[strings.LastIndexByte(string(raw), ')')+1:]))
-	return len(fields) > 0 && fields[0] == "Z"
-}
-
 func TestKillingTheAdapterLeavesNoSSHBehind(t *testing.T) {
 	s := startRex(t)
 	s.setEnv(t)

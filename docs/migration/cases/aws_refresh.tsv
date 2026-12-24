@@ -1,0 +1,23 @@
+1	RF1: a token with hours left is used as it is and nothing is refreshed	go:internal/aws:TestRefresh
+2	RF1b: the cached access token is what goes to the CLI	go:internal/aws:TestRefresh
+3	RF2: a token inside the expiry buffer is refreshed before it is used	go:internal/aws:TestRefresh
+4	RF3: an expired token is refreshed with one POST to the session region's OIDC token endpoint	go:internal/aws:TestRefresh
+5	RF3b: the POST carries the refresh_token grant, client id and secret and the refresh token	go:internal/aws:TestRefresh
+6	RF3c: the refreshed access token is the one the CLI is given	go:internal/aws:TestRefresh
+7	RF4: the rotated refresh token and new access token are written back to the cache file	go:internal/aws:TestRefresh
+8	RF4b: the written expiry is now plus expiresIn	go:internal/aws:TestRefresh
+9	RF4c: the other cache fields are kept	go:internal/aws:TestRefresh
+10	RF4d: the cache file stays mode 0600 and no temp file is left	go:internal/aws:TestRefresh
+11	RF5: when AWS returns no new refresh token the old one is kept	go:internal/aws:TestRefresh
+12	RF6: two mints that need the same session's token share one refresh	go:internal/aws:TestRefresh
+13	RF6b: both mints used the refreshed token	go:internal/aws:TestRefresh
+14	RF7: a refresh the server refuses (HTTP 400) fails closed, naming the way back	go:internal/aws:TestRefresh
+15	RF7b: a refresh the server refuses (HTTP 400) leaves the cache file untouched	go:internal/aws:TestRefresh
+16	RF7: a refresh answer with no expiresIn fails closed, naming the way back	go:internal/aws:TestRefresh
+17	RF7b: a refresh answer with no expiresIn leaves the cache file untouched	go:internal/aws:TestRefresh
+18	RF7: a refresh that cannot reach the server fails closed, naming the way back	go:internal/aws:TestRefresh
+19	RF7b: a refresh that cannot reach the server leaves the cache file untouched	go:internal/aws:TestRefresh
+20	RF7c: no refresh failure reached the CLI	go:internal/aws:TestRefresh
+21	RF8: an expired token with no refresh token fails without calling the server	go:internal/aws:TestRefresh
+22	RF9: no cached token at all names the session and the login command	go:internal/aws:TestRefresh
+23	RF10: a refresh failure is logged without the token or secret	go:internal/aws:TestRefresh

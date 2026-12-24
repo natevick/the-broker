@@ -12,6 +12,7 @@ import (
 )
 
 type Config struct {
+	Name             string
 	Owner            string
 	Hostname         string
 	StateDir         string
@@ -43,6 +44,8 @@ func loadConfig(getenv func(string) string, home string) (Config, error) {
 		VAPIDSubject:  strings.TrimSpace(getenv("BROKER_WEB_VAPID_SUBJECT")),
 		TypeSafeKey:   strings.TrimSpace(getenv("BROKER_WEB_TYPESAFE_API_KEY")),
 	}
+	exe, _ := os.Executable()
+	c.Name = loadBrandName(siteConfigPaths(getenv, exe, home))
 	if c.Hostname == "" {
 		c.Hostname = "broker"
 	}

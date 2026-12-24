@@ -107,7 +107,14 @@ pre {
   color: var(--phos);
   font-weight: 700;
   letter-spacing: 0.3em;
+  min-width: 0;
 }
+
+.brand img, .hdr > .pill, .hdr > .iconbtn { flex: none; }
+
+.brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.brand-sub:empty { display: none; }
 
 .brand-sub {
   margin-left: 0.2em;
@@ -1034,6 +1041,8 @@ html:has(.term-screen) { overflow: hidden; }
 .devcode-code { font-size: 28px; letter-spacing: 0.15em; text-align: center; color: var(--flake); user-select: all; }
 .devurlrow { overflow-wrap: anywhere; }
 .devlink { color: var(--phos); }
+.devcode-form { display: flex; gap: 8px; margin-top: 8px; }
+.devcode-form .btn { flex: none; }
 
 .asks { margin-top: 24px; }
 .ask-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }

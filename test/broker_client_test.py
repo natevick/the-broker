@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Response-rendering tests for the broker-run client.
 
-    python3 test/broker_client_test.py          # or: npm test
+    python3 test/broker_client_test.py
     BROKER_CLIENT=/path/to/variant python3 test/broker_client_test.py
 
 broker-run is the client every credentialed command goes through, so a change to
@@ -110,11 +110,12 @@ def client_env(sock):
     return {**env, "BROKER_SOCKET": sock}
 
 
-def serve(sock_path, status, body, received=None, requests=None):
+def serve(sock_path, status, body, received=None, requests=None, get=None):
     payload = json.dumps(body).encode()
+    get_status, get_payload = (get[0], json.dumps(get[1]).encode()) if get else (status, payload)
 
     class H(BaseHTTPRequestHandler):
-        def respond(self):
+        def respond(self, status=status, payload=payload):
             self.send_response(status)
             self.send_header("content-type", "application/json")
             self.send_header("content-length", str(len(payload)))
@@ -133,7 +134,7 @@ def serve(sock_path, status, body, received=None, requests=None):
         def do_GET(self):
             if requests is not None:
                 requests.append(("GET", self.path))
-            self.respond()
+            self.respond(get_status, get_payload)
 
         def log_message(self, *a):
             pass
@@ -187,9 +188,74 @@ def main():
     ask_failures = ask_checks()
     queue_failures = queue_checks()
     aws_login_failures = aws_login_checks()
+    gcp_failures = gcp_checks()
     print()
     print("%d/%d passed" % (len(CASES) - failures, len(CASES)))
-    return 1 if failures or sudo_failures or pane_failures or ask_failures or queue_failures or aws_login_failures else 0
+    return 1 if failures or sudo_failures or pane_failures or ask_failures or queue_failures or aws_login_failures or gcp_failures else 0
+
+
+def gcp_checks():
+    ran = {"stdout": "hi\n", "stderr": "", "exitCode": 0}
+    listed = {"profiles": [{"name": "prod-ro", "serviceAccount": "ro@demo.iam.gserviceaccount.com", "project": "demo", "policy": "allow"}]}
+    supported = (200, listed)
+    absent = (404, {"error": "Not found"})
+    cmd = ["--", "gcloud", "projects", "list"]
+    base = {"command": "gcloud", "args": ["projects", "list"]}
+    probe = ("GET", "/gcp/profiles")
+    run = ("POST", "/exec")
+    refused = "has no gcloud support"
+    checks = [
+        ("--gcp sends gcpProfile after checking support", ["--gcp", "prod-ro", *cmd], supported,
+         0, "hi\n", "", [{**base, "gcpProfile": "prod-ro"}], [probe, run]),
+        ("--gcp carries reason and --queue", ["--queue", "--gcp", "prod-ro", "--reason", "r", *cmd], supported,
+         0, "hi\n", "", [{**base, "gcpProfile": "prod-ro", "reason": "r", "autonomous": True}], [probe, run]),
+        ("--gcp runs nothing without daemon support", ["--gcp", "prod-ro", *cmd], absent,
+         1, "", refused, [], [probe]),
+        ("--gcp-login runs nothing without daemon support", ["--gcp-login"], absent,
+         1, "", refused, [], [probe]),
+        ("--gcp-login sends gcpLogin", ["--gcp-login"], supported,
+         0, "hi\n", "", [{"gcpLogin": True}], [probe, run]),
+        ("--gcp-login carries the reason", ["--gcp-login", "--reason", "expired"], supported,
+         0, "hi\n", "", [{"gcpLogin": True, "reason": "expired"}], [probe, run]),
+        ("--gcp-profiles lists what the broker offers", ["--gcp-profiles"], supported,
+         0, "prod-ro  demo  ro@demo.iam.gserviceaccount.com  allow\n", "", [], [probe]),
+        ("--gcp-profiles names an old broker", ["--gcp-profiles"], absent,
+         1, "", "no /gcp/profiles route", [], [probe]),
+        ("--gcp-profiles reports an empty policy", ["--gcp-profiles"], (200, {"profiles": []}),
+         1, "", "lists no GCP profiles", [], [probe]),
+        ("--gcp with no value prints usage", ["--gcp"], supported, 2, "", "usage: broker-run", [], []),
+        ("--gcp with an empty value prints usage", ["--gcp", "", *cmd], supported, 2, "", "usage: broker-run", [], []),
+        ("--gcp followed by a flag prints usage", ["--gcp", "--reason", "r", *cmd], supported, 2, "", "usage: broker-run", [], []),
+        ("--gcp refuses --sudo", ["--sudo", "--gcp", "prod-ro", *cmd], supported, 2, "", "--sudo cannot be combined", [], []),
+        ("--gcp-profiles refuses --sudo", ["--sudo", "--gcp-profiles"], supported, 2, "", "--sudo cannot be combined", [], []),
+        ("--gcp-login refuses --sudo", ["--sudo", "--gcp-login"], supported, 2, "", "--sudo cannot be combined", [], []),
+        ("--queue refuses --gcp-profiles", ["--queue", "--gcp-profiles"], supported, 2, "", "--queue cannot be combined", [], []),
+        ("--queue refuses --gcp-login", ["--queue", "--gcp-login"], supported, 2, "", "--queue cannot be combined", [], []),
+        ("--gcp refuses --write", ["--gcp", "prod-ro", "--write", "/tmp/x"], absent, 2, "", "cannot be combined with --write", [], []),
+        ("--gcp refuses --policy", ["--gcp", "prod-ro", "--policy"], absent, 2, "", "cannot be combined with --write", [], []),
+        ("--gcp refuses --notify", ["--gcp", "prod-ro", "--notify", "hi"], absent, 2, "", "cannot be combined with --write", [], []),
+        ("--gcp-login refuses a command", ["--gcp-login", *cmd], supported, 2, "", "--gcp-login takes only", [], []),
+        ("--gcp-login refuses --gcp", ["--gcp", "prod-ro", "--gcp-login"], supported, 2, "", "--gcp-login takes only", [], []),
+        ("--ask refuses --gcp", ["--ask", "--gcp", "prod-ro"], supported, 2, "", "take no other flags", [], []),
+    ]
+    failures = 0
+    for name, argv, get, want_exit, want_out, want_err, want_bodies, want_requests in checks:
+        sock = os.path.join(tempfile.mkdtemp(), "s.sock")
+        received, requests = [], []
+        srv = serve(sock, 200, ran, received, requests, get=get)
+        try:
+            p = subprocess.run([CLIENT, *argv], env=client_env(sock), input="",
+                               capture_output=True, text=True, timeout=30)
+        finally:
+            srv.shutdown()
+        ok = p.returncode == want_exit and p.stdout == want_out and want_err in p.stderr \
+            and received == want_bodies and requests == want_requests
+        print(("PASS  " if ok else "FAIL  ") + "gcp: " + name)
+        if not ok:
+            failures += 1
+            print("       exit=%s out=%r err=%r sent=%r requests=%r" % (p.returncode, p.stdout, p.stderr, received, requests))
+    print("%d/%d gcp checks passed" % (len(checks) - failures, len(checks)))
+    return failures
 
 
 def aws_login_checks():

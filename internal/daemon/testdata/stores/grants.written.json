@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "grants": [
+    {
+      "id": "1ee3f4c3",
+      "match": "echo hi",
+      "creds": [],
+      "expiresAt": 1797761700000,
+      "note": "short",
+      "createdAt": 1797760800000,
+      "uses": 1,
+      "session": "*"
+    },
+    {
+      "id": "13bbbd78",
+      "match": "ls *",
+      "creds": [
+        "A",
+        "B"
+      ],
+      "expiresAt": 1797764400000,
+      "note": "",
+      "createdAt": 1797760800000,
+      "uses": 0,
+      "session": "*",
+      "profile": "p"
+    },
+    {
+      "id": "c1e5339e",
+      "match": "echo brief",
+      "creds": [],
+      "expiresAt": 1797760805000,
+      "note": "",
+      "createdAt": 1797760800000,
+      "uses": 0,
+      "session": "*"
+    },
+    {
+      "id": "2cb5d65f",
+      "match": "echo pinned",
+      "creds": [],
+      "expiresAt": 1797761700000,
+      "note": "",
+      "createdAt": 1797760800000,
+      "uses": 1,
+      "session": {
+        "pid": 4242,
+        "starttime": 99,
+        "bootId": "0123abcd-0123-4abc-8abc-0123456789ab",
+        "label": "abc12345"
+      }
+    }
+  ],
+  "revoked": [
+    "6419f058"
+  ]
+}

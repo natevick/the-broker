@@ -399,6 +399,10 @@ func decodeWire(line string) any {
 		return decodeRepeatsResult(line)
 	case "mode", "mode.result":
 		return decodeMode(line)
+	case "gcp.logins":
+		return decodeSignInLinks(line)
+	case "gcp.login.result":
+		return decodeSignInResult(line)
 	default:
 		return nil
 	}

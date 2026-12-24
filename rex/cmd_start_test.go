@@ -14,8 +14,9 @@ type createReply struct {
 	Result struct {
 		Type string `json:"type"`
 		Root struct {
-			Pane string `json:"pane_id"`
-			Cwd  string `json:"cwd"`
+			Pane    string `json:"pane_id"`
+			Cwd     string `json:"cwd"`
+			Session string `json:"workspace_id"`
 		} `json:"root_pane"`
 	} `json:"result"`
 }
@@ -442,7 +443,7 @@ func TestAgentPromptDoesNotPressEnterWhenTheAgentLeavesAfterThePaste(t *testing.
 	s := startRex(t)
 	s.setEnv(t)
 	fake := installFakeAgent(t)
-	b := s.newBlockWithShell(t, "prompt-leaves", "", "/usr/bin/bash")
+	b := s.newBlockWithShell(t, "prompt-leaves", "", "/bin/bash")
 	marker := filepath.Join(t.TempDir(), "ran")
 	exitFile := filepath.Join(t.TempDir(), "exit")
 	c, ctx := s.client(t)

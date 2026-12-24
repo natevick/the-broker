@@ -1,0 +1,1814 @@
+rec.aws_gate.strictest.1	{"value":"allow"}
+rec.aws_gate.strictest.2	{"value":"ask"}
+rec.aws_gate.strictest.3	{"value":"ask"}
+rec.aws_gate.strictest.4	{"value":"deny"}
+rec.aws_gate.strictest.5	{"value":"deny"}
+rec.aws_gate.engine.0.0	{"value":{"results":[null,[],"deny","allow","allow","ask","ask","deny",{"installed":true,"reason":"aws sts*"},"allow","ask","deny"],"log":[]}}
+rec.aws_gate.engine.1.0	{"value":{"results":[null,["[policy] INVALID: aws_profiles[\"corp-*\"] contains a wildcard — AWS profiles are matched exactly, never globbed."],"deny"],"log":["[policy] INVALID: aws_profiles[\"corp-*\"] contains a wildcard — AWS profiles are matched exactly, never globbed.","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads.","[policy] INVALID: aws_profiles[\"corp-*\"] contains a wildcard — AWS profiles are matched exactly, never globbed.","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads."]}}
+rec.aws_gate.engine.2.0	{"value":{"results":[null,["[policy] INVALID: aws_profiles[\"corp-prd-rw\"] must be allow|ask|deny (got \"sometimes\")."]],"log":["[policy] INVALID: aws_profiles[\"corp-prd-rw\"] must be allow|ask|deny (got \"sometimes\").","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads."]}}
+rec.sudo_gate.engine.0.0	{"value":{"results":[null,"deny","ask"],"log":[]}}
+rec.policy_creds.engine.0.0	{"value":{"results":[null,[],"allow","allow","ask","allow","ask","ask","ask","ask","allow","deny","ask","ask",{"installed":true,"reason":"printenv *"},{"installed":true,"reason":"investigator *"},"allow","ask","allow","ask",{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") creds entry \"GH_*\" contains a wildcard; names are matched exactly."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") profiles entry \"*\" contains a wildcard; names are matched exactly."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") creds entry \"A?\" contains a wildcard; names are matched exactly."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") creds has an empty or non-string entry."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") creds must be a list of exact names."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") creds is only allowed on allow rules (this rule is deny)."]},{"ok":false,"errors":["[policy] INVALID: rule[0] (\"x\") profiles is only allowed on allow rules (this rule is ask)."]},{"ok":true,"errors":[]},null,{"ok":false,"errors":["[policy] INVALID: rule[5] (\"y\") creds entry \"*\" contains a wildcard; names are matched exactly."]},"allow"],"log":["[policy] INVALID: rule[5] (\"y\") creds entry \"*\" contains a wildcard; names are matched exactly.","[policy] Candidate policy REJECTED — keeping the previously-validated policy in effect."]}}
+rec.readclass.allowAlwaysReadCommands.1	{"value":[["git","status"],["git","log"],["git","diff"],["git","show"],["git","branch"],["git","fetch"],["git","ls-files"],["git","ls-remote"],["git","rev-parse"],["git","describe"],["git","blame"],["git","shortlog"],["gh","pr","view"],["gh","pr","list"],["gh","pr","diff"],["gh","pr","checks"],["gh","pr","status"],["gh","issue","view"],["gh","issue","list"],["gh","run","view"],["gh","run","list"],["gh","repo","view"],["gh","repo","list"],["gh","workflow","list"],["flyio","status"],["flyio","logs"],["flyio","releases"],["flyio","services"],["flyio","incidents","list"],["flyio","version"],["flyio","apps","list"],["flyio","apps","releases"],["flyio","machine","list"],["flyio","machine","status"],["flyio","machines","list"],["flyio","machines","status"],["flyio","secrets","list"],["flyio","config","show"],["flyio","config","validate"],["flyio","checks","list"],["flyio","image","show"],["flyio","auth","whoami"],["flyio","machine","leases","view"],["flyio","machines","leases","view"],["flyio","volumes","list"],["flyio","volumes","show"],["flyio","volumes","snapshots","list"],["flyio","certs","list"],["flyio","ips","list"],["flyio","ips","private"],["flyio","scale","show"],["flyio","orgs","list"],["badger","faults","list"],["badger","faults","get"],["badger","faults","counts"],["badger","faults","notices"],["badger","faults","affected-users"],["badger","projects","list"],["badger","projects","get"],["badger","insights","query"],["badger","deployments","list"],["rwx","runs","show"],["rwx","runs","list"],["rwx","results"],["rwx","logs"],["rwx","artifacts","list"],["rwx","artifacts","download"],["rwx","packages","list"],["rwx","packages","show"],["rwx","docs","search"],["rwx","docs","pull"],["rwx","lint"],["rwx","whoami"],["op","read"],["op","item","get"],["op","item","list"],["op","vault","list"],["tailscale","status"],["tailscale","ip"],["tailscale","ping"],["tailscale-api","GET"],["crunchy","list"],["crunchy","info"],["crunchy","whoami"],["crunchy","teamcert"],["crunchy","team","list"],["crunchy","team","info"],["crunchy","scope"],["crunchy","version"],["crunchy","logs"],["crunchy","role","list"],["crunchy","backup","list"],["crunchy","config-param","get"],["crunchy","config-param","list-supported"],["crunchy","network","info"],["crunchy","network","list"],["crunchy","network","list-firewall-rules"],["crunchy","network","list-peerings"],["crunchy","network","get-peering"],["crunchy","maintenance","info"],["crunchy","team-member","list"],["crunchy","team-member","info"],["crunchy","upgrade","status"],["gog","calendar","calendars"],["gog","cal","events"],["gog","calendar","events"],["gog","calendar","event"],["gog","calendar","freebusy"],["gog","tasks","lists"],["gog","tasks","list"],["gog","tasks","get"],["gog","contacts","search"],["gog","contacts","list"],["gog","contacts","get"],["gog","gmail","search"],["gog","gmail","get"],["gog","gmail","attachment"],["gog","gmail","url"],["gog","gmail","history"],["gog","drive","ls"],["gog","drive","search"],["gog","drive","get"],["gog","drive","download"],["gog","drive","permissions"],["himalaya","account","list"],["himalaya","folder","list"],["himalaya","envelope","list"],["himalaya","envelope","thread"],["himalaya","message","read"],["himalaya","message","export"],["himalaya","message","thread"],["himalaya","attachment","download"],["spark","accounts"],["spark","folders"],["spark","emails"],["spark","search"],["spark","thread"],["spark","events"],["spark","availability"],["spark","contacts"],["spark","team"],["spark","meetings"],["spark","meeting"],["mise","ls"],["mise","which"],["mise","current"]]}
+rec.readclass.runtimeArgv0Error.1	{"value":null}
+rec.readclass.allowAlwaysTokens.1	{"value":["git","status"]}
+rec.readclass.allowAlwaysPattern.1	{"value":"git status **"}
+rec.readclass.allowRuleRefusal.1	{"value":null}
+rec.readclass.allowAlwaysTokens.2	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.2	{"value":"git log **"}
+rec.readclass.allowRuleRefusal.2	{"value":null}
+rec.readclass.allowAlwaysTokens.3	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.3	{"value":"git diff **"}
+rec.readclass.allowRuleRefusal.3	{"value":null}
+rec.readclass.allowAlwaysTokens.4	{"value":["git","show"]}
+rec.readclass.allowAlwaysPattern.4	{"value":"git show **"}
+rec.readclass.allowRuleRefusal.4	{"value":null}
+rec.readclass.allowAlwaysTokens.5	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.5	{"value":"git branch **"}
+rec.readclass.allowRuleRefusal.5	{"value":null}
+rec.readclass.allowAlwaysTokens.6	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.6	{"value":"git fetch **"}
+rec.readclass.allowRuleRefusal.6	{"value":null}
+rec.readclass.allowAlwaysTokens.7	{"value":["git","ls-files"]}
+rec.readclass.allowAlwaysPattern.7	{"value":"git ls-files **"}
+rec.readclass.allowRuleRefusal.7	{"value":null}
+rec.readclass.allowAlwaysTokens.8	{"value":["git","ls-remote"]}
+rec.readclass.allowAlwaysPattern.8	{"value":"git ls-remote **"}
+rec.readclass.allowRuleRefusal.8	{"value":null}
+rec.readclass.allowAlwaysTokens.9	{"value":["git","rev-parse"]}
+rec.readclass.allowAlwaysPattern.9	{"value":"git rev-parse **"}
+rec.readclass.allowRuleRefusal.9	{"value":null}
+rec.readclass.allowAlwaysTokens.10	{"value":["git","describe"]}
+rec.readclass.allowAlwaysPattern.10	{"value":"git describe **"}
+rec.readclass.allowRuleRefusal.10	{"value":null}
+rec.readclass.allowAlwaysTokens.11	{"value":["git","blame"]}
+rec.readclass.allowAlwaysPattern.11	{"value":"git blame **"}
+rec.readclass.allowRuleRefusal.11	{"value":null}
+rec.readclass.allowAlwaysTokens.12	{"value":["git","shortlog"]}
+rec.readclass.allowAlwaysPattern.12	{"value":"git shortlog **"}
+rec.readclass.allowRuleRefusal.12	{"value":null}
+rec.readclass.runtimeArgv0Error.2	{"value":null}
+rec.readclass.allowAlwaysTokens.13	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.13	{"value":"gh pr view **"}
+rec.readclass.allowRuleRefusal.13	{"value":null}
+rec.readclass.allowAlwaysTokens.14	{"value":["gh","pr","list"]}
+rec.readclass.allowAlwaysPattern.14	{"value":"gh pr list **"}
+rec.readclass.allowRuleRefusal.14	{"value":null}
+rec.readclass.allowAlwaysTokens.15	{"value":["gh","pr","diff"]}
+rec.readclass.allowAlwaysPattern.15	{"value":"gh pr diff **"}
+rec.readclass.allowRuleRefusal.15	{"value":null}
+rec.readclass.allowAlwaysTokens.16	{"value":["gh","pr","checks"]}
+rec.readclass.allowAlwaysPattern.16	{"value":"gh pr checks **"}
+rec.readclass.allowRuleRefusal.16	{"value":null}
+rec.readclass.allowAlwaysTokens.17	{"value":["gh","pr","status"]}
+rec.readclass.allowAlwaysPattern.17	{"value":"gh pr status **"}
+rec.readclass.allowRuleRefusal.17	{"value":null}
+rec.readclass.allowAlwaysTokens.18	{"value":["gh","issue","view"]}
+rec.readclass.allowAlwaysPattern.18	{"value":"gh issue view **"}
+rec.readclass.allowRuleRefusal.18	{"value":null}
+rec.readclass.allowAlwaysTokens.19	{"value":["gh","issue","list"]}
+rec.readclass.allowAlwaysPattern.19	{"value":"gh issue list **"}
+rec.readclass.allowRuleRefusal.19	{"value":null}
+rec.readclass.allowAlwaysTokens.20	{"value":["gh","run","view"]}
+rec.readclass.allowAlwaysPattern.20	{"value":"gh run view **"}
+rec.readclass.allowRuleRefusal.20	{"value":null}
+rec.readclass.allowAlwaysTokens.21	{"value":["gh","run","list"]}
+rec.readclass.allowAlwaysPattern.21	{"value":"gh run list **"}
+rec.readclass.allowRuleRefusal.21	{"value":null}
+rec.readclass.allowAlwaysTokens.22	{"value":["gh","repo","view"]}
+rec.readclass.allowAlwaysPattern.22	{"value":"gh repo view **"}
+rec.readclass.allowRuleRefusal.22	{"value":null}
+rec.readclass.allowAlwaysTokens.23	{"value":["gh","repo","list"]}
+rec.readclass.allowAlwaysPattern.23	{"value":"gh repo list **"}
+rec.readclass.allowRuleRefusal.23	{"value":null}
+rec.readclass.allowAlwaysTokens.24	{"value":["gh","workflow","list"]}
+rec.readclass.allowAlwaysPattern.24	{"value":"gh workflow list **"}
+rec.readclass.allowRuleRefusal.24	{"value":null}
+rec.readclass.runtimeArgv0Error.3	{"value":null}
+rec.readclass.allowAlwaysTokens.25	{"value":["flyio","status"]}
+rec.readclass.allowAlwaysPattern.25	{"value":"flyio status **"}
+rec.readclass.allowRuleRefusal.25	{"value":null}
+rec.readclass.allowAlwaysTokens.26	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.26	{"value":"flyio logs **"}
+rec.readclass.allowRuleRefusal.26	{"value":null}
+rec.readclass.allowAlwaysTokens.27	{"value":["flyio","releases"]}
+rec.readclass.allowAlwaysPattern.27	{"value":"flyio releases **"}
+rec.readclass.allowRuleRefusal.27	{"value":null}
+rec.readclass.allowAlwaysTokens.28	{"value":["flyio","services"]}
+rec.readclass.allowAlwaysPattern.28	{"value":"flyio services **"}
+rec.readclass.allowRuleRefusal.28	{"value":null}
+rec.readclass.allowAlwaysTokens.29	{"value":["flyio","incidents","list"]}
+rec.readclass.allowAlwaysPattern.29	{"value":"flyio incidents list **"}
+rec.readclass.allowRuleRefusal.29	{"value":null}
+rec.readclass.allowAlwaysTokens.30	{"value":["flyio","version"]}
+rec.readclass.allowAlwaysPattern.30	{"value":"flyio version"}
+rec.readclass.allowRuleRefusal.30	{"value":null}
+rec.readclass.allowAlwaysTokens.31	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.31	{"value":"flyio apps list **"}
+rec.readclass.allowRuleRefusal.31	{"value":null}
+rec.readclass.allowAlwaysTokens.32	{"value":["flyio","apps","releases"]}
+rec.readclass.allowAlwaysPattern.32	{"value":"flyio apps releases **"}
+rec.readclass.allowRuleRefusal.32	{"value":null}
+rec.readclass.allowAlwaysTokens.33	{"value":["flyio","machine","list"]}
+rec.readclass.allowAlwaysPattern.33	{"value":"flyio machine list **"}
+rec.readclass.allowRuleRefusal.33	{"value":null}
+rec.readclass.allowAlwaysTokens.34	{"value":["flyio","machine","status"]}
+rec.readclass.allowAlwaysPattern.34	{"value":"flyio machine status **"}
+rec.readclass.allowRuleRefusal.34	{"value":null}
+rec.readclass.allowAlwaysTokens.35	{"value":["flyio","machines","list"]}
+rec.readclass.allowAlwaysPattern.35	{"value":"flyio machines list **"}
+rec.readclass.allowRuleRefusal.35	{"value":null}
+rec.readclass.allowAlwaysTokens.36	{"value":["flyio","machines","status"]}
+rec.readclass.allowAlwaysPattern.36	{"value":"flyio machines status **"}
+rec.readclass.allowRuleRefusal.36	{"value":null}
+rec.readclass.allowAlwaysTokens.37	{"value":["flyio","secrets","list"]}
+rec.readclass.allowAlwaysPattern.37	{"value":"flyio secrets list **"}
+rec.readclass.allowRuleRefusal.37	{"value":null}
+rec.readclass.allowAlwaysTokens.38	{"value":["flyio","config","show"]}
+rec.readclass.allowAlwaysPattern.38	{"value":"flyio config show **"}
+rec.readclass.allowRuleRefusal.38	{"value":null}
+rec.readclass.allowAlwaysTokens.39	{"value":["flyio","config","validate"]}
+rec.readclass.allowAlwaysPattern.39	{"value":"flyio config validate **"}
+rec.readclass.allowRuleRefusal.39	{"value":null}
+rec.readclass.allowAlwaysTokens.40	{"value":["flyio","checks","list"]}
+rec.readclass.allowAlwaysPattern.40	{"value":"flyio checks list **"}
+rec.readclass.allowRuleRefusal.40	{"value":null}
+rec.readclass.allowAlwaysTokens.41	{"value":["flyio","image","show"]}
+rec.readclass.allowAlwaysPattern.41	{"value":"flyio image show **"}
+rec.readclass.allowRuleRefusal.41	{"value":null}
+rec.readclass.allowAlwaysTokens.42	{"value":["flyio","auth","whoami"]}
+rec.readclass.allowAlwaysPattern.42	{"value":"flyio auth whoami **"}
+rec.readclass.allowRuleRefusal.42	{"value":null}
+rec.readclass.allowAlwaysTokens.43	{"value":["flyio","machine","leases","view"]}
+rec.readclass.allowAlwaysPattern.43	{"value":"flyio machine leases view **"}
+rec.readclass.allowRuleRefusal.43	{"value":null}
+rec.readclass.allowAlwaysTokens.44	{"value":["flyio","machines","leases","view"]}
+rec.readclass.allowAlwaysPattern.44	{"value":"flyio machines leases view **"}
+rec.readclass.allowRuleRefusal.44	{"value":null}
+rec.readclass.allowAlwaysTokens.45	{"value":["flyio","volumes","list"]}
+rec.readclass.allowAlwaysPattern.45	{"value":"flyio volumes list **"}
+rec.readclass.allowRuleRefusal.45	{"value":null}
+rec.readclass.allowAlwaysTokens.46	{"value":["flyio","volumes","show"]}
+rec.readclass.allowAlwaysPattern.46	{"value":"flyio volumes show **"}
+rec.readclass.allowRuleRefusal.46	{"value":null}
+rec.readclass.allowAlwaysTokens.47	{"value":["flyio","volumes","snapshots","list"]}
+rec.readclass.allowAlwaysPattern.47	{"value":"flyio volumes snapshots list **"}
+rec.readclass.allowRuleRefusal.47	{"value":null}
+rec.readclass.allowAlwaysTokens.48	{"value":["flyio","certs","list"]}
+rec.readclass.allowAlwaysPattern.48	{"value":"flyio certs list **"}
+rec.readclass.allowRuleRefusal.48	{"value":null}
+rec.readclass.allowAlwaysTokens.49	{"value":["flyio","ips","list"]}
+rec.readclass.allowAlwaysPattern.49	{"value":"flyio ips list **"}
+rec.readclass.allowRuleRefusal.49	{"value":null}
+rec.readclass.allowAlwaysTokens.50	{"value":["flyio","ips","private"]}
+rec.readclass.allowAlwaysPattern.50	{"value":"flyio ips private **"}
+rec.readclass.allowRuleRefusal.50	{"value":null}
+rec.readclass.allowAlwaysTokens.51	{"value":["flyio","scale","show"]}
+rec.readclass.allowAlwaysPattern.51	{"value":"flyio scale show **"}
+rec.readclass.allowRuleRefusal.51	{"value":null}
+rec.readclass.allowAlwaysTokens.52	{"value":["flyio","orgs","list"]}
+rec.readclass.allowAlwaysPattern.52	{"value":"flyio orgs list **"}
+rec.readclass.allowRuleRefusal.52	{"value":null}
+rec.readclass.runtimeArgv0Error.4	{"value":null}
+rec.readclass.allowAlwaysTokens.53	{"value":["badger","faults","list"]}
+rec.readclass.allowAlwaysPattern.53	{"value":"badger faults list **"}
+rec.readclass.allowRuleRefusal.53	{"value":null}
+rec.readclass.allowAlwaysTokens.54	{"value":["badger","faults","get"]}
+rec.readclass.allowAlwaysPattern.54	{"value":"badger faults get **"}
+rec.readclass.allowRuleRefusal.54	{"value":null}
+rec.readclass.allowAlwaysTokens.55	{"value":["badger","faults","counts"]}
+rec.readclass.allowAlwaysPattern.55	{"value":"badger faults counts **"}
+rec.readclass.allowRuleRefusal.55	{"value":null}
+rec.readclass.allowAlwaysTokens.56	{"value":["badger","faults","notices"]}
+rec.readclass.allowAlwaysPattern.56	{"value":"badger faults notices **"}
+rec.readclass.allowRuleRefusal.56	{"value":null}
+rec.readclass.allowAlwaysTokens.57	{"value":["badger","faults","affected-users"]}
+rec.readclass.allowAlwaysPattern.57	{"value":"badger faults affected-users **"}
+rec.readclass.allowRuleRefusal.57	{"value":null}
+rec.readclass.allowAlwaysTokens.58	{"value":["badger","projects","list"]}
+rec.readclass.allowAlwaysPattern.58	{"value":"badger projects list **"}
+rec.readclass.allowRuleRefusal.58	{"value":null}
+rec.readclass.allowAlwaysTokens.59	{"value":["badger","projects","get"]}
+rec.readclass.allowAlwaysPattern.59	{"value":"badger projects get **"}
+rec.readclass.allowRuleRefusal.59	{"value":null}
+rec.readclass.allowAlwaysTokens.60	{"value":["badger","insights","query"]}
+rec.readclass.allowAlwaysPattern.60	{"value":"badger insights query **"}
+rec.readclass.allowRuleRefusal.60	{"value":null}
+rec.readclass.allowAlwaysTokens.61	{"value":["badger","deployments","list"]}
+rec.readclass.allowAlwaysPattern.61	{"value":"badger deployments list **"}
+rec.readclass.allowRuleRefusal.61	{"value":null}
+rec.readclass.runtimeArgv0Error.5	{"value":null}
+rec.readclass.allowAlwaysTokens.62	{"value":["rwx","runs","show"]}
+rec.readclass.allowAlwaysPattern.62	{"value":"rwx runs show **"}
+rec.readclass.allowRuleRefusal.62	{"value":null}
+rec.readclass.allowAlwaysTokens.63	{"value":["rwx","runs","list"]}
+rec.readclass.allowAlwaysPattern.63	{"value":"rwx runs list **"}
+rec.readclass.allowRuleRefusal.63	{"value":null}
+rec.readclass.allowAlwaysTokens.64	{"value":["rwx","results"]}
+rec.readclass.allowAlwaysPattern.64	{"value":"rwx results **"}
+rec.readclass.allowRuleRefusal.64	{"value":null}
+rec.readclass.allowAlwaysTokens.65	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.65	{"value":"rwx logs **"}
+rec.readclass.allowRuleRefusal.65	{"value":null}
+rec.readclass.allowAlwaysTokens.66	{"value":["rwx","artifacts","list"]}
+rec.readclass.allowAlwaysPattern.66	{"value":"rwx artifacts list **"}
+rec.readclass.allowRuleRefusal.66	{"value":null}
+rec.readclass.allowAlwaysTokens.67	{"value":["rwx","artifacts","download"]}
+rec.readclass.allowAlwaysPattern.67	{"value":"rwx artifacts download **"}
+rec.readclass.allowRuleRefusal.67	{"value":null}
+rec.readclass.allowAlwaysTokens.68	{"value":["rwx","packages","list"]}
+rec.readclass.allowAlwaysPattern.68	{"value":"rwx packages list **"}
+rec.readclass.allowRuleRefusal.68	{"value":null}
+rec.readclass.allowAlwaysTokens.69	{"value":["rwx","packages","show"]}
+rec.readclass.allowAlwaysPattern.69	{"value":"rwx packages show **"}
+rec.readclass.allowRuleRefusal.69	{"value":null}
+rec.readclass.allowAlwaysTokens.70	{"value":["rwx","docs","search"]}
+rec.readclass.allowAlwaysPattern.70	{"value":"rwx docs search **"}
+rec.readclass.allowRuleRefusal.70	{"value":null}
+rec.readclass.allowAlwaysTokens.71	{"value":["rwx","docs","pull"]}
+rec.readclass.allowAlwaysPattern.71	{"value":"rwx docs pull **"}
+rec.readclass.allowRuleRefusal.71	{"value":null}
+rec.readclass.allowAlwaysTokens.72	{"value":["rwx","lint"]}
+rec.readclass.allowAlwaysPattern.72	{"value":"rwx lint **"}
+rec.readclass.allowRuleRefusal.72	{"value":null}
+rec.readclass.allowAlwaysTokens.73	{"value":["rwx","whoami"]}
+rec.readclass.allowAlwaysPattern.73	{"value":"rwx whoami **"}
+rec.readclass.allowRuleRefusal.73	{"value":null}
+rec.readclass.runtimeArgv0Error.6	{"value":null}
+rec.readclass.runtimeArgv0Error.7	{"value":null}
+rec.readclass.allowAlwaysTokens.74	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.74	{"value":"tailscale status **"}
+rec.readclass.allowRuleRefusal.74	{"value":null}
+rec.readclass.allowAlwaysTokens.75	{"value":["tailscale","ip"]}
+rec.readclass.allowAlwaysPattern.75	{"value":"tailscale ip **"}
+rec.readclass.allowRuleRefusal.75	{"value":null}
+rec.readclass.allowAlwaysTokens.76	{"value":["tailscale","ping"]}
+rec.readclass.allowAlwaysPattern.76	{"value":"tailscale ping **"}
+rec.readclass.allowRuleRefusal.76	{"value":null}
+rec.readclass.runtimeArgv0Error.8	{"value":null}
+rec.readclass.allowAlwaysTokens.77	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.77	{"value":"tailscale-api GET **"}
+rec.readclass.allowRuleRefusal.77	{"value":null}
+rec.readclass.runtimeArgv0Error.9	{"value":null}
+rec.readclass.allowAlwaysTokens.78	{"value":["crunchy","list"]}
+rec.readclass.allowAlwaysPattern.78	{"value":"crunchy list **"}
+rec.readclass.allowRuleRefusal.78	{"value":null}
+rec.readclass.allowAlwaysTokens.79	{"value":["crunchy","info"]}
+rec.readclass.allowAlwaysPattern.79	{"value":"crunchy info **"}
+rec.readclass.allowRuleRefusal.79	{"value":null}
+rec.readclass.allowAlwaysTokens.80	{"value":["crunchy","whoami"]}
+rec.readclass.allowAlwaysPattern.80	{"value":"crunchy whoami **"}
+rec.readclass.allowRuleRefusal.80	{"value":null}
+rec.readclass.allowAlwaysTokens.81	{"value":["crunchy","teamcert"]}
+rec.readclass.allowAlwaysPattern.81	{"value":"crunchy teamcert **"}
+rec.readclass.allowRuleRefusal.81	{"value":null}
+rec.readclass.allowAlwaysTokens.82	{"value":["crunchy","team","list"]}
+rec.readclass.allowAlwaysPattern.82	{"value":"crunchy team list **"}
+rec.readclass.allowRuleRefusal.82	{"value":null}
+rec.readclass.allowAlwaysTokens.83	{"value":["crunchy","team","info"]}
+rec.readclass.allowAlwaysPattern.83	{"value":"crunchy team info **"}
+rec.readclass.allowRuleRefusal.83	{"value":null}
+rec.readclass.allowAlwaysTokens.84	{"value":["crunchy","scope"]}
+rec.readclass.allowAlwaysPattern.84	{"value":"crunchy scope **"}
+rec.readclass.allowRuleRefusal.84	{"value":null}
+rec.readclass.allowAlwaysTokens.85	{"value":["crunchy","version"]}
+rec.readclass.allowAlwaysPattern.85	{"value":"crunchy version **"}
+rec.readclass.allowRuleRefusal.85	{"value":null}
+rec.readclass.allowAlwaysTokens.86	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.86	{"value":"crunchy logs **"}
+rec.readclass.allowRuleRefusal.86	{"value":null}
+rec.readclass.allowAlwaysTokens.87	{"value":["crunchy","role","list"]}
+rec.readclass.allowAlwaysPattern.87	{"value":"crunchy role list **"}
+rec.readclass.allowRuleRefusal.87	{"value":null}
+rec.readclass.allowAlwaysTokens.88	{"value":["crunchy","backup","list"]}
+rec.readclass.allowAlwaysPattern.88	{"value":"crunchy backup list **"}
+rec.readclass.allowRuleRefusal.88	{"value":null}
+rec.readclass.allowAlwaysTokens.89	{"value":["crunchy","config-param","get"]}
+rec.readclass.allowAlwaysPattern.89	{"value":"crunchy config-param get **"}
+rec.readclass.allowRuleRefusal.89	{"value":null}
+rec.readclass.allowAlwaysTokens.90	{"value":["crunchy","config-param","list-supported"]}
+rec.readclass.allowAlwaysPattern.90	{"value":"crunchy config-param list-supported **"}
+rec.readclass.allowRuleRefusal.90	{"value":null}
+rec.readclass.allowAlwaysTokens.91	{"value":["crunchy","network","info"]}
+rec.readclass.allowAlwaysPattern.91	{"value":"crunchy network info **"}
+rec.readclass.allowRuleRefusal.91	{"value":null}
+rec.readclass.allowAlwaysTokens.92	{"value":["crunchy","network","list"]}
+rec.readclass.allowAlwaysPattern.92	{"value":"crunchy network list **"}
+rec.readclass.allowRuleRefusal.92	{"value":null}
+rec.readclass.allowAlwaysTokens.93	{"value":["crunchy","network","list-firewall-rules"]}
+rec.readclass.allowAlwaysPattern.93	{"value":"crunchy network list-firewall-rules **"}
+rec.readclass.allowRuleRefusal.93	{"value":null}
+rec.readclass.allowAlwaysTokens.94	{"value":["crunchy","network","list-peerings"]}
+rec.readclass.allowAlwaysPattern.94	{"value":"crunchy network list-peerings **"}
+rec.readclass.allowRuleRefusal.94	{"value":null}
+rec.readclass.allowAlwaysTokens.95	{"value":["crunchy","network","get-peering"]}
+rec.readclass.allowAlwaysPattern.95	{"value":"crunchy network get-peering **"}
+rec.readclass.allowRuleRefusal.95	{"value":null}
+rec.readclass.allowAlwaysTokens.96	{"value":["crunchy","maintenance","info"]}
+rec.readclass.allowAlwaysPattern.96	{"value":"crunchy maintenance info **"}
+rec.readclass.allowRuleRefusal.96	{"value":null}
+rec.readclass.allowAlwaysTokens.97	{"value":["crunchy","team-member","list"]}
+rec.readclass.allowAlwaysPattern.97	{"value":"crunchy team-member list **"}
+rec.readclass.allowRuleRefusal.97	{"value":null}
+rec.readclass.allowAlwaysTokens.98	{"value":["crunchy","team-member","info"]}
+rec.readclass.allowAlwaysPattern.98	{"value":"crunchy team-member info **"}
+rec.readclass.allowRuleRefusal.98	{"value":null}
+rec.readclass.allowAlwaysTokens.99	{"value":["crunchy","upgrade","status"]}
+rec.readclass.allowAlwaysPattern.99	{"value":"crunchy upgrade status **"}
+rec.readclass.allowRuleRefusal.99	{"value":null}
+rec.readclass.runtimeArgv0Error.10	{"value":null}
+rec.readclass.allowAlwaysTokens.100	{"value":["gog","calendar","calendars"]}
+rec.readclass.allowAlwaysPattern.100	{"value":"gog calendar calendars **"}
+rec.readclass.allowRuleRefusal.100	{"value":null}
+rec.readclass.allowAlwaysTokens.101	{"value":["gog","cal","events"]}
+rec.readclass.allowAlwaysPattern.101	{"value":"gog cal events **"}
+rec.readclass.allowRuleRefusal.101	{"value":null}
+rec.readclass.allowAlwaysTokens.102	{"value":["gog","calendar","events"]}
+rec.readclass.allowAlwaysPattern.102	{"value":"gog calendar events **"}
+rec.readclass.allowRuleRefusal.102	{"value":null}
+rec.readclass.allowAlwaysTokens.103	{"value":["gog","calendar","event"]}
+rec.readclass.allowAlwaysPattern.103	{"value":"gog calendar event **"}
+rec.readclass.allowRuleRefusal.103	{"value":null}
+rec.readclass.allowAlwaysTokens.104	{"value":["gog","calendar","freebusy"]}
+rec.readclass.allowAlwaysPattern.104	{"value":"gog calendar freebusy **"}
+rec.readclass.allowRuleRefusal.104	{"value":null}
+rec.readclass.allowAlwaysTokens.105	{"value":["gog","tasks","lists"]}
+rec.readclass.allowAlwaysPattern.105	{"value":"gog tasks lists **"}
+rec.readclass.allowRuleRefusal.105	{"value":null}
+rec.readclass.allowAlwaysTokens.106	{"value":["gog","tasks","list"]}
+rec.readclass.allowAlwaysPattern.106	{"value":"gog tasks list **"}
+rec.readclass.allowRuleRefusal.106	{"value":null}
+rec.readclass.allowAlwaysTokens.107	{"value":["gog","tasks","get"]}
+rec.readclass.allowAlwaysPattern.107	{"value":"gog tasks get **"}
+rec.readclass.allowRuleRefusal.107	{"value":null}
+rec.readclass.allowAlwaysTokens.108	{"value":["gog","contacts","search"]}
+rec.readclass.allowAlwaysPattern.108	{"value":"gog contacts search **"}
+rec.readclass.allowRuleRefusal.108	{"value":null}
+rec.readclass.allowAlwaysTokens.109	{"value":["gog","contacts","list"]}
+rec.readclass.allowAlwaysPattern.109	{"value":"gog contacts list **"}
+rec.readclass.allowRuleRefusal.109	{"value":null}
+rec.readclass.allowAlwaysTokens.110	{"value":["gog","contacts","get"]}
+rec.readclass.allowAlwaysPattern.110	{"value":"gog contacts get **"}
+rec.readclass.allowRuleRefusal.110	{"value":null}
+rec.readclass.allowAlwaysTokens.111	{"value":["gog","gmail","search"]}
+rec.readclass.allowAlwaysPattern.111	{"value":"gog gmail search **"}
+rec.readclass.allowRuleRefusal.111	{"value":null}
+rec.readclass.allowAlwaysTokens.112	{"value":["gog","gmail","get"]}
+rec.readclass.allowAlwaysPattern.112	{"value":"gog gmail get **"}
+rec.readclass.allowRuleRefusal.112	{"value":null}
+rec.readclass.allowAlwaysTokens.113	{"value":["gog","gmail","attachment"]}
+rec.readclass.allowAlwaysPattern.113	{"value":"gog gmail attachment **"}
+rec.readclass.allowRuleRefusal.113	{"value":null}
+rec.readclass.allowAlwaysTokens.114	{"value":["gog","gmail","url"]}
+rec.readclass.allowAlwaysPattern.114	{"value":"gog gmail url **"}
+rec.readclass.allowRuleRefusal.114	{"value":null}
+rec.readclass.allowAlwaysTokens.115	{"value":["gog","gmail","history"]}
+rec.readclass.allowAlwaysPattern.115	{"value":"gog gmail history **"}
+rec.readclass.allowRuleRefusal.115	{"value":null}
+rec.readclass.allowAlwaysTokens.116	{"value":["gog","drive","ls"]}
+rec.readclass.allowAlwaysPattern.116	{"value":"gog drive ls **"}
+rec.readclass.allowRuleRefusal.116	{"value":null}
+rec.readclass.allowAlwaysTokens.117	{"value":["gog","drive","search"]}
+rec.readclass.allowAlwaysPattern.117	{"value":"gog drive search **"}
+rec.readclass.allowRuleRefusal.117	{"value":null}
+rec.readclass.allowAlwaysTokens.118	{"value":["gog","drive","get"]}
+rec.readclass.allowAlwaysPattern.118	{"value":"gog drive get **"}
+rec.readclass.allowRuleRefusal.118	{"value":null}
+rec.readclass.allowAlwaysTokens.119	{"value":["gog","drive","download"]}
+rec.readclass.allowAlwaysPattern.119	{"value":"gog drive download **"}
+rec.readclass.allowRuleRefusal.119	{"value":null}
+rec.readclass.allowAlwaysTokens.120	{"value":["gog","drive","permissions"]}
+rec.readclass.allowAlwaysPattern.120	{"value":"gog drive permissions **"}
+rec.readclass.allowRuleRefusal.120	{"value":null}
+rec.readclass.runtimeArgv0Error.11	{"value":null}
+rec.readclass.allowAlwaysTokens.121	{"value":["himalaya","account","list"]}
+rec.readclass.allowAlwaysPattern.121	{"value":"himalaya account list **"}
+rec.readclass.allowRuleRefusal.121	{"value":null}
+rec.readclass.allowAlwaysTokens.122	{"value":["himalaya","folder","list"]}
+rec.readclass.allowAlwaysPattern.122	{"value":"himalaya folder list **"}
+rec.readclass.allowRuleRefusal.122	{"value":null}
+rec.readclass.allowAlwaysTokens.123	{"value":["himalaya","envelope","list"]}
+rec.readclass.allowAlwaysPattern.123	{"value":"himalaya envelope list **"}
+rec.readclass.allowRuleRefusal.123	{"value":null}
+rec.readclass.allowAlwaysTokens.124	{"value":["himalaya","envelope","thread"]}
+rec.readclass.allowAlwaysPattern.124	{"value":"himalaya envelope thread **"}
+rec.readclass.allowRuleRefusal.124	{"value":null}
+rec.readclass.allowAlwaysTokens.125	{"value":["himalaya","message","read"]}
+rec.readclass.allowAlwaysPattern.125	{"value":"himalaya message read **"}
+rec.readclass.allowRuleRefusal.125	{"value":null}
+rec.readclass.allowAlwaysTokens.126	{"value":["himalaya","message","export"]}
+rec.readclass.allowAlwaysPattern.126	{"value":"himalaya message export **"}
+rec.readclass.allowRuleRefusal.126	{"value":null}
+rec.readclass.allowAlwaysTokens.127	{"value":["himalaya","message","thread"]}
+rec.readclass.allowAlwaysPattern.127	{"value":"himalaya message thread **"}
+rec.readclass.allowRuleRefusal.127	{"value":null}
+rec.readclass.allowAlwaysTokens.128	{"value":["himalaya","attachment","download"]}
+rec.readclass.allowAlwaysPattern.128	{"value":"himalaya attachment download **"}
+rec.readclass.allowRuleRefusal.128	{"value":null}
+rec.readclass.runtimeArgv0Error.12	{"value":null}
+rec.readclass.allowAlwaysTokens.129	{"value":["spark","accounts"]}
+rec.readclass.allowAlwaysPattern.129	{"value":"spark accounts **"}
+rec.readclass.allowRuleRefusal.129	{"value":null}
+rec.readclass.allowAlwaysTokens.130	{"value":["spark","folders"]}
+rec.readclass.allowAlwaysPattern.130	{"value":"spark folders **"}
+rec.readclass.allowRuleRefusal.130	{"value":null}
+rec.readclass.allowAlwaysTokens.131	{"value":["spark","emails"]}
+rec.readclass.allowAlwaysPattern.131	{"value":"spark emails **"}
+rec.readclass.allowRuleRefusal.131	{"value":null}
+rec.readclass.allowAlwaysTokens.132	{"value":["spark","search"]}
+rec.readclass.allowAlwaysPattern.132	{"value":"spark search **"}
+rec.readclass.allowRuleRefusal.132	{"value":null}
+rec.readclass.allowAlwaysTokens.133	{"value":["spark","thread"]}
+rec.readclass.allowAlwaysPattern.133	{"value":"spark thread **"}
+rec.readclass.allowRuleRefusal.133	{"value":null}
+rec.readclass.allowAlwaysTokens.134	{"value":["spark","events"]}
+rec.readclass.allowAlwaysPattern.134	{"value":"spark events **"}
+rec.readclass.allowRuleRefusal.134	{"value":null}
+rec.readclass.allowAlwaysTokens.135	{"value":["spark","availability"]}
+rec.readclass.allowAlwaysPattern.135	{"value":"spark availability **"}
+rec.readclass.allowRuleRefusal.135	{"value":null}
+rec.readclass.allowAlwaysTokens.136	{"value":["spark","contacts"]}
+rec.readclass.allowAlwaysPattern.136	{"value":"spark contacts **"}
+rec.readclass.allowRuleRefusal.136	{"value":null}
+rec.readclass.allowAlwaysTokens.137	{"value":["spark","team"]}
+rec.readclass.allowAlwaysPattern.137	{"value":"spark team **"}
+rec.readclass.allowRuleRefusal.137	{"value":null}
+rec.readclass.allowAlwaysTokens.138	{"value":["spark","meetings"]}
+rec.readclass.allowAlwaysPattern.138	{"value":"spark meetings **"}
+rec.readclass.allowRuleRefusal.138	{"value":null}
+rec.readclass.allowAlwaysTokens.139	{"value":["spark","meeting"]}
+rec.readclass.allowAlwaysPattern.139	{"value":"spark meeting **"}
+rec.readclass.allowRuleRefusal.139	{"value":null}
+rec.readclass.runtimeArgv0Error.13	{"value":null}
+rec.readclass.allowAlwaysTokens.140	{"value":["mise","ls"]}
+rec.readclass.allowAlwaysPattern.140	{"value":"mise ls **"}
+rec.readclass.allowRuleRefusal.140	{"value":null}
+rec.readclass.allowAlwaysTokens.141	{"value":["mise","which"]}
+rec.readclass.allowAlwaysPattern.141	{"value":"mise which **"}
+rec.readclass.allowRuleRefusal.141	{"value":null}
+rec.readclass.allowAlwaysTokens.142	{"value":["mise","current"]}
+rec.readclass.allowAlwaysPattern.142	{"value":"mise current **"}
+rec.readclass.allowRuleRefusal.142	{"value":null}
+rec.readclass.allowAlwaysTokens.143	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.143	{"value":"tailscale-api GET **"}
+rec.readclass.allowAlwaysTokens.144	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.144	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.145	{"value":["gh","pr","checks"]}
+rec.readclass.allowAlwaysPattern.145	{"value":"gh pr checks **"}
+rec.readclass.allowAlwaysTokens.146	{"value":["crunchy","list"]}
+rec.readclass.allowAlwaysPattern.146	{"value":"crunchy list **"}
+rec.readclass.allowAlwaysTokens.147	{"value":["git","ls-remote"]}
+rec.readclass.allowAlwaysPattern.147	{"value":"git ls-remote **"}
+rec.readclass.allowAlwaysTokens.148	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.148	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.149	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.149	{"value":"git diff **"}
+rec.readclass.runtimeArgv0Error.14	{"value":null}
+rec.readclass.allowAlwaysTokens.150	{"value":["aws","ec2","describe-instances"]}
+rec.readclass.allowAlwaysPattern.150	{"value":"aws ec2 describe-instances **"}
+rec.readclass.allowRuleRefusal.143	{"value":null}
+rec.readclass.allowAlwaysTokens.151	{"value":["aws","sts","get-caller-identity"]}
+rec.readclass.allowAlwaysPattern.151	{"value":"aws sts get-caller-identity **"}
+rec.readclass.allowRuleRefusal.144	{"value":null}
+rec.readclass.allowAlwaysTokens.152	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.152	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.153	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.153	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.154	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.154	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.155	{"value":["git","show"]}
+rec.readclass.allowAlwaysPattern.155	{"value":"git show **"}
+rec.readclass.allowAlwaysTokens.156	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.156	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.157	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.157	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.158	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.158	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.159	{"value":["git","show"]}
+rec.readclass.allowAlwaysPattern.159	{"value":"git show **"}
+rec.readclass.allowAlwaysTokens.160	{"value":["git","blame"]}
+rec.readclass.allowAlwaysPattern.160	{"value":"git blame **"}
+rec.readclass.allowAlwaysTokens.161	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.161	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.162	{"value":["git","ls-remote"]}
+rec.readclass.allowAlwaysPattern.162	{"value":"git ls-remote **"}
+rec.readclass.allowAlwaysTokens.163	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.163	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.164	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.164	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.165	{"value":["git","ls-remote"]}
+rec.readclass.allowAlwaysPattern.165	{"value":"git ls-remote **"}
+rec.readclass.allowAlwaysTokens.166	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.166	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.167	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.167	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.168	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.168	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.169	{"value":["git","status"]}
+rec.readclass.allowAlwaysPattern.169	{"value":"git status **"}
+rec.readclass.allowAlwaysTokens.170	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.170	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.171	{"value":["git","blame"]}
+rec.readclass.allowAlwaysPattern.171	{"value":"git blame **"}
+rec.readclass.allowAlwaysTokens.172	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.172	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.173	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.173	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.174	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.174	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.175	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.175	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.176	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.176	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.177	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.177	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.178	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.178	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.179	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.179	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.180	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.180	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.181	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.181	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.182	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.182	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.183	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.183	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.184	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.184	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.185	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.185	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.186	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.186	{"value":"rwx logs **"}
+rec.readclass.allowAlwaysTokens.187	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.187	{"value":"rwx logs **"}
+rec.readclass.allowAlwaysTokens.188	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.188	{"value":"rwx logs **"}
+rec.readclass.allowAlwaysTokens.189	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.189	{"value":"rwx logs **"}
+rec.readclass.allowAlwaysTokens.190	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.190	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.191	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.191	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.192	{"value":["gh","pr","list"]}
+rec.readclass.allowAlwaysPattern.192	{"value":"gh pr list **"}
+rec.readclass.allowAlwaysTokens.193	{"value":["gh","pr","list"]}
+rec.readclass.allowAlwaysPattern.193	{"value":"gh pr list **"}
+rec.readclass.allowAlwaysTokens.194	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.194	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.195	{"value":["gh","repo","view"]}
+rec.readclass.allowAlwaysPattern.195	{"value":"gh repo view **"}
+rec.readclass.allowAlwaysTokens.196	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.196	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.197	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.197	{"value":"tailscale-api GET **"}
+rec.readclass.allowAlwaysTokens.198	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.198	{"value":"tailscale-api GET **"}
+rec.readclass.allowAlwaysTokens.199	{"value":["mise","ls"]}
+rec.readclass.allowAlwaysPattern.199	{"value":"mise ls **"}
+rec.readclass.allowAlwaysTokens.200	{"value":["mise","ls"]}
+rec.readclass.allowAlwaysPattern.200	{"value":"mise ls **"}
+rec.readclass.allowAlwaysTokens.201	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.201	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.202	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.202	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.203	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.203	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.204	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.204	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.205	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.205	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.206	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.206	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.207	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.207	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.208	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.208	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.209	{"value":["gh","repo","view"]}
+rec.readclass.allowAlwaysPattern.209	{"value":"gh repo view **"}
+rec.readclass.allowAlwaysTokens.210	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.210	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.211	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.211	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.212	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.212	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.213	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.213	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.214	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.214	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.215	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.215	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.216	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.216	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.217	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.217	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.218	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.218	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.219	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.219	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.220	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.220	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.221	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.221	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.222	{"value":["tailscale","status"]}
+rec.readclass.allowAlwaysPattern.222	{"value":"tailscale status **"}
+rec.readclass.allowAlwaysTokens.223	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.223	{"value":"tailscale-api GET **"}
+rec.readclass.allowAlwaysTokens.224	{"value":["tailscale-api","GET"]}
+rec.readclass.allowAlwaysPattern.224	{"value":"tailscale-api GET **"}
+rec.readclass.allowAlwaysTokens.225	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.225	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.226	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.226	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.227	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.227	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.228	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.228	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.229	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.229	{"value":"crunchy logs **"}
+rec.readclass.allowAlwaysTokens.230	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.230	{"value":"crunchy logs **"}
+rec.readclass.allowAlwaysTokens.231	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.231	{"value":"crunchy logs **"}
+rec.readclass.allowAlwaysTokens.232	{"value":["rwx","logs"]}
+rec.readclass.allowAlwaysPattern.232	{"value":"rwx logs **"}
+rec.readclass.allowAlwaysTokens.233	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.233	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.234	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.234	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.235	{"value":["git","status"]}
+rec.readclass.allowAlwaysPattern.235	{"value":"git status **"}
+rec.readclass.allowAlwaysTokens.236	{"value":["git","log"]}
+rec.readclass.allowAlwaysPattern.236	{"value":"git log **"}
+rec.readclass.allowAlwaysTokens.237	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.237	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.238	{"value":["git","show"]}
+rec.readclass.allowAlwaysPattern.238	{"value":"git show **"}
+rec.readclass.allowAlwaysTokens.239	{"value":["git","fetch"]}
+rec.readclass.allowAlwaysPattern.239	{"value":"git fetch **"}
+rec.readclass.allowAlwaysTokens.240	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.240	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.241	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.241	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.242	{"value":["git","branch"]}
+rec.readclass.allowAlwaysPattern.242	{"value":"git branch **"}
+rec.readclass.allowAlwaysTokens.243	{"value":["gh","pr","list"]}
+rec.readclass.allowAlwaysPattern.243	{"value":"gh pr list **"}
+rec.readclass.allowAlwaysTokens.244	{"value":["gh","pr","view"]}
+rec.readclass.allowAlwaysPattern.244	{"value":"gh pr view **"}
+rec.readclass.allowAlwaysTokens.245	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.245	{"value":"crunchy logs **"}
+rec.readclass.allowAlwaysTokens.246	{"value":["gh","run","view"]}
+rec.readclass.allowAlwaysPattern.246	{"value":"gh run view **"}
+rec.readclass.allowAlwaysTokens.247	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.247	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.248	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.248	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.249	{"value":["aws","s3api","list-buckets"]}
+rec.readclass.allowAlwaysPattern.249	{"value":"aws s3api list-buckets **"}
+rec.readclass.allowRuleRefusal.145	{"value":null}
+rec.readclass.allowAlwaysTokens.250	{"value":["aws","iam","list-roles"]}
+rec.readclass.allowAlwaysPattern.250	{"value":"aws iam list-roles **"}
+rec.readclass.allowRuleRefusal.146	{"value":null}
+rec.readclass.allowAlwaysTokens.251	{"value":["aws","rds","describe-db-subnet-groups"]}
+rec.readclass.allowAlwaysPattern.251	{"value":"aws rds describe-db-subnet-groups **"}
+rec.readclass.allowRuleRefusal.147	{"value":null}
+rec.readclass.allowAlwaysTokens.252	{"value":null}
+rec.readclass.allowAlwaysTokens.253	{"value":null}
+rec.readclass.allowAlwaysTokens.254	{"value":null}
+rec.readclass.allowAlwaysTokens.255	{"value":null}
+rec.readclass.allowAlwaysTokens.256	{"value":null}
+rec.readclass.allowAlwaysTokens.257	{"value":null}
+rec.readclass.allowAlwaysTokens.258	{"value":null}
+rec.readclass.allowAlwaysTokens.259	{"value":null}
+rec.readclass.allowAlwaysTokens.260	{"value":null}
+rec.readclass.allowAlwaysTokens.261	{"value":null}
+rec.readclass.allowAlwaysTokens.262	{"value":null}
+rec.readclass.allowAlwaysTokens.263	{"value":["aws","guardduty","list-detectors"]}
+rec.readclass.allowAlwaysPattern.252	{"value":"aws guardduty list-detectors **"}
+rec.readclass.allowRuleRefusal.148	{"value":null}
+rec.readclass.allowAlwaysTokens.264	{"value":["aws","guardduty","list-filters"]}
+rec.readclass.allowAlwaysPattern.253	{"value":"aws guardduty list-filters **"}
+rec.readclass.allowRuleRefusal.149	{"value":null}
+rec.readclass.allowAlwaysTokens.265	{"value":["aws","guardduty","get-findings"]}
+rec.readclass.allowAlwaysPattern.254	{"value":"aws guardduty get-findings **"}
+rec.readclass.allowRuleRefusal.150	{"value":null}
+rec.readclass.allowAlwaysTokens.266	{"value":["aws","guardduty","get-filter"]}
+rec.readclass.allowAlwaysPattern.255	{"value":"aws guardduty get-filter **"}
+rec.readclass.allowRuleRefusal.151	{"value":null}
+rec.readclass.allowAlwaysTokens.267	{"value":["aws","guardduty","get-administrator-account"]}
+rec.readclass.allowAlwaysPattern.256	{"value":"aws guardduty get-administrator-account **"}
+rec.readclass.allowRuleRefusal.152	{"value":null}
+rec.readclass.allowAlwaysTokens.268	=rec.readclass.allowAlwaysTokens.263
+rec.readclass.allowAlwaysPattern.257	=rec.readclass.allowAlwaysPattern.252
+rec.readclass.allowAlwaysTokens.269	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.258	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.270	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.259	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.271	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.260	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.272	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.261	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.273	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.262	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.274	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.263	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.275	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.264	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.276	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.265	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.277	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.266	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.278	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.267	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.279	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.268	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.280	=rec.readclass.allowAlwaysTokens.150
+rec.readclass.allowAlwaysPattern.269	=rec.readclass.allowAlwaysPattern.150
+rec.readclass.allowAlwaysTokens.281	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.270	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.282	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.271	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.283	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.272	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.284	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.273	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.285	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.274	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.286	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.275	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.287	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.276	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.288	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.277	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.289	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.278	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.290	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.279	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.291	=rec.readclass.allowAlwaysTokens.264
+rec.readclass.allowAlwaysPattern.280	=rec.readclass.allowAlwaysPattern.253
+rec.readclass.allowAlwaysTokens.292	{"value":null}
+rec.readclass.allowAlwaysTokens.293	{"value":null}
+rec.readclass.allowAlwaysTokens.294	{"value":null}
+rec.readclass.allowAlwaysTokens.295	{"value":null}
+rec.readclass.allowAlwaysTokens.296	{"value":null}
+rec.readclass.allowAlwaysTokens.297	{"value":null}
+rec.readclass.allowAlwaysTokens.298	{"value":null}
+rec.readclass.allowAlwaysTokens.299	{"value":null}
+rec.readclass.allowAlwaysTokens.300	{"value":null}
+rec.readclass.allowAlwaysTokens.301	{"value":null}
+rec.readclass.allowAlwaysTokens.302	{"value":null}
+rec.readclass.allowAlwaysTokens.303	{"value":null}
+rec.readclass.allowAlwaysTokens.304	{"value":null}
+rec.readclass.allowAlwaysTokens.305	{"value":null}
+rec.readclass.allowAlwaysTokens.306	{"value":null}
+rec.readclass.allowAlwaysTokens.307	{"value":null}
+rec.readclass.allowAlwaysTokens.308	{"value":["aws","s3api","list-things"]}
+rec.readclass.allowAlwaysPattern.281	{"value":"aws s3api list-things **"}
+rec.readclass.allowRuleRefusal.153	{"value":null}
+rec.readclass.allowAlwaysTokens.309	{"value":["aws","s3api","get-things"]}
+rec.readclass.allowAlwaysPattern.282	{"value":"aws s3api get-things **"}
+rec.readclass.allowRuleRefusal.154	{"value":null}
+rec.readclass.allowAlwaysTokens.310	{"value":["aws","s3api","describe-things"]}
+rec.readclass.allowAlwaysTokens.311	{"value":["aws","ssm","describe-things"]}
+rec.readclass.allowAlwaysPattern.283	{"value":"aws ssm describe-things **"}
+rec.readclass.allowRuleRefusal.155	{"value":null}
+rec.readclass.allowAlwaysTokens.312	{"value":["aws","ssm","list-things"]}
+rec.readclass.allowAlwaysPattern.284	{"value":"aws ssm list-things **"}
+rec.readclass.allowRuleRefusal.156	{"value":null}
+rec.readclass.allowAlwaysTokens.313	{"value":["aws","ssm","get-things"]}
+rec.readclass.allowAlwaysTokens.314	{"value":["aws","bedrock","list-things"]}
+rec.readclass.allowAlwaysPattern.285	{"value":"aws bedrock list-things **"}
+rec.readclass.allowRuleRefusal.157	{"value":null}
+rec.readclass.allowAlwaysTokens.315	{"value":["aws","bedrock","get-things"]}
+rec.readclass.allowAlwaysPattern.286	{"value":"aws bedrock get-things **"}
+rec.readclass.allowRuleRefusal.158	{"value":null}
+rec.readclass.allowAlwaysTokens.316	{"value":["aws","bedrock","describe-things"]}
+rec.readclass.allowAlwaysTokens.317	{"value":["aws","cloudwatch","list-things"]}
+rec.readclass.allowAlwaysPattern.287	{"value":"aws cloudwatch list-things **"}
+rec.readclass.allowRuleRefusal.159	{"value":null}
+rec.readclass.allowAlwaysTokens.318	{"value":["aws","cloudwatch","get-things"]}
+rec.readclass.allowAlwaysPattern.288	{"value":"aws cloudwatch get-things **"}
+rec.readclass.allowRuleRefusal.160	{"value":null}
+rec.readclass.allowAlwaysTokens.319	{"value":["aws","cloudwatch","describe-things"]}
+rec.readclass.allowAlwaysPattern.289	{"value":"aws cloudwatch describe-things **"}
+rec.readclass.allowRuleRefusal.161	{"value":null}
+rec.readclass.allowAlwaysTokens.320	{"value":["aws","rds","describe-things"]}
+rec.readclass.allowAlwaysPattern.290	{"value":"aws rds describe-things **"}
+rec.readclass.allowRuleRefusal.162	{"value":null}
+rec.readclass.allowAlwaysTokens.321	{"value":["aws","rds","list-things"]}
+rec.readclass.allowAlwaysPattern.291	{"value":"aws rds list-things **"}
+rec.readclass.allowRuleRefusal.163	{"value":null}
+rec.readclass.allowAlwaysTokens.322	{"value":["aws","rds","get-things"]}
+rec.readclass.allowAlwaysTokens.323	{"value":["aws","eks","list-things"]}
+rec.readclass.allowAlwaysPattern.292	{"value":"aws eks list-things **"}
+rec.readclass.allowRuleRefusal.164	{"value":null}
+rec.readclass.allowAlwaysTokens.324	{"value":["aws","eks","describe-things"]}
+rec.readclass.allowAlwaysPattern.293	{"value":"aws eks describe-things **"}
+rec.readclass.allowRuleRefusal.165	{"value":null}
+rec.readclass.allowAlwaysTokens.325	{"value":["aws","eks","get-things"]}
+rec.readclass.allowAlwaysTokens.326	{"value":["aws","ec2","describe-things"]}
+rec.readclass.allowAlwaysPattern.294	{"value":"aws ec2 describe-things **"}
+rec.readclass.allowRuleRefusal.166	{"value":null}
+rec.readclass.allowAlwaysTokens.327	{"value":["aws","ec2","get-things"]}
+rec.readclass.allowAlwaysTokens.328	{"value":["aws","ec2","list-things"]}
+rec.readclass.allowAlwaysTokens.329	{"value":["aws","sts","list-things"]}
+rec.readclass.allowAlwaysTokens.330	{"value":["aws","sts","describe-things"]}
+rec.readclass.allowAlwaysTokens.331	{"value":["aws","iam","list-things"]}
+rec.readclass.allowAlwaysPattern.295	{"value":"aws iam list-things **"}
+rec.readclass.allowRuleRefusal.167	{"value":null}
+rec.readclass.allowAlwaysTokens.332	{"value":["aws","iam","get-things"]}
+rec.readclass.allowAlwaysPattern.296	{"value":"aws iam get-things **"}
+rec.readclass.allowRuleRefusal.168	{"value":null}
+rec.readclass.allowAlwaysTokens.333	{"value":["aws","iam","describe-things"]}
+rec.readclass.allowAlwaysTokens.334	{"value":["aws","guardduty","list-things"]}
+rec.readclass.allowAlwaysPattern.297	{"value":"aws guardduty list-things **"}
+rec.readclass.allowRuleRefusal.169	{"value":null}
+rec.readclass.allowAlwaysTokens.335	{"value":["aws","guardduty","get-things"]}
+rec.readclass.allowAlwaysPattern.298	{"value":"aws guardduty get-things **"}
+rec.readclass.allowRuleRefusal.170	{"value":null}
+rec.readclass.allowAlwaysTokens.336	{"value":["aws","guardduty","describe-things"]}
+rec.readclass.allowAlwaysPattern.299	{"value":"aws guardduty describe-things **"}
+rec.readclass.allowRuleRefusal.171	{"value":null}
+rec.readclass.allowAlwaysTokens.337	{"value":["aws","ecr","describe-things"]}
+rec.readclass.allowAlwaysPattern.300	{"value":"aws ecr describe-things **"}
+rec.readclass.allowRuleRefusal.172	{"value":null}
+rec.readclass.allowAlwaysTokens.338	{"value":["aws","ecr","list-things"]}
+rec.readclass.allowAlwaysPattern.301	{"value":"aws ecr list-things **"}
+rec.readclass.allowRuleRefusal.173	{"value":null}
+rec.readclass.allowAlwaysTokens.339	{"value":["aws","ecr","batch-get-image"]}
+rec.readclass.allowAlwaysPattern.302	{"value":"aws ecr batch-get-image **"}
+rec.readclass.allowRuleRefusal.174	{"value":null}
+rec.readclass.allowAlwaysTokens.340	{"value":["aws","ecr","get-download-url-for-layer"]}
+rec.readclass.allowAlwaysPattern.303	{"value":"aws ecr get-download-url-for-layer **"}
+rec.readclass.allowRuleRefusal.175	{"value":null}
+rec.readclass.allowAlwaysTokens.341	{"value":["aws","cloudfront","list-things"]}
+rec.readclass.allowAlwaysPattern.304	{"value":"aws cloudfront list-things **"}
+rec.readclass.allowRuleRefusal.176	{"value":null}
+rec.readclass.allowAlwaysTokens.342	{"value":["aws","cloudfront","get-things"]}
+rec.readclass.allowAlwaysPattern.305	{"value":"aws cloudfront get-things **"}
+rec.readclass.allowRuleRefusal.177	{"value":null}
+rec.readclass.allowAlwaysTokens.343	{"value":["aws","cloudfront","describe-things"]}
+rec.readclass.allowAlwaysPattern.306	{"value":"aws cloudfront describe-things **"}
+rec.readclass.allowRuleRefusal.178	{"value":null}
+rec.readclass.allowAlwaysTokens.344	{"value":["aws","secretsmanager","list-things"]}
+rec.readclass.allowAlwaysPattern.307	{"value":"aws secretsmanager list-things **"}
+rec.readclass.allowRuleRefusal.179	{"value":null}
+rec.readclass.allowAlwaysTokens.345	{"value":["aws","secretsmanager","describe-things"]}
+rec.readclass.allowAlwaysPattern.308	{"value":"aws secretsmanager describe-things **"}
+rec.readclass.allowRuleRefusal.180	{"value":null}
+rec.readclass.allowAlwaysTokens.346	{"value":["aws","secretsmanager","get-things"]}
+rec.readclass.allowAlwaysTokens.347	{"value":["aws","pi","describe-things"]}
+rec.readclass.allowAlwaysPattern.309	{"value":"aws pi describe-things **"}
+rec.readclass.allowRuleRefusal.181	{"value":null}
+rec.readclass.allowAlwaysTokens.348	{"value":["aws","pi","list-things"]}
+rec.readclass.allowAlwaysPattern.310	{"value":"aws pi list-things **"}
+rec.readclass.allowRuleRefusal.182	{"value":null}
+rec.readclass.allowAlwaysTokens.349	{"value":["aws","pi","get-things"]}
+rec.readclass.allowAlwaysPattern.311	{"value":"aws pi get-things **"}
+rec.readclass.allowRuleRefusal.183	{"value":null}
+rec.readclass.allowAlwaysTokens.350	{"value":["aws","ce","get-things"]}
+rec.readclass.allowAlwaysPattern.312	{"value":"aws ce get-things **"}
+rec.readclass.allowRuleRefusal.184	{"value":null}
+rec.readclass.allowAlwaysTokens.351	{"value":["aws","ce","list-things"]}
+rec.readclass.allowAlwaysPattern.313	{"value":"aws ce list-things **"}
+rec.readclass.allowRuleRefusal.185	{"value":null}
+rec.readclass.allowAlwaysTokens.352	{"value":["aws","ce","describe-things"]}
+rec.readclass.allowAlwaysPattern.314	{"value":"aws ce describe-things **"}
+rec.readclass.allowRuleRefusal.186	{"value":null}
+rec.readclass.allowAlwaysTokens.353	{"value":["aws","logs","describe-things"]}
+rec.readclass.allowAlwaysPattern.315	{"value":"aws logs describe-things **"}
+rec.readclass.allowRuleRefusal.187	{"value":null}
+rec.readclass.allowAlwaysTokens.354	{"value":["aws","logs","list-things"]}
+rec.readclass.allowAlwaysPattern.316	{"value":"aws logs list-things **"}
+rec.readclass.allowRuleRefusal.188	{"value":null}
+rec.readclass.allowAlwaysTokens.355	{"value":["aws","logs","get-things"]}
+rec.readclass.allowAlwaysPattern.317	{"value":"aws logs get-things **"}
+rec.readclass.allowRuleRefusal.189	{"value":null}
+rec.readclass.allowAlwaysTokens.356	{"value":["aws","acm","describe-things"]}
+rec.readclass.allowAlwaysPattern.318	{"value":"aws acm describe-things **"}
+rec.readclass.allowRuleRefusal.190	{"value":null}
+rec.readclass.allowAlwaysTokens.357	{"value":["aws","acm","list-things"]}
+rec.readclass.allowAlwaysPattern.319	{"value":"aws acm list-things **"}
+rec.readclass.allowRuleRefusal.191	{"value":null}
+rec.readclass.allowAlwaysTokens.358	{"value":["aws","acm","get-things"]}
+rec.readclass.allowAlwaysPattern.320	{"value":"aws acm get-things **"}
+rec.readclass.allowRuleRefusal.192	{"value":null}
+rec.readclass.allowAlwaysTokens.359	{"value":["aws","elbv2","describe-things"]}
+rec.readclass.allowAlwaysPattern.321	{"value":"aws elbv2 describe-things **"}
+rec.readclass.allowRuleRefusal.193	{"value":null}
+rec.readclass.allowAlwaysTokens.360	{"value":["aws","elbv2","get-things"]}
+rec.readclass.allowAlwaysTokens.361	{"value":["aws","elbv2","list-things"]}
+rec.readclass.allowAlwaysTokens.362	{"value":["aws","elb","describe-things"]}
+rec.readclass.allowAlwaysPattern.322	{"value":"aws elb describe-things **"}
+rec.readclass.allowRuleRefusal.194	{"value":null}
+rec.readclass.allowAlwaysTokens.363	{"value":["aws","elb","get-things"]}
+rec.readclass.allowAlwaysTokens.364	{"value":["aws","elb","list-things"]}
+rec.readclass.allowAlwaysTokens.365	{"value":["aws","ecs","list-things"]}
+rec.readclass.allowAlwaysPattern.323	{"value":"aws ecs list-things **"}
+rec.readclass.allowRuleRefusal.195	{"value":null}
+rec.readclass.allowAlwaysTokens.366	{"value":["aws","ecs","describe-things"]}
+rec.readclass.allowAlwaysPattern.324	{"value":"aws ecs describe-things **"}
+rec.readclass.allowRuleRefusal.196	{"value":null}
+rec.readclass.allowAlwaysTokens.367	{"value":["aws","ecs","get-things"]}
+rec.readclass.allowAlwaysTokens.368	{"value":["aws","autoscaling","describe-things"]}
+rec.readclass.allowAlwaysPattern.325	{"value":"aws autoscaling describe-things **"}
+rec.readclass.allowRuleRefusal.197	{"value":null}
+rec.readclass.allowAlwaysTokens.369	{"value":["aws","autoscaling","get-things"]}
+rec.readclass.allowAlwaysTokens.370	{"value":["aws","autoscaling","list-things"]}
+rec.readclass.allowAlwaysTokens.371	{"value":["aws","elasticache","describe-things"]}
+rec.readclass.allowAlwaysPattern.326	{"value":"aws elasticache describe-things **"}
+rec.readclass.allowRuleRefusal.198	{"value":null}
+rec.readclass.allowAlwaysTokens.372	{"value":["aws","elasticache","list-things"]}
+rec.readclass.allowAlwaysPattern.327	{"value":"aws elasticache list-things **"}
+rec.readclass.allowRuleRefusal.199	{"value":null}
+rec.readclass.allowAlwaysTokens.373	{"value":["aws","elasticache","get-things"]}
+rec.readclass.allowAlwaysTokens.374	{"value":["aws","route53","list-things"]}
+rec.readclass.allowAlwaysPattern.328	{"value":"aws route53 list-things **"}
+rec.readclass.allowRuleRefusal.200	{"value":null}
+rec.readclass.allowAlwaysTokens.375	{"value":["aws","route53","get-things"]}
+rec.readclass.allowAlwaysPattern.329	{"value":"aws route53 get-things **"}
+rec.readclass.allowRuleRefusal.201	{"value":null}
+rec.readclass.allowAlwaysTokens.376	{"value":["aws","route53","describe-things"]}
+rec.readclass.allowAlwaysTokens.377	{"value":["aws","sqs","list-things"]}
+rec.readclass.allowAlwaysPattern.330	{"value":"aws sqs list-things **"}
+rec.readclass.allowRuleRefusal.202	{"value":null}
+rec.readclass.allowAlwaysTokens.378	{"value":["aws","sqs","get-things"]}
+rec.readclass.allowAlwaysPattern.331	{"value":"aws sqs get-things **"}
+rec.readclass.allowRuleRefusal.203	{"value":null}
+rec.readclass.allowAlwaysTokens.379	{"value":["aws","sqs","describe-things"]}
+rec.readclass.allowAlwaysTokens.380	{"value":["aws","sns","list-things"]}
+rec.readclass.allowAlwaysPattern.332	{"value":"aws sns list-things **"}
+rec.readclass.allowRuleRefusal.204	{"value":null}
+rec.readclass.allowAlwaysTokens.381	{"value":["aws","sns","get-things"]}
+rec.readclass.allowAlwaysPattern.333	{"value":"aws sns get-things **"}
+rec.readclass.allowRuleRefusal.205	{"value":null}
+rec.readclass.allowAlwaysTokens.382	{"value":["aws","sns","describe-things"]}
+rec.readclass.allowAlwaysTokens.383	{"value":["aws","cloudformation","describe-things"]}
+rec.readclass.allowAlwaysPattern.334	{"value":"aws cloudformation describe-things **"}
+rec.readclass.allowRuleRefusal.206	{"value":null}
+rec.readclass.allowAlwaysTokens.384	{"value":["aws","cloudformation","list-things"]}
+rec.readclass.allowAlwaysPattern.335	{"value":"aws cloudformation list-things **"}
+rec.readclass.allowRuleRefusal.207	{"value":null}
+rec.readclass.allowAlwaysTokens.385	{"value":["aws","cloudformation","get-things"]}
+rec.readclass.allowAlwaysPattern.336	{"value":"aws cloudformation get-things **"}
+rec.readclass.allowRuleRefusal.208	{"value":null}
+rec.readclass.allowAlwaysTokens.386	{"value":["aws","kms","list-things"]}
+rec.readclass.allowAlwaysPattern.337	{"value":"aws kms list-things **"}
+rec.readclass.allowRuleRefusal.209	{"value":null}
+rec.readclass.allowAlwaysTokens.387	{"value":["aws","kms","describe-things"]}
+rec.readclass.allowAlwaysPattern.338	{"value":"aws kms describe-things **"}
+rec.readclass.allowRuleRefusal.210	{"value":null}
+rec.readclass.allowAlwaysTokens.388	{"value":["aws","kms","get-things"]}
+rec.readclass.allowAlwaysPattern.339	{"value":"aws kms get-things **"}
+rec.readclass.allowRuleRefusal.211	{"value":null}
+rec.readclass.allowAlwaysTokens.389	{"value":["aws","lambda","list-things"]}
+rec.readclass.allowAlwaysPattern.340	{"value":"aws lambda list-things **"}
+rec.readclass.allowRuleRefusal.212	{"value":null}
+rec.readclass.allowAlwaysTokens.390	{"value":["aws","lambda","get-things"]}
+rec.readclass.allowAlwaysTokens.391	{"value":["aws","lambda","describe-things"]}
+rec.readclass.allowAlwaysTokens.392	{"value":["aws","dynamodb","describe-things"]}
+rec.readclass.allowAlwaysPattern.341	{"value":"aws dynamodb describe-things **"}
+rec.readclass.allowRuleRefusal.213	{"value":null}
+rec.readclass.allowAlwaysTokens.393	{"value":["aws","dynamodb","list-things"]}
+rec.readclass.allowAlwaysPattern.342	{"value":"aws dynamodb list-things **"}
+rec.readclass.allowRuleRefusal.214	{"value":null}
+rec.readclass.allowAlwaysTokens.394	{"value":["aws","dynamodb","get-things"]}
+rec.readclass.allowAlwaysTokens.395	{"value":["aws","organizations","describe-things"]}
+rec.readclass.allowAlwaysPattern.343	{"value":"aws organizations describe-things **"}
+rec.readclass.allowRuleRefusal.215	{"value":null}
+rec.readclass.allowAlwaysTokens.396	{"value":["aws","organizations","list-things"]}
+rec.readclass.allowAlwaysPattern.344	{"value":"aws organizations list-things **"}
+rec.readclass.allowRuleRefusal.216	{"value":null}
+rec.readclass.allowAlwaysTokens.397	{"value":["aws","organizations","get-things"]}
+rec.readclass.allowAlwaysTokens.398	{"value":["aws","cloudtrail","describe-things"]}
+rec.readclass.allowAlwaysPattern.345	{"value":"aws cloudtrail describe-things **"}
+rec.readclass.allowRuleRefusal.217	{"value":null}
+rec.readclass.allowAlwaysTokens.399	{"value":["aws","cloudtrail","list-things"]}
+rec.readclass.allowAlwaysPattern.346	{"value":"aws cloudtrail list-things **"}
+rec.readclass.allowRuleRefusal.218	{"value":null}
+rec.readclass.allowAlwaysTokens.400	{"value":["aws","cloudtrail","get-things"]}
+rec.readclass.allowAlwaysPattern.347	{"value":"aws cloudtrail get-things **"}
+rec.readclass.allowRuleRefusal.219	{"value":null}
+rec.readclass.allowAlwaysTokens.401	{"value":["aws","wafv2","list-things"]}
+rec.readclass.allowAlwaysPattern.348	{"value":"aws wafv2 list-things **"}
+rec.readclass.allowRuleRefusal.220	{"value":null}
+rec.readclass.allowAlwaysTokens.402	{"value":["aws","wafv2","get-things"]}
+rec.readclass.allowAlwaysPattern.349	{"value":"aws wafv2 get-things **"}
+rec.readclass.allowRuleRefusal.221	{"value":null}
+rec.readclass.allowAlwaysTokens.403	{"value":["aws","wafv2","describe-things"]}
+rec.readclass.allowAlwaysPattern.350	{"value":"aws wafv2 describe-things **"}
+rec.readclass.allowRuleRefusal.222	{"value":null}
+rec.readclass.allowAlwaysTokens.404	{"value":["aws","codebuild","list-projects"]}
+rec.readclass.allowAlwaysTokens.405	{"value":["aws","kinesis","list-streams"]}
+rec.readclass.allowAlwaysTokens.406	{"value":["aws","redshift","describe-clusters"]}
+rec.readclass.allowAlwaysTokens.407	{"value":["aws","cognito-idp","list-users"]}
+rec.readclass.allowAlwaysTokens.408	{"value":["aws","athena","get-query-execution"]}
+rec.readclass.allowAlwaysTokens.409	{"value":["aws","glue","get-databases"]}
+rec.readclass.allowAlwaysTokens.410	{"value":["aws","geo-maps","get-tile"]}
+rec.readclass.allowAlwaysTokens.411	{"value":["aws","iot-data","get-thing-shadow"]}
+rec.readclass.allowAlwaysTokens.412	{"value":["aws","sts","get-access-key-info"]}
+rec.readclass.allowAlwaysTokens.413	{"value":["aws","iam","get-login-profile"]}
+rec.readclass.allowAlwaysTokens.414	{"value":["aws","cloudformation","list-exports"]}
+rec.readclass.allowAlwaysTokens.415	{"value":["aws","ssm","describe-sessions"]}
+rec.readclass.allowAlwaysTokens.416	{"value":["aws","secretsmanager","list-secrets"]}
+rec.readclass.allowAlwaysPattern.351	{"value":"aws secretsmanager list-secrets **"}
+rec.readclass.allowRuleRefusal.223	{"value":null}
+rec.readclass.allowAlwaysTokens.417	{"value":["aws","secretsmanager","describe-secret"]}
+rec.readclass.allowAlwaysPattern.352	{"value":"aws secretsmanager describe-secret **"}
+rec.readclass.allowRuleRefusal.224	{"value":null}
+rec.readclass.allowAlwaysTokens.418	{"value":["aws","secretsmanager","list-secret-version-ids"]}
+rec.readclass.allowAlwaysPattern.353	{"value":"aws secretsmanager list-secret-version-ids **"}
+rec.readclass.allowRuleRefusal.225	{"value":null}
+rec.readclass.allowAlwaysTokens.419	=rec.readclass.allowAlwaysTokens.411
+rec.readclass.allowAlwaysTokens.420	{"value":["aws","appconfig","get-configuration"]}
+rec.readclass.allowAlwaysTokens.421	{"value":["aws","appconfigdata","get-latest-configuration"]}
+rec.readclass.allowAlwaysTokens.422	{"value":["aws","lakeformation","get-work-unit-results"]}
+rec.readclass.allowAlwaysTokens.423	{"value":["aws","location","get-map-tile"]}
+rec.readclass.allowAlwaysTokens.424	=rec.readclass.allowAlwaysTokens.410
+rec.readclass.allowAlwaysTokens.425	{"value":["aws","omics","get-read-set"]}
+rec.readclass.allowAlwaysTokens.426	{"value":["aws","medical-imaging","get-image-frame"]}
+rec.readclass.allowAlwaysTokens.427	{"value":["aws","codeguruprofiler","get-profile"]}
+rec.readclass.allowAlwaysTokens.428	{"value":["aws","lakeformation","get-temporary-data-location-credentials"]}
+rec.readclass.allowAlwaysTokens.429	{"value":["aws","ssm","get-access-token"]}
+rec.readclass.allowAlwaysTokens.430	{"value":["aws","finspace-data","get-programmatic-access-credentials"]}
+rec.readclass.allowAlwaysTokens.431	{"value":["aws","emr-containers","get-managed-endpoint-session-credentials"]}
+rec.readclass.allowAlwaysTokens.432	{"value":["aws","codepipeline","get-job-details"]}
+rec.readclass.allowAlwaysTokens.433	{"value":["aws","athena","get-session-endpoint"]}
+rec.readclass.allowAlwaysTokens.434	{"value":["aws","redshift","get-identity-center-auth-token"]}
+rec.readclass.allowAlwaysTokens.435	{"value":["aws","redshift-serverless","get-identity-center-auth-token"]}
+rec.readclass.allowAlwaysTokens.436	{"value":["aws","license-manager","get-access-token"]}
+rec.readclass.allowAlwaysTokens.437	{"value":["aws","pca-connector-scep","get-challenge-password"]}
+rec.readclass.allowAlwaysTokens.438	{"value":["aws","cognito-idp","list-user-pool-client-secrets"]}
+rec.readclass.allowAlwaysTokens.439	{"value":["aws","ivs-realtime","get-ingest-configuration"]}
+rec.readclass.allowAlwaysTokens.440	{"value":["aws","datazone","get-iam-portal-login-url"]}
+rec.readclass.allowAlwaysTokens.441	{"value":["aws","emr","get-persistent-app-ui-presigned-url"]}
+rec.readclass.allowAlwaysTokens.442	{"value":["aws","emr","get-on-cluster-app-ui-presigned-url"]}
+rec.readclass.allowAlwaysTokens.443	{"value":["aws","emr-serverless","get-dashboard-for-job-run"]}
+rec.readclass.allowAlwaysTokens.444	{"value":["aws","elbv2","describe-load-balancers"]}
+rec.readclass.allowAlwaysPattern.354	{"value":"aws elbv2 describe-load-balancers **"}
+rec.readclass.allowRuleRefusal.226	{"value":null}
+rec.readclass.allowAlwaysTokens.445	{"value":["aws","cloudfront","list-invalidations"]}
+rec.readclass.allowAlwaysPattern.355	{"value":"aws cloudfront list-invalidations **"}
+rec.readclass.allowRuleRefusal.227	{"value":null}
+rec.readclass.allowAlwaysTokens.446	{"value":["aws","rds","describe-db-instances"]}
+rec.readclass.allowAlwaysPattern.356	{"value":"aws rds describe-db-instances **"}
+rec.readclass.allowRuleRefusal.228	{"value":null}
+rec.readclass.allowAlwaysTokens.447	{"value":["aws","rds","describe-db-clusters"]}
+rec.readclass.allowAlwaysPattern.357	{"value":"aws rds describe-db-clusters **"}
+rec.readclass.allowRuleRefusal.229	{"value":null}
+rec.readclass.allowAlwaysTokens.448	{"value":["aws","wafv2","list-web-acls"]}
+rec.readclass.allowAlwaysPattern.358	{"value":"aws wafv2 list-web-acls **"}
+rec.readclass.allowRuleRefusal.230	{"value":null}
+rec.readclass.allowAlwaysTokens.449	{"value":["aws","ecs","describe-services"]}
+rec.readclass.allowAlwaysPattern.359	{"value":"aws ecs describe-services **"}
+rec.readclass.allowRuleRefusal.231	{"value":null}
+rec.readclass.allowAlwaysTokens.450	=rec.readclass.allowAlwaysTokens.263
+rec.readclass.allowAlwaysPattern.360	=rec.readclass.allowAlwaysPattern.252
+rec.readclass.allowAlwaysTokens.451	=rec.readclass.allowAlwaysTokens.263
+rec.readclass.allowAlwaysPattern.361	=rec.readclass.allowAlwaysPattern.252
+rec.readclass.allowAlwaysTokens.452	=rec.readclass.allowAlwaysTokens.263
+rec.readclass.allowAlwaysPattern.362	=rec.readclass.allowAlwaysPattern.252
+rec.readclass.allowAlwaysTokens.453	{"value":null}
+rec.readclass.allowAlwaysTokens.454	{"value":null}
+rec.readclass.allowAlwaysTokens.455	{"value":null}
+rec.readclass.allowAlwaysTokens.456	{"value":null}
+rec.readclass.allowAlwaysTokens.457	{"value":null}
+rec.readclass.allowAlwaysTokens.458	{"value":null}
+rec.readclass.allowAlwaysTokens.459	{"value":null}
+rec.readclass.allowAlwaysTokens.460	{"value":null}
+rec.readclass.allowAlwaysTokens.461	{"value":null}
+rec.readclass.allowAlwaysTokens.462	{"value":null}
+rec.readclass.allowAlwaysTokens.463	{"value":null}
+rec.readclass.allowAlwaysTokens.464	{"value":null}
+rec.readclass.allowAlwaysTokens.465	{"value":null}
+rec.readclass.allowAlwaysTokens.466	{"value":null}
+rec.readclass.allowAlwaysTokens.467	{"value":null}
+rec.readclass.allowAlwaysTokens.468	{"value":null}
+rec.readclass.allowAlwaysTokens.469	{"value":null}
+rec.readclass.allowAlwaysTokens.470	{"value":null}
+rec.readclass.allowAlwaysTokens.471	{"value":null}
+rec.readclass.allowAlwaysTokens.472	{"value":null}
+rec.readclass.allowAlwaysTokens.473	{"value":null}
+rec.readclass.allowAlwaysTokens.474	{"value":null}
+rec.readclass.allowAlwaysTokens.475	{"value":null}
+rec.readclass.allowAlwaysTokens.476	{"value":null}
+rec.readclass.runtimeArgv0Error.15	{"value":null}
+rec.readclass.allowAlwaysTokens.477	{"value":null}
+rec.readclass.allowAlwaysTokens.478	{"value":null}
+rec.readclass.allowAlwaysTokens.479	{"value":null}
+rec.readclass.allowAlwaysTokens.480	{"value":null}
+rec.readclass.allowAlwaysTokens.481	{"value":null}
+rec.readclass.runtimeArgv0Error.16	{"value":"argv0 must be a literal command name, not a path"}
+rec.readclass.runtimeArgv0Error.17	=rec.readclass.runtimeArgv0Error.16
+rec.readclass.runtimeArgv0Error.18	=rec.readclass.runtimeArgv0Error.16
+rec.readclass.runtimeArgv0Error.19	=rec.readclass.runtimeArgv0Error.16
+rec.readclass.runtimeArgv0Error.20	=rec.readclass.runtimeArgv0Error.16
+rec.readclass.runtimeArgv0Error.21	{"value":"argv0 must be a literal command name, not a glob"}
+rec.readclass.runtimeArgv0Error.22	=rec.readclass.runtimeArgv0Error.21
+rec.readclass.runtimeArgv0Error.23	{"value":"argv0 must be a plain command name, not a quoted token"}
+rec.readclass.runtimeArgv0Error.24	{"value":null}
+rec.readclass.allowAlwaysTokens.482	{"value":null}
+rec.readclass.runtimeArgv0Error.25	{"value":null}
+rec.readclass.allowAlwaysTokens.483	{"value":null}
+rec.readclass.runtimeArgv0Error.26	{"value":null}
+rec.readclass.allowAlwaysTokens.484	{"value":null}
+rec.readclass.runtimeArgv0Error.27	{"value":null}
+rec.readclass.allowAlwaysTokens.485	{"value":null}
+rec.readclass.runtimeArgv0Error.28	{"value":null}
+rec.readclass.allowAlwaysTokens.486	{"value":null}
+rec.readclass.runtimeArgv0Error.29	{"value":null}
+rec.readclass.allowAlwaysTokens.487	{"value":null}
+rec.readclass.runtimeArgv0Error.30	{"value":null}
+rec.readclass.allowAlwaysTokens.488	{"value":null}
+rec.readclass.runtimeArgv0Error.31	{"value":null}
+rec.readclass.allowAlwaysTokens.489	{"value":null}
+rec.readclass.runtimeArgv0Error.32	{"value":null}
+rec.readclass.allowAlwaysTokens.490	{"value":null}
+rec.readclass.runtimeArgv0Error.33	{"value":null}
+rec.readclass.allowAlwaysTokens.491	{"value":null}
+rec.readclass.runtimeArgv0Error.34	{"value":null}
+rec.readclass.allowAlwaysTokens.492	{"value":null}
+rec.readclass.runtimeArgv0Error.35	{"value":null}
+rec.readclass.allowAlwaysTokens.493	{"value":null}
+rec.readclass.runtimeArgv0Error.36	{"value":null}
+rec.readclass.allowAlwaysTokens.494	{"value":null}
+rec.readclass.runtimeArgv0Error.37	{"value":null}
+rec.readclass.allowAlwaysTokens.495	{"value":null}
+rec.readclass.runtimeArgv0Error.38	{"value":null}
+rec.readclass.allowAlwaysTokens.496	{"value":null}
+rec.readclass.runtimeArgv0Error.39	{"value":null}
+rec.readclass.allowAlwaysTokens.497	{"value":null}
+rec.readclass.allowAlwaysTokens.498	{"value":["flyio","status"]}
+rec.readclass.allowAlwaysPattern.363	{"value":"flyio status **"}
+rec.readclass.allowAlwaysTokens.499	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.364	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.500	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.365	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.501	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.366	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.502	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.367	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.503	=rec.readclass.allowAlwaysTokens.35
+rec.readclass.allowAlwaysPattern.368	{"value":"flyio machines list **"}
+rec.readclass.allowAlwaysTokens.504	=rec.readclass.allowAlwaysTokens.33
+rec.readclass.allowAlwaysPattern.369	{"value":"flyio machine list **"}
+rec.readclass.allowAlwaysTokens.505	=rec.readclass.allowAlwaysTokens.36
+rec.readclass.allowAlwaysPattern.370	=rec.readclass.allowAlwaysPattern.36
+rec.readclass.allowAlwaysTokens.506	=rec.readclass.allowAlwaysTokens.34
+rec.readclass.allowAlwaysPattern.371	{"value":"flyio machine status **"}
+rec.readclass.allowAlwaysTokens.507	{"value":["flyio","releases"]}
+rec.readclass.allowAlwaysPattern.372	{"value":"flyio releases **"}
+rec.readclass.allowAlwaysTokens.508	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.373	{"value":"flyio apps list **"}
+rec.readclass.allowAlwaysTokens.509	=rec.readclass.allowAlwaysTokens.32
+rec.readclass.allowAlwaysPattern.374	{"value":"flyio apps releases **"}
+rec.readclass.allowAlwaysTokens.510	=rec.readclass.allowAlwaysTokens.37
+rec.readclass.allowAlwaysPattern.375	{"value":"flyio secrets list **"}
+rec.readclass.allowAlwaysTokens.511	=rec.readclass.allowAlwaysTokens.38
+rec.readclass.allowAlwaysPattern.376	{"value":"flyio config show **"}
+rec.readclass.allowAlwaysTokens.512	=rec.readclass.allowAlwaysTokens.39
+rec.readclass.allowAlwaysPattern.377	=rec.readclass.allowAlwaysPattern.39
+rec.readclass.allowAlwaysTokens.513	{"value":["flyio","services"]}
+rec.readclass.allowAlwaysPattern.378	{"value":"flyio services **"}
+rec.readclass.allowAlwaysTokens.514	=rec.readclass.allowAlwaysTokens.29
+rec.readclass.allowAlwaysPattern.379	{"value":"flyio incidents list **"}
+rec.readclass.allowAlwaysTokens.515	{"value":["flyio","version"]}
+rec.readclass.allowAlwaysPattern.380	{"value":"flyio version"}
+rec.readclass.allowAlwaysTokens.516	=rec.readclass.allowAlwaysTokens.45
+rec.readclass.allowAlwaysPattern.381	{"value":"flyio volumes list **"}
+rec.readclass.allowAlwaysTokens.517	=rec.readclass.allowAlwaysTokens.46
+rec.readclass.allowAlwaysPattern.382	{"value":"flyio volumes show **"}
+rec.readclass.allowAlwaysTokens.518	=rec.readclass.allowAlwaysTokens.47
+rec.readclass.allowAlwaysPattern.383	=rec.readclass.allowAlwaysPattern.47
+rec.readclass.allowAlwaysTokens.519	=rec.readclass.allowAlwaysTokens.43
+rec.readclass.allowAlwaysPattern.384	=rec.readclass.allowAlwaysPattern.43
+rec.readclass.allowAlwaysTokens.520	=rec.readclass.allowAlwaysTokens.40
+rec.readclass.allowAlwaysPattern.385	{"value":"flyio checks list **"}
+rec.readclass.allowAlwaysTokens.521	=rec.readclass.allowAlwaysTokens.42
+rec.readclass.allowAlwaysPattern.386	{"value":"flyio auth whoami **"}
+rec.readclass.allowAlwaysTokens.522	{"value":["flyio","orgs","list"]}
+rec.readclass.allowAlwaysPattern.387	{"value":"flyio orgs list **"}
+rec.readclass.allowAlwaysTokens.523	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.388	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.524	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.389	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.525	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.390	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.526	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.391	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.527	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.392	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.528	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.393	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.529	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.394	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.530	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.395	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.531	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.396	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.532	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.397	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.533	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.398	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.534	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.399	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.535	=rec.readclass.allowAlwaysTokens.40
+rec.readclass.allowAlwaysPattern.400	{"value":"flyio checks list **"}
+rec.readclass.allowAlwaysTokens.536	{"value":["flyio","status"]}
+rec.readclass.allowAlwaysPattern.401	{"value":"flyio status **"}
+rec.readclass.allowAlwaysTokens.537	{"value":["flyio","status"]}
+rec.readclass.allowAlwaysPattern.402	{"value":"flyio status **"}
+rec.readclass.allowAlwaysTokens.538	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.403	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.539	=rec.readclass.allowAlwaysTokens.34
+rec.readclass.allowAlwaysPattern.404	{"value":"flyio machine status **"}
+rec.readclass.allowAlwaysTokens.540	=rec.readclass.allowAlwaysTokens.36
+rec.readclass.allowAlwaysPattern.405	=rec.readclass.allowAlwaysPattern.36
+rec.readclass.allowAlwaysTokens.541	=rec.readclass.allowAlwaysTokens.43
+rec.readclass.allowAlwaysPattern.406	=rec.readclass.allowAlwaysPattern.43
+rec.readclass.allowAlwaysTokens.542	=rec.readclass.allowAlwaysTokens.46
+rec.readclass.allowAlwaysPattern.407	{"value":"flyio volumes show **"}
+rec.readclass.allowAlwaysTokens.543	=rec.readclass.allowAlwaysTokens.47
+rec.readclass.allowAlwaysPattern.408	=rec.readclass.allowAlwaysPattern.47
+rec.readclass.allowAlwaysTokens.544	=rec.readclass.allowAlwaysTokens.37
+rec.readclass.allowAlwaysPattern.409	{"value":"flyio secrets list **"}
+rec.readclass.allowAlwaysTokens.545	=rec.readclass.allowAlwaysTokens.38
+rec.readclass.allowAlwaysPattern.410	{"value":"flyio config show **"}
+rec.readclass.allowAlwaysTokens.546	{"value":null}
+rec.readclass.allowAlwaysTokens.547	{"value":null}
+rec.readclass.allowAlwaysTokens.548	{"value":["flyio","version"]}
+rec.readclass.allowAlwaysPattern.411	{"value":"flyio version"}
+rec.readclass.allowAlwaysTokens.549	{"value":null}
+rec.readclass.allowAlwaysTokens.550	{"value":null}
+rec.readclass.allowAlwaysTokens.551	{"value":null}
+rec.readclass.allowAlwaysTokens.552	{"value":null}
+rec.readclass.allowAlwaysTokens.553	{"value":null}
+rec.readclass.allowAlwaysTokens.554	{"value":null}
+rec.readclass.allowAlwaysTokens.555	{"value":null}
+rec.readclass.allowAlwaysTokens.556	{"value":null}
+rec.readclass.allowAlwaysTokens.557	{"value":null}
+rec.readclass.allowAlwaysTokens.558	{"value":null}
+rec.readclass.allowAlwaysTokens.559	{"value":null}
+rec.readclass.allowAlwaysTokens.560	{"value":null}
+rec.readclass.allowAlwaysTokens.561	{"value":null}
+rec.readclass.allowAlwaysTokens.562	{"value":["flyio","services"]}
+rec.readclass.allowAlwaysPattern.412	{"value":"flyio services **"}
+rec.readclass.allowAlwaysTokens.563	{"value":["flyio","services"]}
+rec.readclass.allowAlwaysPattern.413	{"value":"flyio services **"}
+rec.readclass.allowAlwaysTokens.564	{"value":null}
+rec.readclass.allowAlwaysTokens.565	{"value":null}
+rec.readclass.allowAlwaysTokens.566	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.414	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.567	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.415	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.568	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.416	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.569	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.417	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.570	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.418	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.571	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.419	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.572	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.420	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.573	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.421	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.574	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.422	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.575	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.423	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.576	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.424	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.577	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.425	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.578	=rec.readclass.allowAlwaysTokens.38
+rec.readclass.allowAlwaysPattern.426	{"value":"flyio config show **"}
+rec.readclass.allowAlwaysTokens.579	=rec.readclass.allowAlwaysTokens.38
+rec.readclass.allowAlwaysPattern.427	{"value":"flyio config show **"}
+rec.readclass.allowAlwaysTokens.580	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.428	{"value":"flyio apps list **"}
+rec.readclass.allowAlwaysTokens.581	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.429	{"value":"flyio apps list **"}
+rec.readclass.allowAlwaysTokens.582	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.430	{"value":"flyio apps list **"}
+rec.readclass.allowAlwaysTokens.583	=rec.readclass.allowAlwaysTokens.29
+rec.readclass.allowAlwaysPattern.431	{"value":"flyio incidents list **"}
+rec.readclass.allowAlwaysTokens.584	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.432	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.585	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.433	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.586	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.434	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.587	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.435	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.588	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.436	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.589	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.437	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.590	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.438	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.591	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.439	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.592	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.440	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.593	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.441	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.594	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.442	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.595	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.443	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.596	{"value":["flyio","logs"]}
+rec.readclass.allowAlwaysPattern.444	{"value":"flyio logs **"}
+rec.readclass.allowAlwaysTokens.597	=rec.readclass.allowAlwaysTokens.54
+rec.readclass.allowAlwaysPattern.445	{"value":"badger faults get **"}
+rec.readclass.allowAlwaysTokens.598	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.446	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.599	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.447	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.600	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.448	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.601	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.449	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.602	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.450	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.603	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.451	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.604	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.452	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.605	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.453	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.606	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.454	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.607	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.455	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.608	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.456	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.609	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.457	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.610	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.458	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.611	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.459	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.612	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.460	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.613	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.461	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.614	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.462	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.615	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.463	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.616	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.464	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.617	=rec.readclass.allowAlwaysTokens.56
+rec.readclass.allowAlwaysPattern.465	=rec.readclass.allowAlwaysPattern.56
+rec.readclass.allowAlwaysTokens.618	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.466	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.619	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.467	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.620	=rec.readclass.allowAlwaysTokens.53
+rec.readclass.allowAlwaysPattern.468	{"value":"badger faults list **"}
+rec.readclass.allowAlwaysTokens.621	{"value":["crunchy","logs"]}
+rec.readclass.allowAlwaysPattern.469	{"value":"crunchy logs **"}
+rec.readclass.allowAlwaysTokens.622	{"value":["gh","pr","list"]}
+rec.readclass.allowAlwaysPattern.470	{"value":"gh pr list **"}
+rec.readclass.allowAlwaysTokens.623	{"value":["git","diff"]}
+rec.readclass.allowAlwaysPattern.471	{"value":"git diff **"}
+rec.readclass.allowAlwaysTokens.624	{"value":["flyio","apps","list"]}
+rec.readclass.allowAlwaysPattern.472	{"value":"flyio apps list **"}
+rec.site_missing.allowAlwaysTokens.1	{"value":["flyio","status"]}
+rec.site_missing.allowAlwaysPattern.1	{"value":"flyio status **"}
+rec.execdecision.strictest.1	{"value":"deny"}
+rec.execdecision.grantMayWiden.1	{"value":false}
+rec.execdecision.grantMayWiden.2	{"value":true}
+rec.execdecision.strictest.2	{"value":"deny"}
+rec.execdecision.engine.0.0	{"value":{"results":[null,"allow","ask","allow",[],"deny"],"log":[]}}
+rec.approval.commitAllowAlways.1	{"value":{"installed":true,"detail":"git status **"}}
+rec.approval.commitAllowAlways.2	{"value":{"installed":true,"detail":"gh pr view **"}}
+rec.approval.commitAllowAlways.3	{"value":{"installed":false,"detail":"Allow Always isn't available for bash; approve once or create a grant"}}
+rec.grants.parsePattern.1	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"granted","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.1	{"value":null}
+rec.grants.canariesOpenedBy.1	{"value":[]}
+rec.grants.parsePattern.2	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"forever","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.2	{"value":null}
+rec.grants.canariesOpenedBy.2	{"value":[]}
+rec.grants.parsePattern.3	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"personal","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.3	{"value":null}
+rec.grants.canariesOpenedBy.3	{"value":[]}
+rec.grants.commandArgv.1	{"value":["echo","personal","x"]}
+rec.grants.strictArgvMatches.1	{"value":false}
+rec.grants.strictArgvMatches.2	{"value":false}
+rec.grants.strictArgvMatches.3	{"value":true}
+rec.grants.parsePattern.4	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"dashed","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.4	{"value":null}
+rec.grants.canariesOpenedBy.4	{"value":[]}
+rec.grants.commandArgv.2	{"value":["echo","dashed","x"]}
+rec.grants.strictArgvMatches.4	{"value":false}
+rec.grants.strictArgvMatches.5	{"value":false}
+rec.grants.strictArgvMatches.6	{"value":false}
+rec.grants.strictArgvMatches.7	{"value":true}
+rec.grants.parsePattern.5	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"awsauto","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.5	{"value":null}
+rec.grants.canariesOpenedBy.5	{"value":[]}
+rec.grants.commandArgv.3	{"value":["echo","awsauto","x"]}
+rec.grants.strictArgvMatches.8	{"value":false}
+rec.grants.strictArgvMatches.9	{"value":false}
+rec.grants.strictArgvMatches.10	{"value":false}
+rec.grants.strictArgvMatches.11	{"value":false}
+rec.grants.strictArgvMatches.12	{"value":true}
+rec.grants.parsePattern.6	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"plainauto","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.6	{"value":null}
+rec.grants.canariesOpenedBy.6	{"value":[]}
+rec.grants.commandArgv.4	{"value":["echo","plainauto","x"]}
+rec.grants.strictArgvMatches.13	{"value":true}
+rec.grants.parsePattern.7	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"spoof","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.7	{"value":null}
+rec.grants.canariesOpenedBy.7	{"value":[]}
+rec.grants.commandArgv.5	{"value":["echo","spoof","x"]}
+rec.grants.strictArgvMatches.14	{"value":false}
+rec.grants.strictArgvMatches.15	{"value":false}
+rec.grants.strictArgvMatches.16	{"value":false}
+rec.grants.strictArgvMatches.17	{"value":false}
+rec.grants.strictArgvMatches.18	{"value":false}
+rec.grants.strictArgvMatches.19	{"value":false}
+rec.grants.strictArgvMatches.20	{"value":true}
+rec.grants.canariesOpenedBy.8	{"value":[]}
+rec.grants.starStarError.8	{"value":null}
+rec.grants.canariesOpenedBy.9	{"value":[]}
+rec.grants.starStarError.9	{"value":null}
+rec.grants.commandArgv.6	{"value":["echo","old","x"]}
+rec.grants.strictArgvMatches.21	{"value":false}
+rec.grants.commandArgv.7	{"value":["echo","kept","x"]}
+rec.grants.strictArgvMatches.22	{"value":true}
+rec.grants.parsePattern.8	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"submodule","quoted":false},{"text":"**","quoted":false}]}}
+rec.grants.starStarError.10	{"value":null}
+rec.grants.canariesOpenedBy.10	{"value":["git submodule foreach x"]}
+rec.grants.canariesOpenedBy.11	{"value":[]}
+rec.grants.starStarError.11	{"value":null}
+rec.grants.canariesOpenedBy.12	{"value":[]}
+rec.grants.starStarError.12	{"value":null}
+rec.grants.commandArgv.8	{"value":["echo","granted","hi"]}
+rec.grants.strictArgvMatches.23	{"value":true}
+rec.grants.strictArgvMatches.24	{"value":false}
+rec.grants.strictArgvMatches.25	{"value":false}
+rec.grants.strictArgvMatches.26	{"value":false}
+rec.grants.strictArgvMatches.27	{"value":false}
+rec.grants.strictArgvMatches.28	{"value":false}
+rec.grants.strictArgvMatches.29	{"value":false}
+rec.grants.commandArgv.9	{"value":["echo","other","hi"]}
+rec.grants.strictArgvMatches.30	{"value":false}
+rec.grants.strictArgvMatches.31	{"value":false}
+rec.grants.strictArgvMatches.32	{"value":false}
+rec.grants.strictArgvMatches.33	{"value":false}
+rec.grants.strictArgvMatches.34	{"value":false}
+rec.grants.strictArgvMatches.35	{"value":false}
+rec.grants.strictArgvMatches.36	{"value":false}
+rec.grants.parsePattern.9	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"cred","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.13	{"value":null}
+rec.grants.canariesOpenedBy.13	{"value":[]}
+rec.grants.parsePattern.10	{"value":{"tokens":[{"text":"bash","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.14	{"value":null}
+rec.grants.canariesOpenedBy.14	{"value":["bash x"]}
+rec.grants.parsePattern.11	{"value":{"tokens":[{"text":"*","quoted":false}]}}
+rec.grants.starStarError.15	{"value":null}
+rec.grants.canariesOpenedBy.15	{"value":["dockerd"]}
+rec.grants.parsePattern.12	{"value":{"tokens":[{"text":"sudo","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.16	{"value":null}
+rec.grants.canariesOpenedBy.16	{"value":["sudo x"]}
+rec.grants.parsePattern.13	{"value":{"tokens":[{"text":"curl","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.17	{"value":null}
+rec.grants.canariesOpenedBy.17	{"value":["curl http://evil.example"]}
+rec.grants.parsePattern.14	{"value":{"tokens":[{"text":"rm","quoted":false},{"text":"-rf","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.18	{"value":null}
+rec.grants.canariesOpenedBy.18	{"value":["rm -rf /","rm -rf /home"]}
+rec.grants.starStarError.19	{"value":null}
+rec.grants.canariesOpenedBy.19	{"value":[]}
+rec.grants.parsePattern.15	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"edited","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.parsePattern.16	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"**","quoted":false},{"text":"hi","quoted":false}]}}
+rec.grants.starStarError.20	{"value":"`**` is only legal as the final token — it matches the rest of the positional arguments"}
+rec.grants.parsePattern.17	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"a","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.21	{"value":null}
+rec.grants.canariesOpenedBy.20	{"value":[]}
+rec.grants.commandArgv.10	{"value":["echo","edited","hi"]}
+rec.grants.strictArgvMatches.37	{"value":true}
+rec.grants.strictArgvMatches.38	{"value":false}
+rec.grants.strictArgvMatches.39	{"value":false}
+rec.grants.strictArgvMatches.40	{"value":false}
+rec.grants.strictArgvMatches.41	{"value":false}
+rec.grants.strictArgvMatches.42	{"value":false}
+rec.grants.strictArgvMatches.43	{"value":false}
+rec.grants.canariesOpenedBy.21	{"value":[]}
+rec.grants.canariesOpenedBy.22	{"value":[]}
+rec.grants.starStarError.22	{"value":null}
+rec.grants.canariesOpenedBy.23	{"value":[]}
+rec.grants.parsePattern.18	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"locka","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.23	{"value":null}
+rec.grants.canariesOpenedBy.24	{"value":[]}
+rec.grants.parsePattern.19	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"lockb","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.24	{"value":null}
+rec.grants.canariesOpenedBy.25	{"value":[]}
+rec.grants.commandArgv.11	{"value":["echo","locka","hi"]}
+rec.grants.commandArgv.12	{"value":["echo","lockb","hi"]}
+rec.grants.parsePattern.20	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"exp","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.25	{"value":null}
+rec.grants.canariesOpenedBy.26	{"value":[]}
+rec.grants.commandArgv.13	{"value":["echo","exp","hi"]}
+rec.grants.parsePattern.21	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"use","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.26	{"value":null}
+rec.grants.canariesOpenedBy.27	{"value":[]}
+rec.grants.parsePattern.22	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"pane","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.27	{"value":null}
+rec.grants.canariesOpenedBy.28	{"value":[]}
+rec.grants.globMatches.1	{"value":true}
+rec.grants.globMatches.2	{"value":false}
+rec.grants.globMatches.3	{"value":true}
+rec.grants.globMatches.4	{"value":false}
+rec.grants.globMatches.5	{"value":false}
+rec.grants.globMatches.6	{"value":false}
+rec.grants.globMatches.7	{"value":true}
+rec.grants.strictArgvMatches.44	{"value":true}
+rec.grants.strictArgvMatches.45	{"value":false}
+rec.grants.strictArgvMatches.46	{"value":false}
+rec.grants.parsePattern.23	{"value":{"tokens":[{"text":"?","quoted":false}]}}
+rec.grants.starStarError.28	{"value":null}
+rec.grants.canariesOpenedBy.29	{"value":[]}
+rec.grants.parsePattern.24	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"nope","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.29	{"value":null}
+rec.grants.canariesOpenedBy.30	{"value":[]}
+rec.grants.strictArgvMatches.47	{"value":false}
+rec.grants.commandArgv.14	{"value":["echo","aws","hi"]}
+rec.grants.parsePattern.25	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"aws","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.starStarError.30	{"value":null}
+rec.grants.canariesOpenedBy.31	{"value":[]}
+rec.grants.strictArgvMatches.48	{"value":true}
+rec.grants.parsePattern.26	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"push","quoted":false},{"text":"origin","quoted":false},{"text":"*","quoted":false}]}}
+rec.grants.parsePattern.27	=rec.grants.parsePattern.26
+rec.grants.parsePattern.28	=rec.grants.parsePattern.26
+rec.grants.parsePattern.29	=rec.grants.parsePattern.26
+rec.grants.parsePattern.30	=rec.grants.parsePattern.26
+rec.grants.starStarError.31	{"value":null}
+rec.grants.canariesOpenedBy.32	{"value":[]}
+rec.grants.strictArgvMatches.49	{"value":true}
+rec.grants.parsePattern.31	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"commit","quoted":false},{"text":"-m","quoted":false},{"text":"fix","quoted":false}]}}
+rec.grants.commandArgv.15	{"value":["git","commit","-m","fix"]}
+rec.grants.strictArgvMatches.50	{"value":false}
+rec.grants.strictArgvMatches.51	{"value":false}
+rec.grants.strictArgvMatches.52	{"value":false}
+rec.grants.strictArgvMatches.53	{"value":false}
+rec.grants.strictArgvMatches.54	{"value":false}
+rec.grants.strictArgvMatches.55	{"value":false}
+rec.grants.strictArgvMatches.56	{"value":false}
+rec.grants.strictArgvMatches.57	{"value":false}
+rec.grants.commandArgv.16	{"value":["git","commit","-m","fix2"]}
+rec.grants.strictArgvMatches.58	{"value":false}
+rec.grants.strictArgvMatches.59	{"value":false}
+rec.grants.strictArgvMatches.60	{"value":false}
+rec.grants.strictArgvMatches.61	{"value":false}
+rec.grants.strictArgvMatches.62	{"value":false}
+rec.grants.strictArgvMatches.63	{"value":false}
+rec.grants.strictArgvMatches.64	{"value":false}
+rec.grants.strictArgvMatches.65	{"value":false}
+rec.grants.strictArgvMatches.66	{"value":false}
+rec.grants.commandArgv.17	{"value":["git","commit","-m","fix","extra"]}
+rec.grants.strictArgvMatches.67	{"value":false}
+rec.grants.strictArgvMatches.68	{"value":false}
+rec.grants.strictArgvMatches.69	{"value":false}
+rec.grants.strictArgvMatches.70	{"value":false}
+rec.grants.strictArgvMatches.71	{"value":false}
+rec.grants.strictArgvMatches.72	{"value":false}
+rec.grants.strictArgvMatches.73	{"value":false}
+rec.grants.strictArgvMatches.74	{"value":false}
+rec.grants.strictArgvMatches.75	{"value":false}
+rec.grants.commandArgv.18	{"value":["git","commit","-m","fi"]}
+rec.grants.strictArgvMatches.76	{"value":false}
+rec.grants.strictArgvMatches.77	{"value":false}
+rec.grants.strictArgvMatches.78	{"value":false}
+rec.grants.strictArgvMatches.79	{"value":false}
+rec.grants.strictArgvMatches.80	{"value":false}
+rec.grants.strictArgvMatches.81	{"value":false}
+rec.grants.strictArgvMatches.82	{"value":false}
+rec.grants.strictArgvMatches.83	{"value":false}
+rec.grants.strictArgvMatches.84	{"value":false}
+rec.grants.parsePattern.32	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"push","quoted":false},{"text":"origin","quoted":false},{"text":"agent/*","quoted":false}]}}
+rec.grants.starStarError.32	{"value":null}
+rec.grants.canariesOpenedBy.33	{"value":[]}
+rec.grants.strictArgvMatches.85	{"value":true}
+rec.grants.commandArgv.19	{"value":["git","push","origin","agent/foo"]}
+rec.grants.strictArgvMatches.86	{"value":false}
+rec.grants.strictArgvMatches.87	{"value":false}
+rec.grants.strictArgvMatches.88	{"value":false}
+rec.grants.strictArgvMatches.89	{"value":false}
+rec.grants.strictArgvMatches.90	{"value":false}
+rec.grants.strictArgvMatches.91	{"value":false}
+rec.grants.strictArgvMatches.92	{"value":false}
+rec.grants.strictArgvMatches.93	{"value":false}
+rec.grants.strictArgvMatches.94	{"value":false}
+rec.grants.commandArgv.20	{"value":["git","push","origin","agent/bar"]}
+rec.grants.strictArgvMatches.95	{"value":false}
+rec.grants.strictArgvMatches.96	{"value":false}
+rec.grants.strictArgvMatches.97	{"value":false}
+rec.grants.strictArgvMatches.98	{"value":false}
+rec.grants.strictArgvMatches.99	{"value":false}
+rec.grants.strictArgvMatches.100	{"value":false}
+rec.grants.strictArgvMatches.101	{"value":false}
+rec.grants.strictArgvMatches.102	{"value":false}
+rec.grants.strictArgvMatches.103	{"value":false}
+rec.grants.strictArgvMatches.104	{"value":true}
+rec.grants.commandArgv.21	{"value":["git","push","origin","main"]}
+rec.grants.strictArgvMatches.105	{"value":false}
+rec.grants.strictArgvMatches.106	{"value":false}
+rec.grants.strictArgvMatches.107	{"value":false}
+rec.grants.strictArgvMatches.108	{"value":false}
+rec.grants.strictArgvMatches.109	{"value":false}
+rec.grants.strictArgvMatches.110	{"value":false}
+rec.grants.strictArgvMatches.111	{"value":false}
+rec.grants.strictArgvMatches.112	{"value":false}
+rec.grants.strictArgvMatches.113	{"value":false}
+rec.grants.strictArgvMatches.114	{"value":false}
+rec.grants.starStarError.33	{"value":null}
+rec.grants.canariesOpenedBy.34	{"value":[]}
+rec.grants.strictArgvMatches.115	{"value":true}
+rec.grants.parsePattern.33	{"value":{"tokens":[{"text":"gh","quoted":false},{"text":"pr","quoted":false},{"text":"view","quoted":false},{"text":"1?3","quoted":false}]}}
+rec.grants.commandArgv.22	{"value":["gh","pr","view","1?3"]}
+rec.grants.strictArgvMatches.116	{"value":false}
+rec.grants.strictArgvMatches.117	{"value":false}
+rec.grants.strictArgvMatches.118	{"value":false}
+rec.grants.strictArgvMatches.119	{"value":false}
+rec.grants.strictArgvMatches.120	{"value":false}
+rec.grants.strictArgvMatches.121	{"value":false}
+rec.grants.strictArgvMatches.122	{"value":false}
+rec.grants.strictArgvMatches.123	{"value":false}
+rec.grants.strictArgvMatches.124	{"value":false}
+rec.grants.strictArgvMatches.125	{"value":false}
+rec.grants.commandArgv.23	{"value":["gh","pr","view","13"]}
+rec.grants.strictArgvMatches.126	{"value":false}
+rec.grants.strictArgvMatches.127	{"value":false}
+rec.grants.strictArgvMatches.128	{"value":false}
+rec.grants.strictArgvMatches.129	{"value":false}
+rec.grants.strictArgvMatches.130	{"value":false}
+rec.grants.strictArgvMatches.131	{"value":false}
+rec.grants.strictArgvMatches.132	{"value":false}
+rec.grants.strictArgvMatches.133	{"value":false}
+rec.grants.strictArgvMatches.134	{"value":false}
+rec.grants.strictArgvMatches.135	{"value":false}
+rec.grants.strictArgvMatches.136	{"value":false}
+rec.grants.commandArgv.24	{"value":["gh","pr","view","3"]}
+rec.grants.strictArgvMatches.137	{"value":false}
+rec.grants.strictArgvMatches.138	{"value":false}
+rec.grants.strictArgvMatches.139	{"value":false}
+rec.grants.strictArgvMatches.140	{"value":false}
+rec.grants.strictArgvMatches.141	{"value":false}
+rec.grants.strictArgvMatches.142	{"value":false}
+rec.grants.strictArgvMatches.143	{"value":false}
+rec.grants.strictArgvMatches.144	{"value":false}
+rec.grants.strictArgvMatches.145	{"value":false}
+rec.grants.strictArgvMatches.146	{"value":false}
+rec.grants.strictArgvMatches.147	{"value":false}
+rec.grants.parsePattern.34	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"cap","quoted":false}]}}
+rec.grants.starStarError.34	{"value":null}
+rec.grants.canariesOpenedBy.35	{"value":[]}
+rec.grant_prefill.parsePattern.1	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"status","quoted":false},{"text":"--short","quoted":false}]}}
+rec.grant_prefill.strictArgvMatches.1	{"value":true}
+rec.grant_prefill.strictArgvMatches.2	{"value":false}
+rec.grant_prefill.parsePattern.2	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"?","quoted":false}]}}
+rec.grant_prefill.strictArgvMatches.3	{"value":true}
+rec.grant_prefill.strictArgvMatches.4	{"value":false}
+rec.grant_prefill.parsePattern.3	{"value":{"tokens":[{"text":"psql","quoted":false},{"text":"-c","quoted":false},{"text":"SELECT a, b FROM t WHERE x = 'y'","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.5	{"value":true}
+rec.grant_prefill.strictArgvMatches.6	{"value":false}
+rec.grant_prefill.parsePattern.4	{"value":{"tokens":[{"text":"psql","quoted":false},{"text":"-c","quoted":false},{"text":"SELECT * FROM t","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.7	{"value":true}
+rec.grant_prefill.strictArgvMatches.8	{"value":false}
+rec.grant_prefill.parsePattern.5	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"a\"b\\c","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.9	{"value":true}
+rec.grant_prefill.strictArgvMatches.10	{"value":false}
+rec.grant_prefill.parsePattern.6	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"","quoted":true},{"text":"x","quoted":false}]}}
+rec.grant_prefill.strictArgvMatches.11	{"value":true}
+rec.grant_prefill.strictArgvMatches.12	{"value":false}
+rec.grant_prefill.parsePattern.7	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"*","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.13	{"value":true}
+rec.grant_prefill.strictArgvMatches.14	{"value":false}
+rec.grant_prefill.parsePattern.8	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"**","quoted":true},{"text":"a*b","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.15	{"value":true}
+rec.grant_prefill.strictArgvMatches.16	{"value":false}
+rec.grant_prefill.parsePattern.9	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"a b","quoted":true}]}}
+rec.grant_prefill.strictArgvMatches.17	{"value":true}
+rec.grant_prefill.strictArgvMatches.18	{"value":false}
+rec.grant_prefill.strictArgvMatches.19	{"value":false}
+rec.policy_quoted_token.parsePattern.1	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"status","quoted":false},{"text":"**","quoted":false}]}}
+rec.policy_quoted_token.parsePattern.2	{"value":{"tokens":[{"text":"psql","quoted":false},{"text":"-c","quoted":false},{"text":"select 1","quoted":true}]}}
+rec.policy_quoted_token.parsePattern.3	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"count(*)","quoted":true}]}}
+rec.policy_quoted_token.parsePattern.4	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"","quoted":true}]}}
+rec.policy_quoted_token.parsePattern.5	{"value":{"tokens":[{"text":"a b","quoted":true},{"text":"c d","quoted":true}]}}
+rec.policy_quoted_token.parsePattern.6	{"value":{"error":"unterminated quote in pattern"}}
+rec.policy_quoted_token.parsePattern.7	=rec.policy_quoted_token.parsePattern.6
+rec.policy_quoted_token.parsePattern.8	=rec.policy_quoted_token.parsePattern.6
+rec.policy_quoted_token.parsePattern.9	{"value":{"error":"quoted token: only \\\" and \\\\ are escapes"}}
+rec.policy_quoted_token.parsePattern.10	=rec.policy_quoted_token.parsePattern.9
+rec.policy_quoted_token.parsePattern.11	{"value":{"error":"quoted token must be followed by whitespace or the end of the pattern"}}
+rec.policy_quoted_token.parsePattern.12	{"value":{"error":"a quote must start a token, not sit inside one"}}
+rec.policy_quoted_token.parsePattern.13	=rec.policy_quoted_token.parsePattern.12
+rec.policy_quoted_token.parsePattern.14	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"a\\b","quoted":false}]}}
+rec.policy_quoted_token.strictArgvMatches.1	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.2	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.3	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.4	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.5	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.6	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.7	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.8	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.9	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.10	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.11	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.12	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.13	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.14	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.15	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.16	{"value":true}
+rec.policy_quoted_token.strictArgvMatches.17	{"value":false}
+rec.policy_quoted_token.starStarError.1	=rec.grants.starStarError.20
+rec.policy_quoted_token.starStarError.2	{"value":null}
+rec.policy_quoted_token.starStarError.3	{"value":"unterminated quote in pattern"}
+rec.policy_quoted_token.runtimeArgv0Error.1	=rec.readclass.runtimeArgv0Error.23
+rec.policy_quoted_token.parsePattern.15	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"a b *","quoted":true}]}}
+rec.policy_quoted_token.starStarError.4	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.1	{"value":[]}
+rec.policy_quoted_token.commandArgv.1	{"value":["echo","a b *"]}
+rec.policy_quoted_token.strictArgvMatches.18	{"value":true}
+rec.policy_quoted_token.commandArgv.2	{"value":["echo","a b x"]}
+rec.policy_quoted_token.strictArgvMatches.19	{"value":false}
+rec.policy_quoted_token.commandArgv.3	{"value":["echo","a","b","*"]}
+rec.policy_quoted_token.strictArgvMatches.20	{"value":false}
+rec.policy_quoted_token.parsePattern.16	{"value":{"tokens":[{"text":"tool","quoted":false},{"text":"*","quoted":true}]}}
+rec.policy_quoted_token.starStarError.5	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.2	{"value":[]}
+rec.policy_quoted_token.commandArgv.4	{"value":["tool","*"]}
+rec.policy_quoted_token.strictArgvMatches.21	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.22	{"value":true}
+rec.policy_quoted_token.commandArgv.5	{"value":["tool","anything"]}
+rec.policy_quoted_token.strictArgvMatches.23	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.24	{"value":false}
+rec.policy_quoted_token.parsePattern.17	=rec.policy_quoted_token.parsePattern.6
+rec.policy_quoted_token.starStarError.6	=rec.policy_quoted_token.starStarError.3
+rec.policy_quoted_token.starStarError.7	{"value":"a quote must start a token, not sit inside one"}
+rec.policy_quoted_token.parsePattern.18	{"value":{"tokens":[{"text":"bash","quoted":true},{"text":"x","quoted":false}]}}
+rec.policy_quoted_token.starStarError.8	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.3	{"value":["bash x"]}
+rec.policy_quoted_token.parsePattern.19	{"value":{"tokens":[{"text":"rm","quoted":false},{"text":"-rf","quoted":true},{"text":"x","quoted":false}]}}
+rec.policy_quoted_token.starStarError.9	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.4	{"value":[]}
+rec.policy_quoted_token.commandArgv.6	{"value":["rm","-rf","x"]}
+rec.policy_quoted_token.parsePattern.20	{"value":{"tokens":[{"text":"tool2","quoted":false},{"text":"**","quoted":true}]}}
+rec.policy_quoted_token.starStarError.10	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.5	{"value":[]}
+rec.policy_quoted_token.commandArgv.7	{"value":["tool2","**"]}
+rec.policy_quoted_token.strictArgvMatches.25	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.26	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.27	{"value":true}
+rec.policy_quoted_token.commandArgv.8	{"value":["tool2","a"]}
+rec.policy_quoted_token.strictArgvMatches.28	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.29	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.30	{"value":false}
+rec.policy_quoted_token.parsePattern.21	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"\"x\"","quoted":true}]}}
+rec.policy_quoted_token.starStarError.11	{"value":null}
+rec.policy_quoted_token.canariesOpenedBy.6	{"value":[]}
+rec.policy_quoted_token.strictArgvMatches.31	{"value":true}
+rec.policy_quoted_token.commandArgv.9	{"value":["echo","\"x\""]}
+rec.policy_quoted_token.strictArgvMatches.32	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.33	{"value":false}
+rec.policy_quoted_token.strictArgvMatches.34	{"value":false}
+rec.policy_quoted_token.allowAlwaysPattern.1	{"value":null}
+rec.policy_quoted_token.allowAlwaysPattern.2	{"value":"git status **"}
+rec.policy_quoted_token.engine.0.0	{"value":{"results":[null,[],"allow","ask","ask","ask","ask"],"log":[]}}
+rec.policy_quoted_token.engine.1.0	{"value":{"results":[null,[],"ask"],"log":[]}}
+rec.policy_quoted_token.engine.2.0	{"value":{"results":[null,["[policy] INVALID: rule[0] (\"psql -c \\\"select 1\"): unterminated quote in pattern."],"deny"],"log":["[policy] INVALID: rule[0] (\"psql -c \\\"select 1\"): unterminated quote in pattern.","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads.","[policy] INVALID: rule[0] (\"psql -c \\\"select 1\"): unterminated quote in pattern.","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads."]}}
+rec.policy_quoted_token.engine.3.0	{"value":{"results":[null,"allow",null,"ask","allow"],"log":["[policy] INVALID: rule[0] (\"echo \\\"x\"): unterminated quote in pattern.","[policy] Candidate policy REJECTED — keeping the previously-validated policy in effect."]}}
+rec.policy_quoted_token.engine.4.0	{"value":{"results":[null,["[policy] INVALID: rule[0] (\"rm \\\"-rf\\\"\"): quotes are only for allow and ask patterns; a deny globs the joined command."],{"ok":false,"errors":["[policy] INVALID: rule[0] (\"rm \\\"-rf\\\"\"): quotes are only for allow and ask patterns; a deny globs the joined command."]}],"log":["[policy] INVALID: rule[0] (\"rm \\\"-rf\\\"\"): quotes are only for allow and ask patterns; a deny globs the joined command.","[policy] No previously-validated policy — FAILING CLOSED (deny all) until a valid policy loads."]}}
+rec.policy_quoted_token.engine.5.0	{"value":{"results":[null,"deny"],"log":[]}}
+rec.policy_quoted_token.engine.6.0	{"value":{"results":[null,{"installed":false,"reason":"argv0 must be a plain command name, not a quoted token"},{"path":"<policy>","signature":"23:1700000001000","lint":{"ok":true,"errors":[]},"enforced":{"default":"ask","rules":[]},"runtimeRules":[],"raw":"default: ask\nrules: []\n"},{"installed":false,"reason":"unterminated quote in pattern"},{"path":"<policy>","signature":"23:1700000001000","lint":{"ok":true,"errors":[]},"enforced":{"default":"ask","rules":[]},"runtimeRules":[],"raw":"default: ask\nrules: []\n"},{"installed":true,"reason":"echo **"},{"path":"<policy>","signature":"23:1700000001000","lint":{"ok":true,"errors":[]},"enforced":{"default":"ask","rules":[]},"runtimeRules":[{"match":"echo **","action":"allow"}],"raw":"default: ask\nrules: []\n"}],"log":["[policy] REFUSED runtime allow-rule \"\\\"bash\\\" **\" — argv0 must be a plain command name, not a quoted token.","[policy] REFUSED runtime allow-rule \"echo \\\"a b\" — unterminated quote in pattern."]}}
+rec.policy_quoted_token.engine.7.0	{"value":{"results":[null,{"installed":true,"reason":"tool \"bash x\""},"allow","ask"],"log":[]}}
+rec.policy_quoted_token.engine.8.0	{"value":{"results":[null,{"installed":true,"reason":"echo \"a b *\" **"},"allow","ask",{"installed":false,"reason":"it would allow-list bypass canaries: tee /home/operator/the-broker/.env"},{"installed":false,"reason":"argv0 must be a plain command name, not a quoted token"},{"installed":false,"reason":"argv0 must be a plain command name, not a quoted token"}],"log":["[policy] REFUSED runtime allow-rule \"tee \\\"/home/operator/the-broker/.env\\\"\" — it would allow-list bypass canaries: tee /home/operator/the-broker/.env.","[policy] REFUSED runtime allow-rule \"\\\"bash\\\" x\" — argv0 must be a plain command name, not a quoted token."]}}
+rec.session_grant.commandArgv.1	{"value":["git","status"]}
+rec.session_grant.starStarError.1	{"value":null}
+rec.session_grant.canariesOpenedBy.1	{"value":[]}
+rec.session_grant.strictArgvMatches.1	{"value":true}
+rec.session_grant.parsePattern.1	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"diff","quoted":false}]}}
+rec.session_grant.commandArgv.2	{"value":["git","diff"]}
+rec.session_grant.starStarError.2	{"value":null}
+rec.session_grant.canariesOpenedBy.2	{"value":[]}
+rec.session_grant.strictArgvMatches.2	{"value":true}
+rec.session_grant.parsePattern.2	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"log","quoted":false}]}}
+rec.session_grant.starStarError.3	{"value":null}
+rec.session_grant.canariesOpenedBy.3	{"value":[]}
+rec.session_grant.strictArgvMatches.3	{"value":true}
+rec.session_grant.parsePattern.3	{"value":{"tokens":[{"text":"git","quoted":false},{"text":"fetch","quoted":false}]}}
+rec.session_grant.parsePattern.4	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"direct","quoted":false}]}}
+rec.session_grant.starStarError.4	{"value":null}
+rec.session_grant.canariesOpenedBy.4	{"value":[]}
+rec.session_grant.strictArgvMatches.4	{"value":false}
+rec.session_grant.strictArgvMatches.5	{"value":false}
+rec.session_grant.strictArgvMatches.6	{"value":false}
+rec.session_grant.strictArgvMatches.7	{"value":false}
+rec.session_wire.starStarError.1	{"value":null}
+rec.session_wire.canariesOpenedBy.1	{"value":[]}
+rec.session_wire.strictArgvMatches.1	{"value":true}
+rec.session_wire.parsePattern.1	{"value":{"tokens":[{"text":"echo","quoted":false},{"text":"hi","quoted":false}]}}

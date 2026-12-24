@@ -1,0 +1,3 @@
+{"id":1,"command":"git","args":["push1"],"fullCommand":"git push1","reason":"ship","queuedAt":"2026-12-20T09:59:00.000Z"}
+{"id":2,"command":"git","args":["push2"],"fullCommand":"git push2","reason":"ship","queuedAt":"2026-12-20T09:58:00.000Z","profile":"p","credentials":["B","A"]}
+{"id":4,"command":"","fullCommand":"write /srv/x","queuedAt":"2026-12-20T10:00:00.000Z","writeFile":{"path":"/srv/x","content":"é😀"}}

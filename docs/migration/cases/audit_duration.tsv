@@ -1,0 +1,8 @@
+1	duration is the elapsed time	go:internal/audit:TestACommandResultClampsDurationAndCapsOutputAtOneThousandUnits
+2	stdout and stderr are capped at 1000	go:internal/audit:TestCaseCommandResultDurationAndStreams
+3	a clock that goes backwards records 0	go:internal/audit:TestACommandResultClampsDurationAndCapsOutputAtOneThousandUnits
+4	a non-finite start records 0	go:internal/audit:TestCaseCommandResultDurationAndStreams
+5	an empty capture is kept and the exit code stays	go:internal/audit:TestCaseCommandResultDurationAndStreams
+6	omitted streams stay omitted	go:internal/audit:TestCaseCommandResultDurationAndStreams
+7	a follower receives the duration on the encoded line	go:internal/audit:TestCaseAFollowerReceivesTheDurationOnTheEncodedLine
+8	the file matches the streamed line	go:internal/audit:TestFollowersSeeTheExactLineAfterTheWriteAndAFailedWriteIsNotDelivered

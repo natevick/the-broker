@@ -1,0 +1,407 @@
+loadenv.test-body	{"value":{"log":["[env] loaded 11 vars from <file>"],"set":[["LE_DQ","double quoted"],["LE_EMPTY",""],["LE_EQ","a=b=c"],["LE_HASH","#kept"],["LE_INDENT","tabbed"],["LE_INLINE","value # not a comment"],["LE_MIXED","\"half quoted'"],["LE_PLAIN","one"],["LE_SPACED","two words"],["LE_SQ","single quoted"],["export LE_EXPORT","x"]]}}
+loadenv.plain	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","one"]]}}
+loadenv.spaced	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","two words"]]}}
+loadenv.double-quoted	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","double quoted"]]}}
+loadenv.single-quoted	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","single quoted"]]}}
+loadenv.mixed-quotes	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","\"half quoted'"]]}}
+loadenv.empty-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A",""]]}}
+loadenv.double-equals	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","="]]}}
+loadenv.first-equals-splits	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a=b=c"]]}}
+loadenv.comment-line	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_B","2"]]}}
+loadenv.indented-comment	{"value":{"log":["[env] loaded 0 vars from <file>"],"set":[]}}
+loadenv.equals-first	=loadenv.comment-line
+loadenv.equals-only	=loadenv.indented-comment
+loadenv.no-equals	=loadenv.indented-comment
+loadenv.inline-comment-kept	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","value # not a comment"]]}}
+loadenv.tab-indent	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","tabbed"]]}}
+loadenv.export-is-key	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["export LE_A","x"]]}}
+loadenv.hash-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","#kept"]]}}
+loadenv.hash-in-key	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A#","1"]]}}
+loadenv.crlf	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","windows"],["LE_B","next"]]}}
+loadenv.lone-cr-inside-line	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","1\rLE_B=2"]]}}
+loadenv.cr-at-eof	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","1"]]}}
+loadenv.cr-cr-lf	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","1"],["LE_B","2"]]}}
+loadenv.no-trailing-newline	=loadenv.cr-at-eof
+loadenv.only-newlines	=loadenv.indented-comment
+loadenv.empty-file	=loadenv.indented-comment
+loadenv.missing-file	{"value":{"log":[],"set":[]}}
+loadenv.only-comments	=loadenv.indented-comment
+loadenv.lone-double-quote	=loadenv.empty-value
+loadenv.lone-single-quote	=loadenv.empty-value
+loadenv.empty-double-quotes	=loadenv.empty-value
+loadenv.empty-single-quotes	=loadenv.empty-value
+loadenv.nested-quotes	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","\"x\""]]}}
+loadenv.quoted-inner-spaces	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","  spaced  "]]}}
+loadenv.quoted-then-trailing-space	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","x"]]}}
+loadenv.quote-opens-not-closes	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","\"abc"]]}}
+loadenv.quote-mismatch-reverse	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","'abc\""]]}}
+loadenv.quoted-with-hash	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a # b"]]}}
+loadenv.preset-wins	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_B","file"]]}}
+loadenv.preset-empty-wins	=loadenv.indented-comment
+loadenv.preset-only-other-loads	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","file"],["LE_B","file"]]}}
+loadenv.duplicate-keeps-first	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","first"]]}}
+loadenv.duplicate-not-counted	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","first"],["LE_B","x"]]}}
+loadenv.duplicate-after-trim	=loadenv.cr-at-eof
+loadenv.case-sensitive-keys	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","1"],["le_a","2"]]}}
+loadenv.broker-env-file-key-skipped	=loadenv.cr-at-eof
+loadenv.prototype-name-constructor	=loadenv.cr-at-eof
+loadenv.prototype-name-__proto__	=loadenv.cr-at-eof
+loadenv.prototype-name-toString	=loadenv.cr-at-eof
+loadenv.prototype-name-valueOf	=loadenv.cr-at-eof
+loadenv.prototype-name-hasOwnProperty	=loadenv.cr-at-eof
+loadenv.prototype-name-isPrototypeOf	=loadenv.cr-at-eof
+loadenv.prototype-name-propertyIsEnumerable	=loadenv.cr-at-eof
+loadenv.prototype-name-toLocaleString	=loadenv.cr-at-eof
+loadenv.prototype-name-__defineGetter__	=loadenv.cr-at-eof
+loadenv.prototype-name-__defineSetter__	=loadenv.cr-at-eof
+loadenv.prototype-name-__lookupGetter__	=loadenv.cr-at-eof
+loadenv.prototype-name-__lookupSetter__	=loadenv.cr-at-eof
+loadenv.prototype-lookalike-kept	{"value":{"log":["[env] loaded 3 vars from <file>"],"set":[["ToString","y"],["__proto","z"],["constructors","x"]]}}
+loadenv.key-with-space	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE A","1"]]}}
+loadenv.key-trailing-nbsp	=loadenv.cr-at-eof
+loadenv.key-trailing-tab	=loadenv.cr-at-eof
+loadenv.value-nbsp-trimmed	=loadenv.quoted-then-trailing-space
+loadenv.leading-nbsp-line	=loadenv.cr-at-eof
+loadenv.leading-ideographic-space	=loadenv.cr-at-eof
+loadenv.bom-first-line	=loadenv.cr-at-eof
+loadenv.bom-then-comment	=loadenv.cr-at-eof
+loadenv.bom-mid-line-key	=loadenv.cr-at-eof
+loadenv.bom-second-line	{"value":{"log":["[env] loaded 2 vars from <file>"],"set":[["LE_A","2"],["LE_B","1"]]}}
+loadenv.line-separator-in-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a b"]]}}
+loadenv.paragraph-separator-in-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a b"]]}}
+loadenv.nel-not-trimmed	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","x"]]}}
+loadenv.nel-leading-line	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","1"]]}}
+loadenv.mongolian-vowel-separator-not-space	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","᠎x᠎"]]}}
+loadenv.zero-width-space-not-space	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","​x​"]]}}
+loadenv.vertical-tab-and-form-feed	=loadenv.quoted-then-trailing-space
+loadenv.unicode-key-and-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_é","ü中"]]}}
+loadenv.emoji-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","😀"]]}}
+loadenv.invalid-utf8-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a�b"]]}}
+loadenv.invalid-utf8-key	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_�(","a"]]}}
+loadenv.truncated-utf8-at-eof	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","a�"]]}}
+loadenv.overlong-utf8	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","��"]]}}
+loadenv.utf8-surrogate-bytes	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","���"]]}}
+loadenv.utf8-bom-bytes	=loadenv.cr-at-eof
+loadenv.long-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]]}}
+loadenv.many-lines	{"value":{"log":["[env] loaded 50 vars from <file>"],"set":[["LE_K0","v0"],["LE_K1","v1"],["LE_K10","v10"],["LE_K11","v11"],["LE_K12","v12"],["LE_K13","v13"],["LE_K14","v14"],["LE_K15","v15"],["LE_K16","v16"],["LE_K17","v17"],["LE_K18","v18"],["LE_K19","v19"],["LE_K2","v2"],["LE_K20","v20"],["LE_K21","v21"],["LE_K22","v22"],["LE_K23","v23"],["LE_K24","v24"],["LE_K25","v25"],["LE_K26","v26"],["LE_K27","v27"],["LE_K28","v28"],["LE_K29","v29"],["LE_K3","v3"],["LE_K30","v30"],["LE_K31","v31"],["LE_K32","v32"],["LE_K33","v33"],["LE_K34","v34"],["LE_K35","v35"],["LE_K36","v36"],["LE_K37","v37"],["LE_K38","v38"],["LE_K39","v39"],["LE_K4","v4"],["LE_K40","v40"],["LE_K41","v41"],["LE_K42","v42"],["LE_K43","v43"],["LE_K44","v44"],["LE_K45","v45"],["LE_K46","v46"],["LE_K47","v47"],["LE_K48","v48"],["LE_K49","v49"],["LE_K5","v5"],["LE_K6","v6"],["LE_K7","v7"],["LE_K8","v8"],["LE_K9","v9"]]}}
+loadenv.whitespace-only-lines	=loadenv.indented-comment
+loadenv.value-only-spaces	=loadenv.empty-value
+loadenv.tab-separated	=loadenv.quoted-then-trailing-space
+loadenv.equals-after-space-key	=loadenv.indented-comment
+loadenv.nbsp-then-equals	=loadenv.indented-comment
+loadenv.windows-path-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","C:\\Users\\x"]]}}
+loadenv.json-looking-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","{\"a\":1}"]]}}
+loadenv.url-value	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["LE_A","https://example.com/?a=b&c=d"]]}}
+loadenv.numeric-key	{"value":{"log":["[env] loaded 1 vars from <file>"],"set":[["123","x"]]}}
+loadenv.preset-and-prototype	=loadenv.cr-at-eof
+siteLoad.valid	{"value":{"site":{"workProfile":"workco","flyApps":["app-prod","app-staging"],"source":"<file>"},"summary":"site: <file> (work profile workco, Fly apps app-prod, app-staging)"}}
+siteLoad.valid-pretty	=siteLoad.valid
+siteLoad.missing	{"value":{"site":{"workProfile":null,"flyApps":[],"source":null},"summary":"site: no <file>; no work profile or Fly app is trusted for auto-reads"}}
+siteLoad.directory	{"value":{"error":"<file>: <engine message>"}}
+siteLoad.empty-flyapps	{"value":{"site":{"workProfile":"w","flyApps":[],"source":"<file>"},"summary":"site: <file> (work profile w, Fly apps none)"}}
+siteLoad.extra-keys	{"value":{"site":{"workProfile":"w","flyApps":["a"],"source":"<file>"},"summary":"site: <file> (work profile w, Fly apps a)"}}
+siteLoad.duplicate-key-last-wins	{"value":{"site":{"workProfile":"ok","flyApps":[],"source":"<file>"},"summary":"site: <file> (work profile ok, Fly apps none)"}}
+siteLoad.duplicate-key-last-invalid	{"value":{"error":"<file>: workProfile must be a lowercase name"}}
+siteLoad.duplicate-flyapps	{"value":{"site":{"workProfile":"w","flyApps":["a","a"],"source":"<file>"},"summary":"site: <file> (work profile w, Fly apps a, a)"}}
+siteLoad.key-order-swapped	=siteLoad.extra-keys
+siteLoad.empty-file	=siteLoad.directory
+siteLoad.whitespace-only	=siteLoad.directory
+siteLoad.null	{"value":{"error":"<file>: expected an object"}}
+siteLoad.array	=siteLoad.null
+siteLoad.string	=siteLoad.null
+siteLoad.number	=siteLoad.null
+siteLoad.true	=siteLoad.null
+siteLoad.empty-object	=siteLoad.duplicate-key-last-invalid
+siteLoad.missing-flyapps	{"value":{"error":"<file>: flyApps must be a list of lowercase names"}}
+siteLoad.missing-workprofile	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-null	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-number	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-uppercase	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-empty	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-leading-hyphen	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-trailing-hyphen	{"value":{"site":{"workProfile":"w-","flyApps":[],"source":"<file>"},"summary":"site: <file> (work profile w-, Fly apps none)"}}
+siteLoad.workprofile-underscore	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-digit-first	{"value":{"site":{"workProfile":"1w","flyApps":[],"source":"<file>"},"summary":"site: <file> (work profile 1w, Fly apps none)"}}
+siteLoad.workprofile-63-chars	{"value":{"site":{"workProfile":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","flyApps":[],"source":"<file>"},"summary":"site: <file> (work profile aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, Fly apps none)"}}
+siteLoad.workprofile-64-chars	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-trailing-newline	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-leading-newline	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-embedded-newline	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-unicode	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-fullwidth	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-trailing-space	=siteLoad.duplicate-key-last-invalid
+siteLoad.workprofile-nul	=siteLoad.duplicate-key-last-invalid
+siteLoad.flyapps-object	=siteLoad.missing-flyapps
+siteLoad.flyapps-string	=siteLoad.missing-flyapps
+siteLoad.flyapps-null	=siteLoad.missing-flyapps
+siteLoad.flyapps-number-entry	=siteLoad.missing-flyapps
+siteLoad.flyapps-null-entry	=siteLoad.missing-flyapps
+siteLoad.flyapps-nested-array	=siteLoad.missing-flyapps
+siteLoad.flyapps-uppercase-entry	=siteLoad.missing-flyapps
+siteLoad.flyapps-empty-name	=siteLoad.missing-flyapps
+siteLoad.flyapps-64-chars	=siteLoad.missing-flyapps
+siteLoad.flyapps-63-chars	{"value":{"site":{"workProfile":"w","flyApps":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"source":"<file>"},"summary":"site: <file> (work profile w, Fly apps aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"}}
+siteLoad.flyapps-last-invalid	=siteLoad.missing-flyapps
+siteLoad.trailing-comma	=siteLoad.directory
+siteLoad.single-quotes	=siteLoad.directory
+siteLoad.comment	=siteLoad.directory
+siteLoad.trailing-garbage	=siteLoad.directory
+siteLoad.two-documents	=siteLoad.directory
+siteLoad.bom-prefix	=siteLoad.directory
+siteLoad.invalid-utf8-in-name	=siteLoad.duplicate-key-last-invalid
+siteLoad.invalid-utf8-outside-string	=siteLoad.directory
+siteLoad.nan	=siteLoad.directory
+siteLoad.proto-key	=siteLoad.empty-flyapps
+siteLoad.workprofile-escaped-ascii	=siteLoad.extra-keys
+siteLoad.leading-whitespace-ok	=siteLoad.valid
+siteLoad.vertical-tab-whitespace-refused	=siteLoad.directory
+siteLoad.big-number-ignored	=siteLoad.empty-flyapps
+askFilerUnits.absent	{"value":["/system.slice/agent-webhooks.service"]}
+askFilerUnits.null	=askFilerUnits.absent
+askFilerUnits.empty	{"value":[]}
+askFilerUnits.default-text	=askFilerUnits.absent
+askFilerUnits.single	{"value":["a"]}
+askFilerUnits.two	{"value":["a","b"]}
+askFilerUnits.spaced	=askFilerUnits.two
+askFilerUnits.empty-entries	=askFilerUnits.two
+askFilerUnits.only-commas	{"value":[]}
+askFilerUnits.only-spaces	{"value":[]}
+askFilerUnits.nbsp-trimmed	=askFilerUnits.two
+askFilerUnits.inner-space-kept	{"value":["a b","c"]}
+askFilerUnits.unicode	{"value":["é","中"]}
+askFilerUnits.newline-entry	=askFilerUnits.two
+askFilerUnits.tab-entry	{"value":["a"]}
+secretHoldTtl.unset	{"value":600000}
+secretHoldTtl.empty	{"value":600000}
+secretHoldTtl.zero	{"value":0}
+secretHoldTtl.one	{"value":1}
+secretHoldTtl.default-text	{"value":600000}
+secretHoldTtl.negative	{"value":600000}
+secretHoldTtl.negative-zero	{"value":0}
+secretHoldTtl.fraction	{"value":600000}
+secretHoldTtl.integral-fraction	{"value":2}
+secretHoldTtl.dot-five-e1	{"value":5}
+secretHoldTtl.trailing-dot	{"value":5}
+secretHoldTtl.exponent	{"value":1000}
+secretHoldTtl.exponent-negative	{"value":600000}
+secretHoldTtl.exponent-integral	{"value":600000}
+secretHoldTtl.hex	{"value":16}
+secretHoldTtl.hex-upper	{"value":31}
+secretHoldTtl.binary	{"value":3}
+secretHoldTtl.octal	{"value":15}
+secretHoldTtl.legacy-octal	{"value":17}
+secretHoldTtl.padded	{"value":7}
+secretHoldTtl.tab-padded	{"value":7}
+secretHoldTtl.nbsp-padded	{"value":7}
+secretHoldTtl.spaces-only	{"value":0}
+secretHoldTtl.nel-padded	{"value":600000}
+secretHoldTtl.garbage	{"value":600000}
+secretHoldTtl.digits-then-letters	{"value":600000}
+secretHoldTtl.infinity	{"value":600000}
+secretHoldTtl.negative-infinity	{"value":600000}
+secretHoldTtl.lowercase-infinity	{"value":600000}
+secretHoldTtl.nan	{"value":600000}
+secretHoldTtl.underscore	{"value":600000}
+secretHoldTtl.plus	{"value":5}
+secretHoldTtl.plus-plus	{"value":600000}
+secretHoldTtl.sign-space	{"value":600000}
+secretHoldTtl.huge-exponent	{"value":600000}
+secretHoldTtl.huge-integer	{"value":9007199254740992}
+secretHoldTtl.very-large	{"value":1e+30}
+secretHoldTtl.hex-sign	{"value":600000}
+secretHoldTtl.hex-empty	{"value":600000}
+secretHoldTtl.hex-huge	{"value":1.2089258196146292e+24}
+secretHoldTtl.hex-underscore	{"value":600000}
+secretHoldTtl.octal-bad-digit	{"value":600000}
+secretHoldTtl.binary-bad-digit	{"value":600000}
+secretHoldTtl.comma	{"value":600000}
+secretHoldTtl.leading-zeros	{"value":123}
+secretHoldTtl.exponent-no-digits	{"value":600000}
+secretHoldTtl.exponent-sign-only	{"value":600000}
+secretHoldTtl.dot-only	{"value":600000}
+secretHoldTtl.dot-e	{"value":600000}
+secretHoldTtl.hex-float	{"value":600000}
+secretHoldTtl.go-hex-float	{"value":600000}
+secretHoldTtl.full-width-digit	{"value":600000}
+secretHoldTtl.arabic-digit	{"value":600000}
+jsNumber.empty	{"value":"0"}
+jsParseInt.empty	{"value":"NaN"}
+jsNumber.spaces	{"value":"0"}
+jsParseInt.spaces	{"value":"NaN"}
+jsNumber.zero	{"value":"0"}
+jsParseInt.zero	{"value":"0"}
+jsNumber.negative-zero	{"value":"0"}
+jsParseInt.negative-zero	{"value":"0"}
+jsNumber.int	{"value":"42"}
+jsParseInt.int	=jsNumber.int
+jsNumber.neg	{"value":"-42"}
+jsParseInt.neg	=jsNumber.neg
+jsNumber.plus	=jsNumber.int
+jsParseInt.plus	=jsNumber.int
+jsNumber.frac	{"value":"3.14"}
+jsParseInt.frac	{"value":"3"}
+jsNumber.lead-frac	{"value":"0.5"}
+jsParseInt.lead-frac	{"value":"NaN"}
+jsNumber.trail-dot	{"value":"5"}
+jsParseInt.trail-dot	{"value":"5"}
+jsNumber.exp	{"value":"1000"}
+jsParseInt.exp	{"value":"1"}
+jsNumber.exp-sign	=jsNumber.exp
+jsParseInt.exp-sign	{"value":"1"}
+jsNumber.exp-neg	{"value":"0.001"}
+jsParseInt.exp-neg	{"value":"1"}
+jsNumber.hex	{"value":"255"}
+jsParseInt.hex	{"value":"0"}
+jsNumber.hex-upper	=jsNumber.hex
+jsParseInt.hex-upper	{"value":"0"}
+jsNumber.octal	{"value":"15"}
+jsParseInt.octal	{"value":"0"}
+jsNumber.binary	{"value":"5"}
+jsParseInt.binary	{"value":"0"}
+jsNumber.legacy-octal	{"value":"10"}
+jsParseInt.legacy-octal	{"value":"10"}
+jsNumber.legacy-nonoctal	{"value":"89"}
+jsParseInt.legacy-nonoctal	{"value":"89"}
+jsNumber.word	{"value":"NaN"}
+jsParseInt.word	{"value":"NaN"}
+jsNumber.mixed	{"value":"NaN"}
+jsParseInt.mixed	{"value":"12"}
+jsNumber.leading-space	{"value":"12"}
+jsParseInt.leading-space	{"value":"12"}
+jsNumber.trailing-space	{"value":"12"}
+jsParseInt.trailing-space	{"value":"12"}
+jsNumber.nbsp	{"value":"12"}
+jsParseInt.nbsp	{"value":"12"}
+jsNumber.bom	{"value":"12"}
+jsParseInt.bom	{"value":"12"}
+jsNumber.nel	{"value":"NaN"}
+jsParseInt.nel	{"value":"NaN"}
+jsNumber.inf	{"value":"Infinity"}
+jsParseInt.inf	{"value":"NaN"}
+jsNumber.neg-inf	{"value":"-Infinity"}
+jsParseInt.neg-inf	{"value":"NaN"}
+jsNumber.plus-inf	=jsNumber.inf
+jsParseInt.plus-inf	{"value":"NaN"}
+jsNumber.lower-inf	{"value":"NaN"}
+jsParseInt.lower-inf	{"value":"NaN"}
+jsNumber.inf-suffix	{"value":"NaN"}
+jsParseInt.inf-suffix	{"value":"NaN"}
+jsNumber.nan	{"value":"NaN"}
+jsParseInt.nan	{"value":"NaN"}
+jsNumber.huge	=jsNumber.inf
+jsParseInt.huge	{"value":"1"}
+jsNumber.tiny	{"value":"0"}
+jsParseInt.tiny	{"value":"1"}
+jsNumber.max-safe	{"value":"9007199254740991"}
+jsParseInt.max-safe	=jsNumber.max-safe
+jsNumber.max-safe-plus-two	{"value":"9007199254740992"}
+jsParseInt.max-safe-plus-two	=jsNumber.max-safe-plus-two
+jsNumber.twenty-one-digits	{"value":"123456789012345680000"}
+jsParseInt.twenty-one-digits	=jsNumber.twenty-one-digits
+jsNumber.underscore	{"value":"NaN"}
+jsParseInt.underscore	{"value":"1"}
+jsNumber.two-dots	{"value":"NaN"}
+jsParseInt.two-dots	{"value":"1"}
+jsNumber.two-signs	{"value":"NaN"}
+jsParseInt.two-signs	{"value":"NaN"}
+jsNumber.sign-only	{"value":"NaN"}
+jsParseInt.sign-only	{"value":"NaN"}
+jsNumber.dot-only	{"value":"NaN"}
+jsParseInt.dot-only	{"value":"NaN"}
+jsNumber.exp-only	{"value":"NaN"}
+jsParseInt.exp-only	{"value":"NaN"}
+jsNumber.zero-dot-zero	{"value":"0"}
+jsParseInt.zero-dot-zero	{"value":"0"}
+jsNumber.neg-zero-dot	{"value":"0"}
+jsParseInt.neg-zero-dot	{"value":"0"}
+jsNumber.hex-neg	{"value":"NaN"}
+jsParseInt.hex-neg	{"value":"0"}
+jsNumber.hex-empty	{"value":"NaN"}
+jsParseInt.hex-empty	{"value":"0"}
+jsNumber.hex-big	{"value":"1.2089258196146292e+24"}
+jsParseInt.hex-big	{"value":"0"}
+jsNumber.hex-bad	{"value":"NaN"}
+jsParseInt.hex-bad	{"value":"0"}
+jsNumber.octal-bad	{"value":"NaN"}
+jsParseInt.octal-bad	{"value":"0"}
+jsNumber.binary-bad	{"value":"NaN"}
+jsParseInt.binary-bad	{"value":"0"}
+jsNumber.comma	{"value":"NaN"}
+jsParseInt.comma	{"value":"1"}
+jsNumber.newline-inside	{"value":"NaN"}
+jsParseInt.newline-inside	{"value":"1"}
+jsNumber.fullwidth	{"value":"NaN"}
+jsParseInt.fullwidth	{"value":"NaN"}
+jsNumber.parseint-dot	{"value":"7.9"}
+jsParseInt.parseint-dot	{"value":"7"}
+jsNumber.parseint-neg-frac	{"value":"-7.9"}
+jsParseInt.parseint-neg-frac	{"value":"-7"}
+jsNumber.parseint-exp	{"value":"5000"}
+jsParseInt.parseint-exp	{"value":"5"}
+jsNumber.parseint-hex-prefix	{"value":"16"}
+jsParseInt.parseint-hex-prefix	{"value":"0"}
+jsNumber.parseint-leading-zeros	{"value":"7"}
+jsParseInt.parseint-leading-zeros	{"value":"7"}
+jsNumber.parseint-trailing-garbage	{"value":"NaN"}
+jsParseInt.parseint-trailing-garbage	{"value":"7"}
+jsTrim.u0009	{"value":["x","x\t","\tx"]}
+jsTrim.only-u0009	{"value":["","",""]}
+jsTrim.u000a	{"value":["x","x\n","\nx"]}
+jsTrim.only-u000a	=jsTrim.only-u0009
+jsTrim.u000b	{"value":["x","x\u000b","\u000bx"]}
+jsTrim.only-u000b	=jsTrim.only-u0009
+jsTrim.u000c	{"value":["x","x\f","\fx"]}
+jsTrim.only-u000c	=jsTrim.only-u0009
+jsTrim.u000d	{"value":["x","x\r","\rx"]}
+jsTrim.only-u000d	=jsTrim.only-u0009
+jsTrim.u0020	{"value":["x","x "," x"]}
+jsTrim.only-u0020	=jsTrim.only-u0009
+jsTrim.u00a0	{"value":["x","x "," x"]}
+jsTrim.only-u00a0	=jsTrim.only-u0009
+jsTrim.u1680	{"value":["x","x "," x"]}
+jsTrim.only-u1680	=jsTrim.only-u0009
+jsTrim.u2000	{"value":["x","x "," x"]}
+jsTrim.only-u2000	=jsTrim.only-u0009
+jsTrim.u2001	{"value":["x","x "," x"]}
+jsTrim.only-u2001	=jsTrim.only-u0009
+jsTrim.u2005	{"value":["x","x "," x"]}
+jsTrim.only-u2005	=jsTrim.only-u0009
+jsTrim.u200a	{"value":["x","x "," x"]}
+jsTrim.only-u200a	=jsTrim.only-u0009
+jsTrim.u2028	{"value":["x","x "," x"]}
+jsTrim.only-u2028	=jsTrim.only-u0009
+jsTrim.u2029	{"value":["x","x "," x"]}
+jsTrim.only-u2029	=jsTrim.only-u0009
+jsTrim.u202f	{"value":["x","x "," x"]}
+jsTrim.only-u202f	=jsTrim.only-u0009
+jsTrim.u205f	{"value":["x","x "," x"]}
+jsTrim.only-u205f	=jsTrim.only-u0009
+jsTrim.u3000	{"value":["x","x　","　x"]}
+jsTrim.only-u3000	=jsTrim.only-u0009
+jsTrim.ufeff	{"value":["x","x﻿","﻿x"]}
+jsTrim.only-ufeff	=jsTrim.only-u0009
+jsTrim.u0085	{"value":["x","x","x"]}
+jsTrim.only-u0085	{"value":["","",""]}
+jsTrim.u180e	{"value":["᠎x᠎","᠎x᠎","᠎x᠎"]}
+jsTrim.only-u180e	{"value":["᠎᠎","᠎᠎","᠎᠎"]}
+jsTrim.u200b	{"value":["​x​","​x​","​x​"]}
+jsTrim.only-u200b	{"value":["​​","​​","​​"]}
+jsTrim.u200c	{"value":["‌x‌","‌x‌","‌x‌"]}
+jsTrim.only-u200c	{"value":["‌‌","‌‌","‌‌"]}
+jsTrim.u200d	{"value":["‍x‍","‍x‍","‍x‍"]}
+jsTrim.only-u200d	{"value":["‍‍","‍‍","‍‍"]}
+jsTrim.u2060	{"value":["⁠x⁠","⁠x⁠","⁠x⁠"]}
+jsTrim.only-u2060	{"value":["⁠⁠","⁠⁠","⁠⁠"]}
+jsTrim.u0000	{"value":["\u0000x\u0000","\u0000x\u0000","\u0000x\u0000"]}
+jsTrim.only-u0000	{"value":["\u0000\u0000","\u0000\u0000","\u0000\u0000"]}
+jsTrim.u001f	{"value":["\u001fx\u001f","\u001fx\u001f","\u001fx\u001f"]}
+jsTrim.only-u001f	{"value":["\u001f\u001f","\u001f\u001f","\u001f\u001f"]}
+jsTrim.u007f	{"value":["x","x","x"]}
+jsTrim.only-u007f	{"value":["","",""]}
+jsTrim.u2064	{"value":["⁤x⁤","⁤x⁤","⁤x⁤"]}
+jsTrim.only-u2064	{"value":["⁤⁤","⁤⁤","⁤⁤"]}
+jsTrim.empty	=jsTrim.only-u0009
+jsTrim.inner	{"value":["a b","a b "," a b"]}
+jsTrim.lone-high-surrogate	{"value":["\ud83d","\ud83d "," \ud83d"]}
+jsTrim.lone-low-surrogate	{"value":["\ude00x","\ude00x "," \ude00x"]}
+jsTrim.astral	{"value":["😀","😀 "," 😀"]}

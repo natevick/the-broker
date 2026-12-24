@@ -14,15 +14,15 @@ echo '{"access_token":"tok-SECRET-ACCESS"}'
 
 WRAPPERS = {
     "perplexity-api": (["{}"], {"PERPLEXITY_API_KEY": "SECRET-PPLX"}, 1),
-    "composio-api": (["GET", "/tools"], {"COMPOSIO_API_KEY": "SECRET-COMPOSIO"}, 1),
     "tailscale-api": (["GET", "acl"], {"TS_OAUTH_CLIENT_ID": "SECRET-TSID", "TS_OAUTH_SECRET": "SECRET-TSSECRET"}, 2),
     "gemini-image": (["{}"], {"GEMINI_API_KEY": "SECRET-GEMINI"}, 1),
 }
 
 
 class CurlWrapperTest(unittest.TestCase):
-    def run_wrapper(self, name, env_override=None):
-        args, env, _ = WRAPPERS[name]
+    def run_wrapper(self, name, env_override=None, args=None):
+        default_args, env, _ = WRAPPERS[name]
+        args = args or default_args
         env = {**env, **(env_override or {})}
         with tempfile.TemporaryDirectory() as tmp:
             curl = os.path.join(tmp, "curl")
@@ -69,6 +69,13 @@ class CurlWrapperTest(unittest.TestCase):
                     self.assertIn(secret, stdin)
                 if name == "tailscale-api":
                     self.assertIn("tok-SECRET-ACCESS", stdin)
+
+    def test_a_body_that_starts_with_an_at_sign_is_sent_as_text(self):
+        for name in ("perplexity-api", "gemini-image"):
+            with self.subTest(wrapper=name):
+                _, logs = self.run_wrapper(name, args=["@/etc/hosts"])
+                argv = logs["CURL_ARGV_LOG"][0]
+                self.assertEqual(argv[argv.index("@/etc/hosts") - 1], "--data-raw")
 
     def test_a_key_that_cannot_be_written_into_a_curl_config_is_refused_before_curl_runs(self):
         for name, (_, env, _) in WRAPPERS.items():

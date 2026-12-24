@@ -7,7 +7,7 @@ export GOFLAGS=${GOFLAGS:-}
 
 REX=/usr/bin/rex
 if [ -n "${BROKER_REXLIVE_REX:-}" ]; then
-  REX=$(realpath -e "$BROKER_REXLIVE_REX") || { echo "rex_parity: BROKER_REXLIVE_REX does not exist" >&2; exit 2; }
+  [ -e "$BROKER_REXLIVE_REX" ] && REX=$(realpath "$BROKER_REXLIVE_REX") || { echo "rex_parity: BROKER_REXLIVE_REX does not exist" >&2; exit 2; }
   export BROKER_REXLIVE_REX=$REX
 fi
 T=$(mktemp -d /var/tmp/rexparity.XXXXXX)
@@ -103,24 +103,13 @@ if [ -z "$js_failed" ]; then record "step:js" PASS; else record "step:js" FAIL "
 
 step python-client env BROKER_CLIENT=./client/broker-run python3 test/broker_client_test.py
 
-if [ ! -x node_modules/.bin/tsx ] && command -v aube > /dev/null; then aube ci > "$T/aube.log" 2>&1; fi
-if [ -x node_modules/.bin/tsx ]; then
-  ts_failed=""
-  for f in session_test session_wire_test session_grant_test approval_frame_test alerts_test repeatasks_test paneapproval_test; do
-    [ -e "test/$f.ts" ] || continue # not in the public copy
-    node_modules/.bin/tsx "test/$f.ts" > "$T/ts.log" 2>&1 || ts_failed="$ts_failed $f"
-  done
-  if [ -z "$ts_failed" ]; then record "step:ts" PASS; else record "step:ts" FAIL "$ts_failed"; fi
-  step typecheck node_modules/.bin/tsc --noEmit
-else
-  record "step:ts" SKIP "tsx is not installed (run aube ci in this checkout)"
-  record "step:typecheck" SKIP "tsc is not installed"
-fi
+daemon_suite() { go vet "$@" && CGO_ENABLED=0 go test -count=1 "$@"; }
+step daemon daemon_suite ./internal/alerts ./internal/daemon ./internal/grants ./internal/hostexec ./internal/platform ./internal/repeatasks ./internal/session
 
 step install-broker-rex ./test/install_broker_rex_test.sh
-step migrate-herdr-to-rex python3 -B test/migrate_herdr_to_rex_test.py
+if [ "$(uname -s)" = Linux ]; then step migrate-herdr-to-rex python3 -B test/migrate_herdr_to_rex_test.py; else record "step:migrate-herdr-to-rex" SKIP "reads /proc, Linux only"; fi
 if [ -e test/install_flyio_test.sh ]; then step install-flyio bash -c 'umask 022; ./test/install_flyio_test.sh'; else record "step:install-flyio" SKIP "not in this copy"; fi
-if [ -x node_modules/.bin/tsx ]; then step claim-e2e ./test/rex_claim_e2e_test.sh; else record "step:claim-e2e" SKIP "tsx is not installed"; fi
+step claim-e2e ./test/rex_claim_e2e_test.sh
 step guard-isolation-core cmp web/rexlive_isolation_test.go tui/rexlive_isolation_test.go
 step guard-default-suites-need-no-rex bash -c '! (cd web && go test -list "RexLive|RexDiff" .) | grep -q "^TestRex" && ! (cd tui && go test -list "RexLive|RexDiff" .) | grep -q "^TestRex"'
 
@@ -191,8 +180,8 @@ rows = [
      ["tuil:TestRexLiveSessionsListShowsAgentPanesWithWorkspaceLabelAndTitle", "tuil:TestRexLiveSessionsListSkipsAnUnreachableMachineFromTheAdapterConfig", "rex:TestMachineListMatchesHerdrShape"]),
     ("agent focus", "tui/sessions.go Focus",
      ["tuil:TestRexLiveFocusJumpsToTheAgentsWindowWithoutAnApp", "rex:TestAgentFocusSelectsTheSessionInAppsAndToleratesRefusal"]),
-    ("client: REX_BLOCK claimed -> herdrPane on the wire and in audit", "client/broker-run, src/session.ts",
-     ["step:claim-e2e", "tuil:TestRexLiveABlockClaimedThroughREXBLOCKLinksToItsSessionRow", "step:python-client", "step:ts"]),
+    ("client: REX_BLOCK claimed -> herdrPane on the wire and in audit", "client/broker-run, internal/session",
+     ["step:claim-e2e", "tuil:TestRexLiveABlockClaimedThroughREXBLOCKLinksToItsSessionRow", "step:python-client", "step:daemon"]),
     ("differential: TUI parsers on herdr vs broker-rex output", "tui parseAgents/parseWorkspaces/parseMachines",
      ["tuil:TestRexDiffTUIParsersReadAdapterOutputLikeHerdrOutput", "tuil:TestRexDiffMachineListParsesToTheSameLabelsAsHerdr"]),
     ("differential: web parsers on herdr vs broker-rex output", "web parsePanes/parseWorkspaceLabels/parseCreatedPane",
@@ -226,7 +215,7 @@ rows = [
     ("herdr stays the default: web suite", "cd web && go vet && go test", ["step:suite-web"]),
     ("herdr stays the default: tui suite", "cd tui && go vet && go test", ["step:suite-tui"]),
     ("herdr stays the default: JS tests", "web/jstest/*.test.mjs", ["step:js"]),
-    ("herdr stays the default: client + TS + typecheck", "broker_client_test.py, tsx tests, tsc", ["step:python-client", "step:ts", "step:typecheck"]),
+    ("herdr stays the default: client + daemon", "broker_client_test.py, go vet and go test internal/", ["step:python-client", "step:daemon"]),
     ("installer for broker-rex and the flyio installer (umask 022)", "deploy/install-*.sh", ["step:install-broker-rex", "step:install-flyio"]),
     ("herdr sessions move into rex blocks and resume there", "deploy/migrate-herdr-to-rex", ["step:migrate-herdr-to-rex"]),
     ("default suites need no rex (build tag holds)", "web/, tui/", ["step:guard-default-suites-need-no-rex", "step:guard-isolation-core"]),

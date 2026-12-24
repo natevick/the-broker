@@ -1,0 +1,13 @@
+#!/bin/sh
+PATH=/usr/bin:/bin
+export PATH
+case "${1:-} ${2:-}" in
+  "agent list" | "agent focus" | "agent back" | "workspace list") ;;
+  *)
+    echo "broker-rex-bridge: allowed are agent list, agent focus, agent back and workspace list" >&2
+    exit 2 ;;
+esac
+eval "HOME=~$(/usr/bin/id -un)"
+BROKER_REX_SOCKET="$HOME/Library/Application Support/rex/server.sock"
+export HOME BROKER_REX_SOCKET
+exec /usr/local/lib/the-broker/broker-rex-adapter "$@"

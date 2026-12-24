@@ -3,10 +3,14 @@ import sys
 
 VALUE = r'(?:"(?:[^"\\]|\\.)*"|\'[^\']*\'|[^\s"\']+)+'
 ASSIGN = re.compile(r'^\s*[A-Za-z_]\w*=' + r'(?:"(?:[^"\\]|\\.)*"|\'[^\']*\'|[^\s"\']*)*' + r'\s+')
-RUNNER = r'(?:npx|\S*tsx|node|npm|bun)\b'
+BROKER_CMD = r'"\$\{BROKER_CMD\[@\]\}"'
+DAEMON = r'"?(?:[^\s"]*/)?the-broker"?(?=\s|$)'
+GO_RUN = r'go\s+run\s+(?:-\S+\s+)*\S*cmd/the-broker\b'
+RUNNER = r'(?:' + BROKER_CMD + r'|' + DAEMON + r'|' + GO_RUN + r')'
+PREFIX = r'(?:(?:setsid|nohup|exec|env|timeout|-\S+|\d+[smh]?|[A-Za-z_]\w*=' + VALUE + r')\s+)*'
 SETSID_START = re.compile(r'^setsid\s+' + RUNNER)
 TIMEOUT_START = re.compile(r'^timeout\s+--kill-after=\d+\s+\d+\s+(?:env\s+(?:[A-Za-z_]\w*=' + VALUE + r'\s+)*)?' + RUNNER)
-IS_START = re.compile(r'src/index\.ts|\bnpm\s+(?:run\s+)?start\b|\bbun\s+run\s+start\b')
+IS_START = re.compile(BROKER_CMD + r'|\b' + GO_RUN + r'|^' + PREFIX + DAEMON)
 PID_ASSIGN = re.compile(r'^([A-Za-z_]\w*)=\$!\s*$')
 HEREDOC = re.compile(r'<<-?\s*[\'"]?(\w+)[\'"]?')
 

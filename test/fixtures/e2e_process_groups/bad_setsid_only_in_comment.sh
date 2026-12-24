@@ -1,1 +1,1 @@
-npx tsx src/index.ts > "$ROOT/broker.log" 2>&1 & # setsid
+dist/go/native/the-broker > "$ROOT/broker.log" 2>&1 & # setsid

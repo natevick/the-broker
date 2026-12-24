@@ -33,9 +33,11 @@ func (m *model) setFlash(kind flashKind, text string) {
 
 func (m *model) clearFlash() { m.flash = "" }
 
-func (m model) flashStyle() lipgloss.Style {
+func (m model) flashStyle() lipgloss.Style { return kindStyle(m.flashKind) }
+
+func kindStyle(kind flashKind) lipgloss.Style {
 	style := cYellow
-	switch m.flashKind {
+	switch kind {
 	case flashOK:
 		style = cGreen
 	case flashErr:
@@ -66,6 +68,7 @@ func (m *model) subscribe() {
 	m.writeJSON(map[string]any{"type": "grant.subscribe", "ref": m.nextRef()})
 	m.writeJSON(map[string]any{"type": "activity.subscribe", "ref": m.nextRef()})
 	m.writeJSON(map[string]any{"type": "mode.subscribe", "ref": m.nextRef()})
+	m.writeJSON(map[string]any{"type": "gcp.subscribe", "ref": m.nextRef()})
 }
 
 func (m *model) ensureModeInput() {
@@ -176,6 +179,8 @@ func (m model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case m.editor != nil:
 		return m.editorKey(msg)
+	case m.signInOpen():
+		return m.signInKey(msg)
 	case m.modeArm && m.modeWant == "bypass":
 		return m.modeArmKey(msg)
 	case isTabDigit(key):
@@ -199,6 +204,8 @@ func (m model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "?":
 		m.helpOn = true
 		return m, nil
+	case "L":
+		return m.openSignIn()
 	}
 	switch m.tab {
 	case tabApprovals:
@@ -591,6 +598,9 @@ func (m model) bodyFor(w, h int) string {
 	if m.editor != nil {
 		return m.editorPane(w, h)
 	}
+	if m.signInOpen() {
+		return m.signInBody(w, h)
+	}
 	switch m.tab {
 	case tabGrants:
 		return m.grantsBody(w, h)
@@ -677,6 +687,12 @@ func (m model) footerHints() ([]hint, bool) {
 	if m.helpOn {
 		return []hint{{"any key", "close help", cPhos, true}}, false
 	}
+	if m.signInOpen() && m.login.ended {
+		return []hint{{"esc", "close", cPhos, true}}, false
+	}
+	if m.signInOpen() {
+		return []hint{{"enter", "send code", cGreen, true}, {"ctrl+y", "copy link", cPhos, true}, {"esc", "close", cPhos, true}}, false
+	}
 	switch m.tab {
 	case tabApprovals:
 		r := m.selected()
@@ -739,7 +755,7 @@ func (m model) hintLine(hints []hint, locked bool) string {
 func (m model) helpBody(w, h int) string {
 	rows := [][2]string{
 		{"1–5, tab, shift+tab", "switch tab (digits also cancel a prompt)"},
-		{"m", "jump to Mode"},
+		{"m", "jump to Mode · L gcloud sign-in"},
 		{"q", "quit (asks while requests are pending) · ctrl+c quits now"},
 		{"", ""},
 		{"Approvals", ""},

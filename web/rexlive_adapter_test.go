@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -190,9 +191,7 @@ func TestRexLiveForegroundNamesReadClaudeEvenWhenRexNamesTheVersionedBinary(t *t
 	if err := os.MkdirAll(versions, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(r.agent, filepath.Join(versions, "2.1.325")); err != nil {
-		t.Fatal(err)
-	}
+	r.build(filepath.Join(versions, "2.1.325"), "test/fixtures/fakeagent/main.go")
 	r.setAgent("ready")
 	cfg, _ := os.ReadFile(r.config)
 	script := "bash -c 'exec -a claude " + filepath.Join(versions, "2.1.325") + "'"
@@ -218,7 +217,7 @@ func TestRexLiveForegroundNamesReadClaudeEvenWhenRexNamesTheVersionedBinary(t *t
 	if err != nil || json.Unmarshal(raw, &info) != nil || len(info.Result.Info.Processes) != 1 {
 		t.Fatalf("process-info %s err %v", raw, err)
 	}
-	comm, _ := os.ReadFile(fmt.Sprintf("/proc/%d/comm", info.Result.Info.Processes[0].PID))
+	comm, _ := exec.Command("ps", "-o", "ucomm=", "-p", fmt.Sprint(info.Result.Info.Processes[0].PID)).Output()
 	if strings.TrimSpace(string(comm)) != "2.1.325" {
 		t.Fatalf("the fixture no longer reproduces rex's versioned name: comm %q", comm)
 	}

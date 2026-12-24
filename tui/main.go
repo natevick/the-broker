@@ -17,22 +17,14 @@ package main
 
 import (
 	"bufio"
-	"cmp"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"hash/fnv"
 	"net"
 	"os"
-	"os/exec"
 	"os/signal"
-	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -183,474 +175,6 @@ func max(a, b int) int {
 	return b
 }
 
-// ── cmux self-focus ─────────────────────────────────────────────────────────
-//
-// On a new request the pane reveals + focuses ITSELF in the right sidebar. It
-// does this by focusing its own Dock surface: cmux's `surface.focus` detects a
-// Dock target and routes to focusRightSidebarInActiveMainWindow(mode:.dock) —
-// the same seam the ⇧⌘E shortcut uses. There is no "invoke named action" RPC.
-//
-// Runs as the broker user (operator), whose cmux session is kept alive by this
-// very pane, so the relay is stable. The AGENT deliberately has no part in this:
-// it must not be able to seize the operator's screen.
-//
-// Entirely best-effort — every failure is swallowed. Disable with CMUX_FOCUS=0.
-const dockWorkspaceID = "D0CCD0CC-0000-4000-8000-000000000001" // cmux's Dock alias workspace
-
-// dbg traces the focus round-trip to a group-readable file so the agent (which
-// cannot read the broker user's home) can diagnose it. Silent if unwritable.
-//
-// The timestamp carries the DATE and the pid. It logged bare HH:MM:SS until
-// 2026-07-29, which made the file unreadable the one morning it mattered: lines
-// from three days sorted together, and with two panes alive (a crashed Mac
-// leaves an orphan) there was no way to tell which process wrote what.
-func dbg(format string, a ...any) {
-	path := cmp.Or(os.Getenv("CMUX_FOCUS_LOG"), "/srv/agent/.broker-approve-focus.log")
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o664)
-	if err != nil {
-		return
-	}
-	defer f.Close()
-	stamp := fmt.Sprintf("%s [%d]", time.Now().Format("2006-01-02 15:04:05"), os.Getpid())
-	fmt.Fprintf(f, "%s "+format+"\n", append([]any{stamp}, a...)...)
-}
-
-var (
-	cmuxBin        = filepath.Join(os.Getenv("HOME"), ".cmux", "bin", "cmux")
-	focusSurfaceID string // discovered once at startup; "" = focus disabled
-	dockWindowID   string // the Dock's window — v1 needs --window= or it may target another
-	targetSurface  string // where the operator was, so we can hand the keyboard back
-	focusTitle     string // the Dock surface title we answer to; set at startup
-	lastDiscover   time.Time
-	goodRelay      string // last relay address that completed a handshake
-	// focusHeld makes take/give-back idempotent. drop() runs twice per decision
-	// — once from the keypress, once from the broker's remove broadcast — and
-	// both see an empty queue, so without this the restore raced itself.
-	focusHeld atomic.Bool
-)
-
-// discoverSelf finds this pane's own Dock surface by title. IDs are not stable
-// across cmux restarts, so it must be looked up rather than configured.
-//
-// Returns whether it found us. Callers RE-RUN this: discovery used to be a
-// one-shot at startup, so a pane that raced its own cmux — which is exactly
-// what happens when the Mac reboots and the Dock reconnects within seconds —
-// stayed focus-blind for its entire life while approving requests normally.
-// Silent failure made that invisible; every exit here now says why.
-func discoverSelf(title string) bool {
-	if focusDisabled() {
-		return false
-	}
-	out, err := cmuxCmd("--json", "rpc", "surface.list",
-		`{"workspace_id":"`+dockWorkspaceID+`"}`).Output()
-	if err != nil {
-		dbg("discover: surface.list failed (cmux unreachable?): %v", err)
-		goodRelay = "" // the pinned relay may be the reason; re-probe next time
-		return false
-	}
-	var res struct {
-		WindowID string `json:"window_id"`
-		Surfaces []struct {
-			ID    string `json:"id"`
-			Title string `json:"title"`
-		} `json:"surfaces"`
-	}
-	if err := json.Unmarshal(out, &res); err != nil {
-		dbg("discover: surface.list gave unparseable JSON: %v", err)
-		return false
-	}
-	for _, s := range res.Surfaces {
-		if strings.EqualFold(s.Title, title) {
-			if s.ID != focusSurfaceID || res.WindowID != dockWindowID {
-				dbg("discover: self=%s window=%s (title %q)", s.ID, res.WindowID, title)
-			}
-			focusSurfaceID, dockWindowID = s.ID, res.WindowID
-			return true
-		}
-	}
-	dbg("discover: no dock surface titled %q among %d surfaces", title, len(res.Surfaces))
-	return false
-}
-
-func focusDisabled() bool { return os.Getenv("CMUX_FOCUS") == "0" }
-
-// ensureDiscovered re-resolves our surface when we don't have one, throttled so
-// a persistently dead cmux doesn't mean an RPC per approval.
-func ensureDiscovered() bool {
-	if focusDisabled() {
-		return false
-	}
-	if focusSurfaceID != "" {
-		return true
-	}
-	if time.Since(lastDiscover) < 15*time.Second {
-		return false
-	}
-	lastDiscover = time.Now()
-	return discoverSelf(focusTitle)
-}
-
-// rediscover forces a re-resolve after a focus call fails. cmux restarting
-// rotates surface and window ids, so stale ids fail forever otherwise.
-func rediscover(why string) {
-	if focusDisabled() || time.Since(lastDiscover) < 15*time.Second {
-		return
-	}
-	lastDiscover = time.Now()
-	dbg("rediscover: triggered by %s", why)
-	focusSurfaceID, dockWindowID = "", ""
-	discoverSelf(focusTitle)
-}
-
-// takeFocus reveals + focuses this pane. The capture work happens only on the
-// first request of a batch: once we hold focus, "where the operator was" is us.
-func takeFocus() {
-	if !ensureDiscovered() {
-		return
-	}
-	if focusHeld.CompareAndSwap(false, true) {
-		captureTarget()
-	}
-	if err := cmuxCmd("focus-panel", "--panel", focusSurfaceID).Run(); err != nil {
-		dbg("take: focus-panel failed: %v", err)
-		// Stale ids survive a cmux restart and fail forever; re-resolve them.
-		rediscover("focus-panel failure")
-	}
-}
-
-// focusedSurfaceIn returns the id of the focused surface in a workspace, if any.
-func focusedSurfaceIn(workspaceID string) string {
-	out, err := cmuxCmd("--json", "rpc", "surface.list",
-		`{"workspace_id":"`+workspaceID+`"}`).Output()
-	if err != nil {
-		return ""
-	}
-	var res struct {
-		Surfaces []struct {
-			ID      string `json:"id"`
-			Focused bool   `json:"focused"`
-		} `json:"surfaces"`
-	}
-	if json.Unmarshal(out, &res) != nil {
-		return ""
-	}
-	for _, s := range res.Surfaces {
-		if s.Focused {
-			return s.ID
-		}
-	}
-	return ""
-}
-
-// ── v1 line protocol ────────────────────────────────────────────────────────
-//
-// Releasing the right sidebar's first responder is only reachable via cmux's v1
-// LINE protocol (`right_sidebar hide` → restoreTerminalFocusAfterRightSidebarHidden).
-// `cmux rpc` emits v2 JSON only, so we speak the relay handshake ourselves:
-// read the challenge, HMAC-SHA256 it with the relay token, then write the line.
-// Algorithm per daemon/remote/cmd/cmuxd-remote/cli.go:1078-1136.
-type relayAuth struct {
-	RelayID    string `json:"relay_id"`
-	RelayToken string `json:"relay_token"`
-}
-
-// relayCandidates lists relay addresses worth trying, best first: the one that
-// last worked, then the pointer, then every relay slot on disk newest-first.
-//
-// cmux writes ~/.cmux/socket_addr once when a relay registers and NEVER corrects
-// it when that relay dies — and the listener is an SSH reverse-forward, so a
-// dead relay keeps accepting and then times out rather than refusing. Trusting
-// the pointer therefore fails silently forever after any cmux restart. `cmuxp`
-// solved this for the agent's own CLI calls in 2026-07-26; this is the same fix
-// for the pane, which I neglected to carry over at the time and which cost a
-// morning when the operator's Mac crashed.
-func relayCandidates() []string {
-	var out []string
-	seen := map[string]bool{}
-	add := func(a string) {
-		a = strings.TrimSpace(a)
-		if a != "" && !seen[a] {
-			seen[a] = true
-			out = append(out, a)
-		}
-	}
-	add(goodRelay)
-	add(os.Getenv("CMUX_SOCKET_PATH"))
-	if b, err := os.ReadFile(filepath.Join(os.Getenv("HOME"), ".cmux", "socket_addr")); err == nil {
-		add(string(b))
-	}
-	dir := filepath.Join(os.Getenv("HOME"), ".cmux", "relay")
-	if ents, err := os.ReadDir(dir); err == nil {
-		type slot struct {
-			addr string
-			mod  time.Time
-		}
-		var slots []slot
-		for _, e := range ents {
-			name := e.Name()
-			if !strings.HasSuffix(name, ".auth") {
-				continue
-			}
-			info, err := e.Info()
-			if err != nil {
-				continue
-			}
-			slots = append(slots, slot{"127.0.0.1:" + strings.TrimSuffix(name, ".auth"), info.ModTime()})
-		}
-		sort.Slice(slots, func(i, j int) bool { return slots[i].mod.After(slots[j].mod) })
-		for _, s := range slots {
-			add(s.addr)
-		}
-	}
-	// Each dead candidate costs a handshake timeout, so bound the worst case.
-	// Slots accumulate for every cmux surface ever opened; the live one is
-	// always recent, so anything past the newest few is archaeology.
-	if len(out) > maxRelayCandidates {
-		out = out[:maxRelayCandidates]
-	}
-	return out
-}
-
-const maxRelayCandidates = 5
-
-func relayAuthFor(addr string) (relayAuth, error) {
-	var auth relayAuth
-	_, port, err := net.SplitHostPort(addr)
-	if err != nil {
-		return auth, err
-	}
-	b, err := os.ReadFile(filepath.Join(os.Getenv("HOME"), ".cmux", "relay", port+".auth"))
-	if err != nil {
-		return auth, err
-	}
-	return auth, json.Unmarshal(b, &auth)
-}
-
-// sendV1 sends one v1 command line, trying each candidate relay until one
-// completes the handshake. The winner is remembered so the next call is direct.
-func sendV1(line string) (string, error) {
-	cands := relayCandidates()
-	if len(cands) == 0 {
-		return "", fmt.Errorf("no cmux relay on disk")
-	}
-	var lastErr error
-	for _, addr := range cands {
-		out, err := sendV1To(addr, line)
-		if err == nil {
-			if goodRelay != addr {
-				dbg("relay: now using %s", addr)
-				goodRelay = addr
-			}
-			return out, nil
-		}
-		lastErr = err
-		if goodRelay == addr {
-			goodRelay = "" // it stopped working; stop preferring it
-		}
-	}
-	return "", fmt.Errorf("no live relay among %d candidate(s): %w", len(cands), lastErr)
-}
-
-// liveRelay returns a relay address that completes a handshake, caching it.
-// The `cmux` CLI resolves its own socket from CMUX_SOCKET_PATH / socket_addr
-// and has the identical stale-pointer bug, so every CLI call has to be told
-// which relay is actually alive — see cmuxCmd.
-func liveRelay() string {
-	if goodRelay != "" {
-		return goodRelay
-	}
-	for _, addr := range relayCandidates() {
-		conn, _, err := handshake(addr)
-		if err == nil {
-			conn.Close()
-			dbg("relay: now using %s", addr)
-			goodRelay = addr
-			return addr
-		}
-	}
-	return ""
-}
-
-// cmuxCmd builds a cmux CLI invocation pinned to a verified relay.
-func cmuxCmd(args ...string) *exec.Cmd {
-	c := exec.Command(cmuxBin, args...)
-	if addr := liveRelay(); addr != "" {
-		c.Env = append(os.Environ(), "CMUX_SOCKET_PATH="+addr)
-	}
-	return c
-}
-
-// handshake dials a relay and authenticates, returning the live connection.
-// Callers own the conn. Errors here are how a dead relay is detected.
-func handshake(addr string) (net.Conn, *bufio.Reader, error) {
-	auth, err := relayAuthFor(addr)
-	if err != nil {
-		return nil, nil, err
-	}
-	if auth.RelayID == "" || auth.RelayToken == "" {
-		return nil, nil, fmt.Errorf("no relay credential for %s", addr)
-	}
-	conn, err := net.DialTimeout("tcp", addr, 4*time.Second)
-	if err != nil {
-		return nil, nil, err
-	}
-	ok := false
-	defer func() {
-		if !ok {
-			conn.Close()
-		}
-	}()
-	// Short deadline for the handshake: a dead relay accepts and then hangs, so
-	// this is what bounds probing several candidates. Extended once we know the
-	// relay is alive, since the app itself can take a moment to answer.
-	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
-	br := bufio.NewReader(conn)
-
-	raw, err := br.ReadString('\n')
-	if err != nil {
-		return nil, nil, fmt.Errorf("challenge: %w", err)
-	}
-	var ch struct {
-		Protocol string `json:"protocol"`
-		Version  int    `json:"version"`
-		RelayID  string `json:"relay_id"`
-		Nonce    string `json:"nonce"`
-	}
-	if err := json.Unmarshal([]byte(strings.TrimSpace(raw)), &ch); err != nil {
-		return nil, nil, fmt.Errorf("challenge parse: %w", err)
-	}
-	if ch.Protocol != "cmux-relay-auth" || ch.Version != 1 || ch.RelayID != auth.RelayID || ch.Nonce == "" {
-		return nil, nil, fmt.Errorf("challenge mismatch")
-	}
-	key, err := hex.DecodeString(auth.RelayToken)
-	if err != nil {
-		return nil, nil, fmt.Errorf("bad token: %w", err)
-	}
-	mac := hmac.New(sha256.New, key)
-	fmt.Fprintf(mac, "relay_id=%s\nnonce=%s\nversion=%d", ch.RelayID, ch.Nonce, ch.Version)
-	reply, _ := json.Marshal(map[string]string{"relay_id": ch.RelayID, "mac": hex.EncodeToString(mac.Sum(nil))})
-	if _, err := conn.Write(append(reply, '\n')); err != nil {
-		return nil, nil, err
-	}
-	okLine, err := br.ReadString('\n')
-	if err != nil {
-		return nil, nil, fmt.Errorf("auth resp: %w", err)
-	}
-	var res struct {
-		OK bool `json:"ok"`
-	}
-	_ = json.Unmarshal([]byte(strings.TrimSpace(okLine)), &res)
-	if !res.OK {
-		return nil, nil, fmt.Errorf("relay auth rejected")
-	}
-	_ = conn.SetDeadline(time.Now().Add(8 * time.Second)) // authenticated; give the app room
-	ok = true
-	return conn, br, nil
-}
-
-// sendV1To authenticates to one relay and sends a single v1 command line.
-func sendV1To(addr, line string) (string, error) {
-	conn, br, err := handshake(addr)
-	if err != nil {
-		return "", err
-	}
-	defer conn.Close()
-	if _, err := conn.Write([]byte(line + "\n")); err != nil {
-		return "", err
-	}
-	out, _ := br.ReadString('\n')
-	return strings.TrimSpace(out), nil
-}
-
-func windowArg() string {
-	if dockWindowID == "" {
-		return ""
-	}
-	return " --window=" + dockWindowID
-}
-
-// captureTarget records the surface the operator was working in, so we can hand focus
-// back to it explicitly. Must run before we steal focus.
-func captureTarget() {
-	out, err := cmuxCmd("--json", "rpc", "workspace.current", "{}").Output()
-	if err != nil {
-		dbg("capture: workspace.current failed: %v", err)
-		return
-	}
-	var ws struct {
-		Workspace struct {
-			ID string `json:"id"`
-		} `json:"workspace"`
-		WorkspaceID string `json:"workspace_id"`
-		ID          string `json:"id"`
-	}
-	if json.Unmarshal(out, &ws) != nil {
-		return
-	}
-	id := cmp.Or(ws.Workspace.ID, ws.WorkspaceID, ws.ID)
-	if id == "" || id == dockWorkspaceID {
-		return
-	}
-	targetSurface = focusedSurfaceIn(id)
-	dbg("capture: workspace=%s target=%q", id, targetSurface)
-}
-
-// refocusTarget asks for the keyboard back. A no-op unless the sidebar intent
-// has already been released — see restoreFocus.
-func refocusTarget() {
-	if targetSurface == "" {
-		return
-	}
-	params := `{"surface_id":"` + targetSurface + `"`
-	if dockWindowID != "" {
-		params += `,"window_id":"` + dockWindowID + `"`
-	}
-	params += `}`
-	_, err := cmuxCmd("--json", "rpc", "surface.focus", params).CombinedOutput()
-	if err != nil {
-		dbg("restore: refocus %s failed: %v", targetSurface, err)
-	}
-}
-
-// restoreFocus hands the keyboard back to where the operator was: hide the sidebar,
-// then re-take the target.
-//
-// Why it has to look like this, from cmux's source rather than from probing:
-//   - While MainWindowFocusController.intent is .rightSidebar(.dock) the app
-//     REFUSES keyboard focus to every main-area terminal — TerminalPanel.focus()
-//     bails on allowsTerminalKeyboardFocus — so `surface.focus` is a silent
-//     no-op. Worse, it still answers OK: controlSurfaceFocus returns
-//     .focused(...) either way. An OK here proves nothing.
-//   - Exactly one socket route clears that intent in a release build: v1
-//     `right_sidebar hide` → restoreTerminalFocusAfterRightSidebarHiddenIfNeeded.
-//     ⇧⌘E reaches a nicer non-hiding path; it is keyboard/menu only.
-//   - `--window=` is required, or the app resolves whichever main window is
-//     active, which need not be the one holding our Dock.
-//   - We do NOT put the sidebar back. allowsTerminalFocus returns true for
-//     isRightSidebarDockSurface BEFORE it looks at intent, so a Dock surface is
-//     exempt from the very gate above: revealing it re-attaches its ghostty
-//     surface and its automatic first-responder apply takes the keyboard
-//     straight back, and nothing afterwards can hold. The pane reveals itself
-//     again on the next request, so leaving it closed costs nothing.
-func restoreFocus() {
-	if focusSurfaceID == "" {
-		return
-	}
-	if !focusHeld.CompareAndSwap(true, false) {
-		return // we don't hold focus (or already gave it back)
-	}
-	defer func() { targetSurface = "" }()
-
-	out, err := sendV1("right_sidebar hide" + windowArg())
-	dbg("restore: hide%s → %q err=%v", windowArg(), out, err)
-	if err != nil {
-		rediscover("right_sidebar hide failure")
-		return
-	}
-	time.Sleep(120 * time.Millisecond) // let the layout pass actually drop the Dock view
-	refocusTarget()
-}
-
 // ── model ───────────────────────────────────────────────────────────────────
 
 type model struct {
@@ -728,6 +252,7 @@ type model struct {
 	runSess           sessionRunner
 	ref               int
 	repeats           repeatsState
+	login             *signIn
 }
 
 func (m model) Init() tea.Cmd {
@@ -1006,9 +531,7 @@ func (m *model) drop(id int) {
 		}
 	}
 	m.herdr.sync(m.reqs)
-	if len(m.reqs) == 0 {
-		spawnFocus(restoreFocus) // queue drained — hand focus back where it came from
-	} else if m.overlay || m.take.active {
+	if len(m.reqs) > 0 && (m.overlay || m.take.active) {
 		m.opened = time.Now()
 	}
 	m.resize()
@@ -1053,10 +576,8 @@ func (m *model) setSessions(rows []paneSession) {
 	m.clampSessions()
 }
 
-var spawnFocus = func(f func()) { go f() }
-
 func (m *model) syncShown() {
-	visible := m.tab == tabApprovals && m.editor == nil && !m.helpOn
+	visible := m.tab == tabApprovals && m.editor == nil && !m.helpOn && !m.signInOpen()
 	if visible {
 		if m.selID != m.shownID || (!m.wasVisible && m.reqRev != m.shownRev) {
 			m.guard()
@@ -1087,6 +608,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.reqs, m.selID, m.marks = nil, 0, nil
 		m.reqRev++
 		m.activity, m.acursor, m.apinned = nil, 0, false
+		m.endSignIn()
 		m.clearPrompts()
 		m.herdr.sync(m.reqs)
 		m.resize()
@@ -1112,9 +634,6 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.resize()
 		m.seen = true
-		if m.herdr == nil && !m.overlay {
-			spawnFocus(takeFocus) // best-effort; never block the UI loop on an RPC
-		}
 		m.herdr.sync(m.reqs)
 		m.reopened = false
 		if m.holdKey == "q" {
@@ -1197,6 +716,14 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.applyRepeats(msg)
 		return m, readNextFrom(m.conn)
 
+	case signInLinksMsg:
+		ring := m.applySignInLinks(msg)
+		return m, tea.Batch(readNextFrom(m.conn), ring)
+
+	case signInResultMsg:
+		m.applySignInResult(msg)
+		return m, readNextFrom(m.conn)
+
 	case modeStatusMsg:
 		m.applyMode(msg)
 		return m, readNextFrom(m.conn)
@@ -1250,6 +777,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.note(fmt.Sprintf("%s %s", m.shortID(r.RequestID), cDim.Render("expired")))
 				m.drop(r.RequestID)
 			}
+		}
+		if m.login != nil && !m.login.expiresAt.IsZero() && clock().After(m.login.expiresAt) {
+			m.endSignIn()
 		}
 		if m.modeName == "bypass" && m.modeExp != nil && clock().UnixMilli() > *m.modeExp {
 			m.modeName = "normal"
@@ -1324,18 +854,12 @@ func main() {
 	if sock == "" {
 		sock = "/run/the-broker/approve.sock"
 	}
-	// Discovery can lose a race with cmux (the Dock reconnects within seconds of
-	// a Mac reboot, before the relay is up). It is retried on demand, so a miss
-	// here is recoverable rather than fatal for the pane's lifetime.
 	overlay := len(os.Args) > 1 && os.Args[1] == "--overlay"
+	exe, _ := os.Executable()
+	panelBranding = loadBranding(siteConfigPaths(os.Getenv, exe))
 	var h *herdr
 	if !overlay {
 		h = newHerdr()
-		focusTitle = cmp.Or(os.Getenv("CMUX_FOCUS_TITLE"), "Approvals")
-		go func() {
-			lastDiscover = time.Now()
-			discoverSelf(focusTitle)
-		}()
 	}
 	if overlay && !holdLiveLock() {
 		return

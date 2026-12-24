@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/charmbracelet/lipgloss"
 )
 
 func footerOf(m model) string {
@@ -20,7 +22,7 @@ func TestOverlayMatchesTheApprovalsPaneWithPositionAndNoGrant(t *testing.T) {
 	}
 	m, _ = press(m, "j")
 	view := stripANSI(m.overlayView())
-	for _, want := range []string{"#102", "COMMAND", "2/3", "expires in 2m", "Command", "ls -l", "✓ Approve a", "✗ Deny d", "» Always A", "j/k move · esc dismiss", "█", "N O R M", "live", "Timeout", "Reason"} {
+	for _, want := range []string{"#102", "COMMAND", "2/3", "expires in 2m", "Command", "ls -l", "✓ Approve a", "✗ Deny d", "» Always A", "j/k move · esc dismiss", "█", "💵 THE BROKER", "live", "Timeout", "Reason"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("overlay missing %q:\n%s", want, view)
 		}
@@ -167,5 +169,28 @@ func TestAnEmptyQueueShowsExpiringGrantsAndTheLastFiveDecisions(t *testing.T) {
 	}
 	if strings.Index(view, "soon grant") > strings.Index(view, "late grant") {
 		t.Fatalf("grants are not soonest first:\n%s", view)
+	}
+}
+
+func TestTheBrandRunsThroughTheThemeColors(t *testing.T) {
+	withColor(t)
+	line := brand()
+	if got := stripANSI(line); got != "💵 THE BROKER" {
+		t.Fatalf("got %q", got)
+	}
+	sgr := func(c lipgloss.Color) string {
+		return strings.TrimSuffix(strings.TrimPrefix(lipgloss.NewStyle().Foreground(c).Render("x"), "\x1b["), "mx\x1b[0m")
+	}
+	rest := line
+	for i, stop := range brandStops {
+		at := strings.Index(rest, sgr(stop))
+		if at < 0 {
+			t.Fatalf("theme color %d (%s) is missing or out of order: %q", i, stop, line)
+		}
+		rest = rest[at+1:]
+	}
+	background := strings.TrimSuffix(strings.TrimPrefix(base.Render("x"), "\x1b["), "mx\x1b[0m")
+	if cells := strings.Count(line, "\x1b[0m"); strings.Count(line, background) != cells {
+		t.Errorf("every cell needs the theme background: %q", line)
 	}
 }

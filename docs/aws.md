@@ -55,12 +55,13 @@ That ordering is what makes the rest honest:
 
 ## Credential handling
 
-- Minted via `aws sso get-role-credentials` from the broker user's SSO token
-  cache. Nobody's long-lived keys are involved.
+- Minted through the SSO portal's `GetRoleCredentials` API from the broker user's
+  SSO token cache, with the access token in a request header and never in a
+  process's argv. Nobody's long-lived keys are involved.
 - Cached **in memory only**, keyed on name + account + role. Re-pointing a
   profile at a different role in `~/.aws/config` misses the cache rather than
   serving the previous role's credentials.
-- `/lockdown` drops the cache, so an emergency stop invalidates what is already
+- Lockdown drops the cache, so an emergency stop invalidates what is already
   minted, not just what comes next.
 - Injected through `sudo --preserve-env`, so they ride the environment of one
   child process. `/proc/<pid>/environ` is not readable by the agent's uid, and
@@ -117,14 +118,13 @@ nobody can read is a ten-minute hang, not a login. The same check runs again whe
 ## Tests
 
 ```sh
-bun run test/aws_gate_test.ts     # tier combination, resolution, mint/cache
-bun run test/aws_login_test.ts    # device-code parse, spawn, cache verification
-./test/aws_e2e_test.sh            # a real broker over its socket, fake ~/.aws
-./test/aws_login_e2e_test.sh      # ditto + a pane that approves and receives the device code
+go test ./internal/aws                          # tiers, resolution, mint and cache, refresh, login
+./test/aws_e2e_test.sh                          # a real broker over its socket, fake ~/.aws
+./test/aws_login_e2e_test.sh                    # ditto + a pane that approves and receives the device code
 ```
 
-All four print a pre-registered assertion count and fail if the count is wrong —
+The e2e scripts print a pre-registered assertion count and fail if the count is wrong —
 a run that quietly does nothing is the failure mode these are built against. The
 login e2e asserts the approval prompt and the device-code message **at the
-destination** (the fake Bot API's received messages), not from the broker's own
+destination** (the frames the pane receives), not from the broker's own
 logs.

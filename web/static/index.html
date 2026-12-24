@@ -9,8 +9,8 @@
 <meta name="broker-build" content="__BUILD__">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="agent">
-<title>agent</title>
+<meta name="apple-mobile-web-app-title" content="__BROKER_TITLE__">
+<title>__BROKER_TITLE__</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,7 +20,7 @@
 <body>
 <div id="app" hidden>
   <header class="hdr" id="hdr">
-    <span class="brand" role="img" aria-label="agent broker"><img src="/mark.svg" alt="" width="18" height="18"><span class="brand-name" aria-hidden="true">AGENT<sub class="brand-sub">broker</sub></span></span>
+    <span class="brand" role="img" aria-label="__BROKER_LABEL__"><img src="/mark.svg" alt="" width="18" height="18"><span class="brand-name" aria-hidden="true">__BROKER_NAME__<sub class="brand-sub">__BROKER_SUB__</sub></span></span>
     <nav id="tabrow" class="tabrow" aria-label="Sections"></nav>
     <span class="grow"></span>
     <button id="mode" class="pill" type="button" aria-label="Mode: open settings"></button>
@@ -35,7 +35,7 @@
 </div>
 <section id="lockscreen" class="lockscreen" hidden>
   <img class="lock-mark" src="/mark.svg" alt="" width="56" height="56">
-  <h1 class="lock-title" aria-label="agent broker">AGENT<sub class="brand-sub">broker</sub></h1>
+  <h1 class="lock-title" aria-label="__BROKER_LABEL__">__BROKER_NAME__<sub class="brand-sub">__BROKER_SUB__</sub></h1>
   <p id="lock-message" class="dim" role="status"></p>
   <button id="unlock" class="btn primary unlock" type="button">Unlock</button>
   <p class="dim"><a href="/enroll">Enroll a passkey</a></p>

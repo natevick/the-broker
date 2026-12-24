@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
+. test/fixtures/portable.sh
 REPO=$PWD
 CHECK=test/fixtures/e2e_process_groups/check.py
 T=$(mktemp -d)
@@ -10,10 +11,15 @@ n=0; failed=0
 ok() { n=$((n+1)); if [ "$2" = "1" ]; then echo "PASS  [$n] $1"; else failed=$((failed+1)); echo "FAIL  [$n] $1${3:+  — $3}"; fi; }
 verdict() { if python3 -I "$CHECK" "$@" > "$T/out" 2>&1 < /dev/null; then echo 0; else echo 1; fi; }
 leaked_in() {
-  local dir=$1 p
-  for p in /proc/[0-9]*; do
-    [ "$(readlink "$p/cwd" 2>/dev/null)" = "$dir" ] && echo "${p#/proc/}"
-  done
+  local dir p
+  dir=$(cd "$1" && pwd -P)
+  if [ -d /proc/self ]; then
+    for p in /proc/[0-9]*; do
+      [ "$(readlink "$p/cwd" 2>/dev/null)" = "$dir" ] && echo "${p#/proc/}"
+    done
+  else
+    lsof -a -d cwd -Fpn 2>/dev/null | awk -v dir="$dir" '/^p/ { pid = substr($0, 2) } /^n/ && substr($0, 2) == dir { print pid }'
+  fi
 }
 abort_run() {
   local dir=$1 mode=$2 trapcmd=$3
@@ -52,6 +58,6 @@ ok "early exit before PANE_PID is set leaves no broker behind" "$([ "$(abort_run
 ok "an unset variable under set -u leaves no broker behind" "$([ "$(abort_run "$T/unset" unset "$SAFE_TRAP")" = 0 ] && echo 1 || echo 0)"
 ok "control: the old kill \${PANE_PID:-0} trap does leak on early exit" "$([ "$(abort_run "$T/control" early "$LANDMINE_TRAP")" -ge 1 ] && echo 1 || echo 0)"
 
-expected=16
+expected=18
 echo "$n assertions executed (expected $expected), $failed failed"
 [ "$failed" = 0 ] && [ "$n" = "$expected" ]

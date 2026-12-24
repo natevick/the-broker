@@ -5,6 +5,10 @@
 # Pins are today's verified versions (gog moves 0.11.0 -> 0.45.0). Fresh files
 # are written and swapped in, so a write handle on the old file gains nothing.
 set -eu
+if [ "$(uname -s)" = Darwin ]; then
+  echo "install-tool-updates: the daily updater is a systemd service and timer. macOS needs a launchd job instead, which is migration task T15. Nothing was changed." >&2
+  exit 1
+fi
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 backup=/var/backups/agent-tools-$(date +%Y%m%d%H%M%S)
 install -d -m 0700 "$backup"

@@ -2,6 +2,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 ROOT=$(mktemp -d)
 trap 'killgrp "${BROKER_PID:-}" "${PANE_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
 
@@ -50,7 +52,7 @@ SOCK="$ROOT/run/exec.sock"
 PATH="$ROOT/bin:$PATH" BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" AUDIT_PATH="$ROOT/run/audit.jsonl" \
   QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$ROOT/run/approve.sock" BROKER_ENV_FILE="$ROOT/none.env" \
   BROKER_SUDO_WRAPPER="$WRAPPER" APPROVAL_TIMEOUT_MS=8000 \
-  setsid npx tsx src/index.ts > "$ROOT/broker.log" 2>&1 &
+  setsid "${BROKER_CMD[@]}" > "$ROOT/broker.log" 2>&1 &
 BROKER_PID=$!
 for _ in $(seq 1 60); do [ -S "$SOCK" ] && [ -S "$ROOT/run/approve.sock" ] && break; sleep 0.25; done
 if [ ! -S "$SOCK" ]; then echo "FAIL: broker never opened its socket"; cat "$ROOT/broker.log"; exit 2; fi
@@ -112,7 +114,8 @@ R=$(post '{"sudo":true,"command":"rm","args":["-rf","/tmp/x"]}')
 ok "S8: the policy deny tier wins" "$([ "$(has "$R" 'denied by policy')" = 1 ] && [ "$(sudo_calls)" = 0 ] && echo 1 || echo 0)" "$R"
 
 mark
-R=$(post '{"sudo":true,"command":"/usr/bin/rm","args":["-rf","/tmp/x"]}')
+RM_PATH=/usr/bin/rm; [ -x "$RM_PATH" ] || RM_PATH=/bin/rm
+R=$(post '{"sudo":true,"command":"'"$RM_PATH"'","args":["-rf","/tmp/x"]}')
 ok "S8b: the deny tier also catches the resolved path, before anyone is asked" "$([ "$(has "$R" 'denied by policy')" = 1 ] && [ "$(adds)" = 0 ] && [ "$(runs)" = 0 ] && echo 1 || echo 0)" "$R adds=$(adds)"
 
 mark

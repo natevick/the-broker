@@ -12,6 +12,19 @@ FRONT_END = os.path.join(REPO, "host", "broker-umask-exec")
 RUNNER = os.path.join(REPO, "host", "runner.py")
 INSTALLED_RUNNER = "/usr/local/lib/the-broker/runner.py"
 PIPE_AND_XFSZ = (1 << (signal.SIGPIPE - 1)) | (1 << (signal.SIGXFSZ - 1))
+IGNORED_SIGNAL_MASK = (
+    "use Config; no warnings; @n = split ' ', $Config{sig_name}; @v = split ' ', $Config{sig_num}; $m = 0; "
+    "for $i (1 .. $#n) { $m |= 1 << ($v[$i] - 1) if $v[$i] > 0 && $SIG{$n[$i]} eq 'IGNORE' } printf qq(%x\\n), $m"
+)
+MODE_OF = r"""perl -e 'printf "%o\n", (stat $ARGV[0])[2] & 07777'"""
+
+
+def pid_exists(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
 
 
 class UmaskExecTest(unittest.TestCase):
@@ -65,7 +78,7 @@ class UmaskExecTest(unittest.TestCase):
         self.assertEqual(int(out), proc.pid)
 
     def test_fresh_dir_is_a_private_writable_dir_set_in_every_listed_variable(self):
-        script = 'test "$A" = "$B" && echo "$A" && stat -c %a "$A" && touch "$A/x" && umask'
+        script = f'test "$A" = "$B" && echo "$A" && {MODE_OF} "$A" && touch "$A/x" && umask'
         result = self.run_wrapper("--fresh-dir", "A,B", "--", "sh", "-c", script)
         self.assertEqual(result.returncode, 0, result.stderr)
         path, mode, umask = result.stdout.split()
@@ -118,9 +131,9 @@ class UmaskExecTest(unittest.TestCase):
         proc.send_signal(signal.SIGTERM)
         proc.wait(timeout=10)
         deadline = time.time() + 5
-        while time.time() < deadline and os.path.exists(f"/proc/{pid}"):
+        while time.time() < deadline and pid_exists(pid):
             time.sleep(0.05)
-        self.assertFalse(os.path.exists(f"/proc/{pid}"))
+        self.assertFalse(pid_exists(pid))
 
     def test_a_missing_command_is_127_and_leaves_no_dir(self):
         result = self.run_wrapper("--fresh-dir", "A", "--", "definitely-not-a-command")
@@ -166,8 +179,11 @@ class UmaskExecTest(unittest.TestCase):
                     self.assertEqual(result.stdout.strip(), "ran:/srv/empty" if "--setenv" in flags else "ran:")
 
     def sigign(self, *argv):
-        out = subprocess.run([*argv, "sh", "-c", "grep -E '^SigIgn:' /proc/self/status"], env=self.env, capture_output=True, text=True, timeout=30).stdout
-        return int(out.split()[1], 16)
+        if os.path.exists("/proc/self/status"):
+            out = subprocess.run([*argv, "sh", "-c", "grep -E '^SigIgn:' /proc/self/status"], env=self.env, capture_output=True, text=True, timeout=30).stdout
+            return int(out.split()[1], 16)
+        out = subprocess.run([*argv, "perl", "-e", IGNORED_SIGNAL_MASK], env=self.env, capture_output=True, text=True, timeout=30).stdout
+        return int(out.split()[0], 16)
 
     def test_the_no_flag_path_is_the_old_behaviour(self):
         self.assertEqual(self.sigign(self.wrapper), self.sigign())

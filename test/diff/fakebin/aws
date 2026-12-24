@@ -1,0 +1,22 @@
+#!/bin/sh
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+n=$(($(cat "$root/rec/count" 2>/dev/null || echo 0) + 1))
+echo "$n" > "$root/rec/count"
+printf 'aws' > "$root/rec/$n.tool"
+printf '%s\0' "$@" > "$root/rec/$n.args"
+env -u SHLVL -u _ -0 > "$root/rec/$n.env"
+case "$1 $2" in
+  "sso get-role-credentials")
+    [ -f "$root/ctl/err" ] && cat "$root/ctl/err" >&2
+    [ -f "$root/ctl/out" ] && cat "$root/ctl/out"
+    exit "$(cat "$root/ctl/rc" 2>/dev/null || echo 0)" ;;
+  "sso login")
+    if read -r _line; then echo DATA > "$root/rec/$n.stdin"; else echo EOF > "$root/rec/$n.stdin"; fi
+    [ -f "$root/ctl/login.out" ] && cat "$root/ctl/login.out"
+    if [ -f "$root/ctl/login.out" ] && [ -f "$root/ctl/login.err" ]; then sleep 0.15; fi
+    [ -f "$root/ctl/login.err" ] && cat "$root/ctl/login.err" >&2
+    [ -f "$root/ctl/login.sleep" ] && sleep "$(cat "$root/ctl/login.sleep")" >/dev/null 2>&1
+    [ -f "$root/ctl/login.token" ] && cp "$root/ctl/login.token" "$(cat "$root/ctl/login.tokenpath")"
+    exit "$(cat "$root/ctl/login.rc" 2>/dev/null || echo 0)" ;;
+esac
+exit 9

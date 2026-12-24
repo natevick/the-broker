@@ -1,0 +1,56 @@
+{"id":"rec.grants.expiryFor.1","fn":"expiryFor","args":["1h",1792152000000]}
+{"id":"rec.grants.expiryFor.2","fn":"expiryFor","args":["8h",1792152000000]}
+{"id":"rec.grants.expiryFor.3","fn":"expiryFor","args":["indefinite",1792152000000]}
+{"id":"rec.grants.expiryFor.4","fn":"expiryFor","args":["until-midnight",1792152000000]}
+{"id":"rec.grants.expiryFor.5","fn":"expiryFor","args":[5000,1792152000000]}
+{"id":"rec.grants.expiryFor.6","fn":"expiryFor","args":[1000000000000,1792152000000]}
+{"id":"rec.grants.expiryFor.7","fn":"expiryFor","args":[0,1792152000000]}
+{"id":"rec.grants.expiryFor.8","fn":"expiryFor","args":[-5,1792152000000]}
+{"id":"rec.grants.expiryFor.9","fn":"expiryFor","args":[1.5,1792152000000]}
+{"id":"rec.grants.expiryFor.10","fn":"expiryFor","args":["forever",1792152000000]}
+{"id":"rec.grants.expiryFor.11","fn":"expiryFor","args":["toString",1792152000000]}
+{"id":"rec.grants.expiryFor.12","fn":"expiryFor","args":[null,1792152000000]}
+{"id":"rec.grants.expiryFor.13","fn":"expiryFor","args":[{},1792152000000]}
+{"id":"rec.grants.grantSkippedForAutonomous.1","fn":"grantSkippedForAutonomous","args":[{"creds":["A"]},true]}
+{"id":"rec.grants.grantSkippedForAutonomous.2","fn":"grantSkippedForAutonomous","args":[{"creds":[],"awsProfile":"rw"},true]}
+{"id":"rec.grants.grantSkippedForAutonomous.3","fn":"grantSkippedForAutonomous","args":[{"creds":[]},true]}
+{"id":"rec.grants.grantSkippedForAutonomous.4","fn":"grantSkippedForAutonomous","args":[{"creds":["A"]},false]}
+{"id":"rec.grants.isGrantWrite.1","fn":"isGrantWrite","args":[{"type":"grant.create","match":"echo evil *"}]}
+{"id":"rec.grants.isGrantWrite.2","fn":"isGrantWrite","args":[{"grant":{"create":{"match":"echo evil *"}}}]}
+{"id":"rec.grants.isGrantWrite.3","fn":"isGrantWrite","args":[{"grantCreate":"x","command":"echo"}]}
+{"id":"rec.grants.isGrantWrite.4","fn":"isGrantWrite","args":[{"command":"echo","args":["hi"]}]}
+{"id":"rec.grants.isGrantWrite.5","fn":"isGrantWrite","args":[null]}
+{"id":"rec.grants.execSocketBlock.1","fn":"execSocketBlock","args":[{"type":"grant.create"}]}
+{"id":"rec.grants.execSocketBlock.2","fn":"execSocketBlock","args":[{"type":"grant."}]}
+{"id":"rec.grants.execSocketBlock.3","fn":"execSocketBlock","args":[{"grant":{"create":{"match":"echo"}}}]}
+{"id":"rec.grants.execSocketRefusal.1","fn":"execSocketRefusal","args":[{"type":"grant.create","command":"true"}]}
+{"id":"rec.grants.execSocketBlock.4","fn":"execSocketBlock","args":[{"type":"mode.set","command":"true"}]}
+{"id":"rec.grants.execSocketBlock.5","fn":"execSocketBlock","args":[{"type":"mode.subscribe"}]}
+{"id":"rec.grants.execSocketBlock.6","fn":"execSocketBlock","args":[{"type":"activity.subscribe"}]}
+{"id":"rec.grants.execSocketBlock.7","fn":"execSocketBlock","args":[{"type":"activity.tail","command":"true"}]}
+{"id":"rec.grants.execSocketRefusal.2","fn":"execSocketRefusal","args":[{"type":"mode.set","command":"true"}]}
+{"id":"rec.grants.execSocketBlock.8","fn":"execSocketBlock","args":[{"command":"echo","args":["hi"]}]}
+{"id":"rec.grants.execSocketBlock.9","fn":"execSocketBlock","args":[{"type":"mode"}]}
+{"id":"rec.grants.execSocketBlock.10","fn":"execSocketBlock","args":[{"type":"activity"}]}
+{"id":"rec.grants.execSocketBlock.11","fn":"execSocketBlock","args":[null]}
+{"id":"rec.grants.execSocketRefusal.3","fn":"execSocketRefusal","args":[{"command":"true"}]}
+{"id":"rec.grants.validCredList.1","fn":"validCredList","args":[["A\nB"]]}
+{"id":"rec.grants.validCredList.2","fn":"validCredList","args":[["1bad"]]}
+{"id":"rec.grants.validCredList.3","fn":"validCredList","args":[["HAS-DASH"]]}
+{"id":"rec.grants.validCredList.4","fn":"validCredList","args":[["GH_TOKEN"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.1","fn":"exactGrantPattern","args":[["git","status","--short"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.2","fn":"exactGrantPattern","args":[["echo","?"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.3","fn":"exactGrantPattern","args":[["psql","-c","SELECT a, b FROM t WHERE x = 'y'"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.4","fn":"exactGrantPattern","args":[["psql","-c","SELECT * FROM t"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.5","fn":"exactGrantPattern","args":[["echo","a\"b\\c"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.6","fn":"exactGrantPattern","args":[["git","","x"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.7","fn":"exactGrantPattern","args":[["echo","*"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.8","fn":"exactGrantPattern","args":[["echo","**","a*b"]]}
+{"id":"rec.grant_prefill.exactGrantPattern.9","fn":"exactGrantPattern","args":[["echo","a\u00a0b"]]}
+{"id":"rec.activity_mode.expiryFor.1","fn":"expiryFor","args":["15m",1798051074342]}
+{"id":"rec.audit_duration.commandAuditResult.1","fn":"commandAuditResult","args":[{"exitCode":2,"stdout":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","stderr":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},1000,2500]}
+{"id":"rec.audit_duration.commandAuditResult.2","fn":"commandAuditResult","args":[{"exitCode":0,"stdout":"","stderr":""},5000,1000]}
+{"id":"rec.audit_duration.commandAuditResult.3","fn":"commandAuditResult","args":[{"exitCode":0,"stdout":"","stderr":""},null,1000]}
+{"id":"rec.audit_duration.commandAuditResult.4","fn":"commandAuditResult","args":[{"exitCode":7,"stdout":"","stderr":""},0,10]}
+{"id":"rec.audit_duration.commandAuditResult.5","fn":"commandAuditResult","args":[{"exitCode":0},0,5]}
+{"id":"rec.audit_duration.commandAuditResult.6","fn":"commandAuditResult","args":[{"exitCode":0,"stdout":"ok","stderr":""},0,1200]}

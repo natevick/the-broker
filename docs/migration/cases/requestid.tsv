@@ -1,0 +1,10 @@
+1	ids within one run are strictly increasing	go:internal/requestid:TestIDsWithinOneRunAreStrictlyIncreasingAndIssuedCountsThem
+2	issued counts only this run's ids	go:internal/requestid:TestIDsWithinOneRunAreStrictlyIncreasingAndIssuedCountsThem
+3	a restarted broker never reuses an earlier id	go:internal/requestid:TestARestartedBrokerNeverReusesAnEarlierID
+4	the default seed is the current time in ms	go:internal/daemon:TestRequestIDsStartAtTheCurrentTimeAndSurviveJSON
+5	an id is a safe integer	go:internal/daemon:TestRequestIDsStartAtTheCurrentTimeAndSurviveJSON
+6	an id survives a JSON round trip exactly	go:internal/daemon:TestRequestIDsStartAtTheCurrentTimeAndSurviveJSON
+7	an id fits a signed 64-bit Go int	go:internal/daemon:TestRequestIDsStartAtTheCurrentTimeAndSurviveJSON
+8	parseInt of an id is exact	go:internal/daemon:TestRequestIDsStartAtTheCurrentTimeAndSurviveJSON
+9	running out of safe integers is an error, not a silent repeat	go:internal/requestid:TestRunningOutOfSafeIntegersIsAnErrorNotARepeat
+10	a bad seed is refused	go:internal/requestid:TestABadSeedIsRefused

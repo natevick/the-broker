@@ -273,6 +273,7 @@ func TestRexDiffErrorsHaveHerdrsShapeAndExitNonZero(t *testing.T) {
 
 func liveHerdrError(t *testing.T) []byte {
 	t.Helper()
+	liveHerdr(t, "--version")
 	args := []string{"pane", "process-info", "--pane", "w999:p999"}
 	assertHerdrReadOnly(t, args)
 	bin, err := exec.LookPath("herdr")

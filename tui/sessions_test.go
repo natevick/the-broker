@@ -395,3 +395,16 @@ func TestOverlayDoesNotPollSessions(t *testing.T) {
 		t.Fatalf("overlay Init should dial and tick only, got %T len %d", msg, len(batch))
 	}
 }
+
+func TestSessionsSayWhyThereAreNoneWithoutRexOrHerdr(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("REX_BLOCK", "")
+	t.Setenv("HERDR_BIN_PATH", "")
+	if _, err := newSessions().List(); !errors.Is(err, errNoMultiplexer) {
+		t.Errorf("no multiplexer: %v", err)
+	}
+	t.Setenv("HERDR_BIN_PATH", "/nonexistent/herdr")
+	if _, err := newSessions().List(); err == nil || errors.Is(err, errNoMultiplexer) {
+		t.Errorf("a configured herdr that is missing must be named: %v", err)
+	}
+}

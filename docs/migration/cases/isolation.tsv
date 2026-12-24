@@ -1,0 +1,50 @@
+1	op refs make a run credentialed	go:internal/isolation:TestModeForTable
+2	--aws STS env alone makes a run credentialed	go:internal/isolation:TestModeForTable
+3	credentialed wins over isolatedHome	go:internal/isolation:TestModeForTable
+4	an auto-read with no credentials is home mode	go:internal/isolation:TestModeForTable
+5	anything else is untouched	go:internal/isolation:TestModeForTable
+6	mode none adds nothing	go:internal/isolation:TestHomeAndNoneModes
+7	mode home points exactly the six home vars at the empty dir	go:internal/isolation:TestHomeAndNoneModes
+8	mode home takes no fresh dirs, even for crunchy	go:internal/isolation:TestHomeAndNoneModes
+9	credentialed: HOME is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+10	credentialed: XDG_CONFIG_HOME is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+11	credentialed: XDG_CACHE_HOME is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+12	credentialed: XDG_DATA_HOME is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+13	credentialed: XDG_STATE_HOME is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+14	credentialed: GH_CONFIG_DIR is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+15	credentialed: DOCKER_CONFIG is the empty dir	go:internal/isolation:TestCredentialedEnvironment
+16	credentialed: CURL_HOME is the root-owned curlhome	go:internal/isolation:TestCredentialedEnvironment
+17	credentialed: aws config and credentials files are /dev/null	go:internal/isolation:TestCredentialedEnvironment
+18	credentialed: git reads the root-owned gitconfig	go:internal/isolation:TestCredentialedEnvironment
+19	credentialed: psql, kubectl, python, npm config are neutralised	go:internal/isolation:TestCredentialedEnvironment
+20	credentialed: the wrapper audit log is pinned under the runner's home	go:internal/isolation:TestCredentialedEnvironment
+21	credentialed: FLY_CONFIG_DIR is the runner's existing .fly, not a fresh dir	go:internal/isolation:TestCredentialedEnvironment
+22	credentialed: a tool with no table entry gets no fresh dirs	go:internal/isolation:TestCredentialedEnvironment
+23	credentialed: no variable is set twice	go:internal/isolation:TestCredentialedEnvironment
+24	crunchy gets a fresh XDG_CONFIG_HOME instead of the empty dir	go:internal/isolation:TestFreshDirTable
+25	gh gets a fresh XDG_CACHE_HOME instead of the empty dir	go:internal/isolation:TestFreshDirTable
+26	the fresh-dir table matches exact argv0 only: /usr/bin/gh	go:internal/isolation:TestFreshDirTable
+27	the fresh-dir table matches exact argv0 only: /usr/local/bin/crunchy	go:internal/isolation:TestFreshDirTable
+28	the fresh-dir table matches exact argv0 only: crunchy2	go:internal/isolation:TestFreshDirTable
+29	the fresh-dir table matches exact argv0 only: flyio	go:internal/isolation:TestFreshDirTable
+30	the fresh-dir table matches exact argv0 only: constructor	go:internal/isolation:TestFreshDirTable
+31	the fresh-dir table matches exact argv0 only: toString	go:internal/isolation:TestFreshDirTable
+32	the fresh-dir table matches exact argv0 only: __proto__	go:internal/isolation:TestFreshDirTable
+33	a credentialed run is the front-end, --setenv pairs, --fresh-dir, a mandatory --, then the command	go:internal/isolation:TestRunnerArgv
+34	every env entry rides --setenv, and /usr/bin/env is never used	go:internal/isolation:TestRunnerArgv
+35	a hostile argv0 and args stay after the --, as the command	go:internal/isolation:TestRunnerArgv
+36	only the runner's own flags precede the --	go:internal/isolation:TestRunnerArgv
+37	an auto-read is the same shape with the six home vars only	go:internal/isolation:TestRunnerArgv
+38	a plain run is front-end plus the command, untouched	go:internal/isolation:TestRunnerArgv
+39	args are passed through verbatim after the command	go:internal/isolation:TestRunnerArgv
+40	a regular, owned, non-writable file passes	go:internal/isolation:TestHostIsolationProblem
+41	a file owned by someone else is refused	go:internal/isolation:TestHostIsolationProblem
+42	a group-writable file is refused	go:internal/isolation:TestHostIsolationProblem
+43	a world-writable file is refused	go:internal/isolation:TestHostIsolationProblem
+44	a missing file is refused	go:internal/isolation:TestHostIsolationProblem
+45	a symlink is refused even when its target is fine	go:internal/isolation:TestHostIsolationProblem
+46	a directory is refused	go:internal/isolation:TestHostIsolationProblem
+47	the first problem wins and names the install script and the file	go:internal/isolation:TestHostIsolationProblem
+48	mode none needs nothing	go:internal/isolation:TestHostFilesFor
+49	home mode needs the front-end and runner.py	go:internal/isolation:TestHostFilesFor
+50	credentialed mode also needs the curlhome .curlrc and the gitconfig	go:internal/isolation:TestHostFilesFor

@@ -469,9 +469,9 @@ func TestAlwaysSentence(t *testing.T) {
 	if got := clipAlwaysText(long); got != strings.Repeat("x", 57)+"..." {
 		t.Fatalf("clip: %q", got)
 	}
-	composio := "composio-api POST /tools/execute/COMPOSIO_SEARCH_TOOLS **"
-	if got := clipAlwaysText(composio); got != composio {
-		t.Fatalf("composio rule fits the overlay line: %q", got)
+	longRule := "gh workflow list " + strings.Repeat("x", 37) + " **"
+	if got := clipAlwaysText(longRule); got != longRule {
+		t.Fatalf("a rule that fits the overlay line is not cut: %q", got)
 	}
 
 	m, _ := overlayClient(t)

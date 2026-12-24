@@ -28,3 +28,5 @@ web/brokerweb
 *.log
 __pycache__/
 .DS_Store
+.diff-exec.*
+.exec-env-e2e.*

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -108,15 +109,23 @@ func (c *config) agentCommand(kind string) (string, bool) {
 
 func socketPath() string {
 	if p := os.Getenv("BROKER_REX_SOCKET"); p != "" {
-		return strings.TrimPrefix(p, "unix://")
+		return unixPath(p)
 	}
 	if s := os.Getenv("REX_SERVER"); strings.HasPrefix(s, "unix://") {
-		return strings.TrimPrefix(s, "unix://")
+		return unixPath(s)
 	}
 	if dir := os.Getenv("XDG_RUNTIME_DIR"); dir != "" {
 		return filepath.Join(dir, "rex", "server.sock")
 	}
 	return fmt.Sprintf("/run/user/%s/rex/server.sock", strconv.Itoa(os.Getuid()))
+}
+
+func unixPath(address string) string {
+	escaped, isURL := strings.CutPrefix(address, "unix://")
+	if path, err := url.PathUnescape(escaped); isURL && err == nil {
+		return path
+	}
+	return escaped
 }
 
 func ownedByMeOrRoot(info os.FileInfo) bool {

@@ -2,9 +2,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 BASE=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-[ -w "$BASE" ] || BASE=/tmp
+[ -w "$BASE" ] || BASE=$(cd "${TMPDIR:-/tmp}" && pwd -P)
 ROOT=$(mktemp -d "$BASE/ae.XXXXXX")
 . test/fixtures/host_isolation.sh
+. test/fixtures/broker_impl.sh
+broker_cmd || exit 2
 setup_host_isolation "$ROOT"
 stop_broker() { killgrp "${BROKER_PID:-}"; BROKER_PID=""; }
 trap 'stop_broker; killgrp "${SUB_PID:-}"; [ -n "${KEEP:-}" ] && echo "kept: $ROOT" || rm -rf "$ROOT"' EXIT
@@ -56,9 +58,9 @@ start_broker() {
   rm -f "$SOCK" "$APPROVE"
   BROKER_SOCKET="$SOCK" POLICY_PATH="$ROOT/broker/policy.yaml" GRANTS_PATH="$ROOT/broker/grants.json" AUDIT_PATH="$AUDIT" \
     QUEUE_PATH="$ROOT/run/queue.jsonl" APPROVE_SOCKET="$APPROVE" BROKER_ENV_FILE="$ROOT/none.env" \
-    setsid npx tsx src/index.ts >> "$ROOT/broker.log" 2>&1 &
+    setsid "${BROKER_CMD[@]}" >> "$ROOT/broker.log" 2>&1 &
   BROKER_PID=$!
-  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(stat -c %a "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
+  for _ in $(seq 1 80); do [ -S "$SOCK" ] && [ "$(file_mode "$APPROVE" 2>/dev/null)" = 600 ] && return 0; sleep 0.25; done
   echo "FAIL: broker never opened its sockets"; cat "$ROOT/broker.log"; exit 2
 }
 start_broker
@@ -124,7 +126,7 @@ sleep 0.5
 start_broker
 t "P1: after a broker restart the alerts are all still there" "$(listed "sorted(i['id'] for i in d['items']) == sorted(['$ID1', '$ID2', '$ID3', '$ID4'])")" True
 t "P2: and the read mark survived" "$(listed "[i['read'] for i in d['items'] if i['id'] == '$ID1']")" "[True]"
-t "P3: the store file is 0600" "$(stat -c %a "$ROOT/run/alerts.jsonl")" 600
+t "P3: the store file is 0600" "$(file_mode "$ROOT/run/alerts.jsonl")" 600
 
 OUT=$(BROKER_SOCKET="$SOCK" ./client/broker-run --notify "via broker-run, nobody watching" 2>&1)
 t "B1: broker-run says stored, not that the operator was notified, when broker-web is not connected" "$([ "$(echo "$OUT" | grep -c 'notified the operator')" = 0 ] && [ "$(echo "$OUT" | grep -c 'stored.*broker-web is not connected')" = 1 ] && echo 1 || echo 0)" 1
@@ -150,7 +152,7 @@ t "R1c: the flood did not push the store past what was accepted" "$(listed "len(
 
 stop_broker
 sleep 0.5
-LEFT=$(/bin/ps -eo pid,cmd | grep -F "$ROOT" | grep -vc grep)
+LEFT=$(/bin/ps -eo pid,args | grep -F "$ROOT" | grep -vc grep)
 t "O1: no broker process from this run is left behind" "$LEFT" 0
 
 EXPECTED=33
