@@ -117,7 +117,8 @@ macOS because the cgo-free `os/user` reads only `/etc/passwd`, which has none of
 - ppid from `kinfo_proc` is `Eproc.Ppid` in `golang.org/x/sys/unix`, and it is correct.
 - `PROC_PIDTBSDINFO` is EPERM across uids.
 - A monotonic start time (`proc_pid_rusage`) is EPERM across uids.
-- `LOCAL_PEERCRED`/`LOCAL_PEERPID` as in `docs/macos-port.md`.
+- `LOCAL_PEERCRED` (level 0, option 1) gives the uid and gid of the peer, and `LOCAL_PEERPID` (option 2) its pid.
+  Both work only while the peer is connected; after it closes, the read fails with ENOTCONN.
 
 ## Tests
 

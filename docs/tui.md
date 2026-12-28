@@ -196,7 +196,7 @@ Inside herdr nothing changes. See `docs/rex.md`.
 
 With `install.sh` on macOS the panel runs as the operator, through `sudo`. `sudo` drops `REX_BLOCK`, and the operator cannot open
 the rex server of the person who approves. So the Sessions tab is empty there, and a request does not bring the panel to the
-front, unless you install with `--rex-user` (`docs/macos-port.md`, "Rex"). Everything else works without it.
+front, unless you install with `--rex-user` ([macos.md](macos.md#rex)). Everything else works without it.
 
 ## Tests
 

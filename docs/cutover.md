@@ -45,7 +45,7 @@ sudo bash deploy/macos/install.sh --agent AGENT
 
 There is no `--rollback`: check out the older version, build it and install it. `--uninstall`
 removes the service and keeps the homes, policy, audit and grants. See
-[macos-port.md](macos-port.md#deploy-on-macos).
+[macos.md](macos.md).
 
 ## The policy check
 

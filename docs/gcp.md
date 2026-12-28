@@ -176,7 +176,7 @@ passing credentials to a brokered `/bin/sh`.
 | `GCP_EXEC_TIMEOUT_MS` | 3600000 | a run with a profile |
 
 On macOS, `deploy/macos/install.sh --with-gcloud` installs a root-owned `gcloud` and updates it every night:
-[macos-port.md](macos-port.md#gcloud).
+[macos.md](macos.md#gcloud).
 
 ## Checked against Google
 

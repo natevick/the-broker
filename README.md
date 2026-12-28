@@ -327,7 +327,7 @@ few programs in [docs/gcp.md](docs/gcp.md#handoff) as the runner.
 
 **Rex on macOS** — `/etc/sudoers.d/broker-rex`, only with `--rex-user`: the
 operator may list and show that person's rex terminals, and nothing else. See
-[docs/macos-port.md](docs/macos-port.md#rex).
+[docs/macos.md](docs/macos.md#rex).
 
 **macOS** — `install-root-access.sh` takes `BROKER_USER`, `BROKER_RUNNER_USER`
 and `BROKER_AGENT_USER` (default `operator`, `agentrun`, `agent`), and skips the
@@ -354,7 +354,7 @@ sudo bash deploy/macos/install.sh --uninstall
 ```
 
 What the macOS installer creates, how to approve and how to remove it are in
-[docs/macos-port.md](docs/macos-port.md#deploy-on-macos). `AGENT` is the
+[docs/macos.md](docs/macos.md). `AGENT` is the
 existing, non-admin user the agent runs as.
 
 ## Development

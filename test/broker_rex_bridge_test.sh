@@ -20,7 +20,7 @@ bridge() { HOME=/nonexistent BROKER_REX_SOCKET=/elsewhere PATH="$T/evil:$PATH" "
 refused() { local out rc; out=$(bridge "$@"); rc=$?; [ $rc = 2 ] && ! grep -q adapter <<<"$out"; }
 mkdir "$T/evil"
 
-BLOCK=block:01a28440-b954-7200-afda-d0bd549c07e8
+BLOCK=block:00000000-0000-7000-8000-000000000001
 via="sudo [-n] [-u] [person] [--] [$T/lib/broker-rex-bridge]"
 is "the panel lists sessions through the bridge" "$(panel agent list)" "$via [agent] [list]"
 is "it lists workspaces through the bridge" "$(panel workspace list)" "$via [workspace] [list]"

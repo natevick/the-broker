@@ -13,7 +13,7 @@ priv=$T/priv
 setup() {
   rm -rf "$priv" "$T/clone"
   mkdir -p "$priv/tools/publish" "$priv/docs/deep/er"
-  cp "$SRC" "$priv/tools/publish/publish.sh"
+  cp "$SRC" "$(dirname "$SRC")/check-links.pl" "$priv/tools/publish/"
   printf '# left out\nsecret.txt\ndocs/My Notes.md\n**/*.priv\n' > "$priv/tools/publish/exclude"
   echo hello > "$priv/README.md"
   echo private > "$priv/secret.txt"
@@ -94,6 +94,22 @@ ok "R1: rename.pl rewrites text and paths, keeps modes, and is not published" "$
 setup; printf 's/secretcorp/acme/g;\n' > "$priv/tools/publish/rename.pl"; echo a > "$priv/secretcorp.txt"; echo b > "$priv/acme.txt"; commit_priv clash
 OUT=$(pub); ok "R2: a rename onto an existing path refuses" "$(echo "$OUT" | grep -q 'would overwrite' && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
 
+links() { setup; mkdir -p "$priv/docs/sub"; printf '# Guide\n\n## The `run` step, twice\n\n## Same\n\n## Same\n' > "$priv/docs/guide.md"; printf "$1" > "$priv/docs/sub/a.md"; commit_priv links; }
+none() { [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ]; }
+links 'Text\n\n[x](../gone.md)\n'
+OUT=$(pub); ok "L1: a link to a file that is not there refuses, and names the page, the line and the link" "$(echo "$OUT" | grep -qF '  docs/sub/a.md:3: ../gone.md (no such file)' && none && echo 1 || echo 0)" "$OUT"
+links '[x](<../My Notes.md>)\n[y](../../secret.txt)\n'
+OUT=$(pub); ok "L2: links to files that are left out of the copy refuse" "$(echo "$OUT" | grep -qF 'a.md:1: ../My Notes.md (no such file)' && echo "$OUT" | grep -qF 'a.md:2: ../../secret.txt (no such file)' && none && echo 1 || echo 0)" "$OUT"
+links '[x](../guide.md#the-walk-step)\n[y](#nowhere)\n'
+OUT=$(pub); ok "L3: a heading that is not there refuses" "$(echo "$OUT" | grep -qF 'a.md:1: ../guide.md#the-walk-step (no such heading)' && echo "$OUT" | grep -qF 'a.md:2: #nowhere (no such heading)' && none && echo 1 || echo 0)" "$OUT"
+links '[x](../Guide.md)\n[y](../../../out.md)\n\n[z]: ../gone.md\n'
+OUT=$(pub); ok "L4: another spelling of a name, a path out of the copy and a dead reference link refuse" "$([ "$(echo "$OUT" | grep -c '(no such file)')" = 3 ] && none && echo 1 || echo 0)" "$OUT"
+links '# Top\n\n[a](../guide.md#the-run-step-twice) [b](../guide.md#same-1) [`c`](#top) [d](/ok.toml) [e](..) ![f](../../README.md "t")\n[g](https://example.com/x#y) [h](mailto:a@example.com)\n\n```\n[i](gone.md)\n```\n\nWrite `[j](gone.md)`.\n'
+OUT=$(pub); RC=$?
+ok "L5: good links, other sites and links in code publish" "$([ $RC = 0 ] && ! none && echo 1 || echo 0)" "$OUT"
+setup; rm "$priv/tools/publish/check-links.pl"; commit_priv unchecked
+OUT=$(pub); ok "L6: without the link check it refuses" "$(echo "$OUT" | grep -q 'their check failed' && none && echo 1 || echo 0)" "$OUT"
+
 cases() {
   setup; cp "$(dirname "$SRC")/drop-cases.pl" "$priv/tools/publish/"; mkdir -p "$priv/test/diff/corpus" "$priv/test/diff/answers"
   printf '{"id":"a.1","fn":"f"}\n{"id":"a.10","fn":"f"}\n' > "$priv/test/diff/corpus/a.jsonl"
@@ -121,9 +137,9 @@ if [ -e "$(dirname "$SRC")/drop-cases.pl" ]; then
   OUT=$(pub); ok "X4: a longer word that starts with the text is not excepted, and an unused entry refuses" "$(echo "$OUT" | grep -q "'lib/secretcorp' is not in a.txt" && [ -z "$(git -C "$T/clone" log --oneline 2>/dev/null)" ] && echo 1 || echo 0)" "$OUT"
   excepted 'printf "a.txt\n" > "$priv/tools/publish/deny-except"'
   OUT=$(pub); ok "X5: an entry with no text refuses" "$(echo "$OUT" | grep -q 'no text to except' && echo 1 || echo 0)" "$OUT"
-  expected=35
+  expected=41
 else
-  expected=28
+  expected=34
 fi
 
 echo

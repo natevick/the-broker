@@ -139,6 +139,8 @@ if [ -s "$work/hits" ]; then
   exit 1
 fi
 
+perl "$root/tools/publish/check-links.pl" "$stage" > /dev/null || die "refusing; these links in the copy lead nowhere, or their check failed (listed above)"
+
 # Replace the clone's files with the staged tree; .git stays.
 find "$clone" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -a "$stage/." "$clone/"

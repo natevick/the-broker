@@ -54,7 +54,7 @@ If both `HERDR_ENV=1` and `REX_BLOCK` are set, herdr wins in the TUI. `HERDR_ENV
 | `BROKER_WEB_REX_BIN` | Only read with `BROKER_WEB_MUX=rex`. Absolute path of the adapter, default `/usr/local/bin/broker-rex`. A relative path stops start-up. |
 | `BROKER_WEB_ATTACH_REMOTE_BIN` | The command word run on a remote machine for an attach, after `env COLORTERM=truecolor`. Default `herdr`, or `broker-rex` with `BROKER_WEB_MUX=rex`. Must match `^[A-Za-z0-9_./-]{1,128}$` and not start with `-`, or start-up fails. Set it to an absolute path if `broker-rex` is not on the remote ssh `PATH`. |
 
-4. The approval TUI needs no setting: run `broker-approve` in a rex terminal. It finds the adapter on `PATH` (so `/usr/local/bin/broker-rex`) or via `BROKER_REX_BIN`. A `broker-rex` beside it in the checkout's `bin/` is used only if neither it nor `bin/` is group or world writable, which a `go build` under a `002` umask is not; root-owned `/usr/local/bin` always passes. It takes over Rex.app for a request instead of opening a popup, so `herdr plugin link` is not used. On macOS, where the TUI runs as another user, install with `--rex-user` (`docs/macos-port.md`, "Rex").
+4. The approval TUI needs no setting: run `broker-approve` in a rex terminal. It finds the adapter on `PATH` (so `/usr/local/bin/broker-rex`) or via `BROKER_REX_BIN`. A `broker-rex` beside it in the checkout's `bin/` is used only if neither it nor `bin/` is group or world writable, which a `go build` under a `002` umask is not; root-owned `/usr/local/bin` always passes. It takes over Rex.app for a request instead of opening a popup, so `herdr plugin link` is not used. On macOS, where the TUI runs as another user, install with `--rex-user` ([macos.md](macos.md#rex)).
 
 ## Cutover
 
