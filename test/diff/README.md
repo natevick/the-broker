@@ -173,9 +173,6 @@ Why this library:
   UTF-8 for Node (it decodes to U+FFFD) and must not turn into a surrogate in Go.
 - `ReplaceLiteral` replaces with a fixed string, like `s.replace(re, () => rep)`. JS replacement
   patterns (`$&`, `$1`) are not implemented.
-- `regex.unicode.property-cn-recent-unicode` is a tripwire on purpose: it flips to a stale
-  entry when a Go release carries the Unicode version that assigned U+1C89 (16.0), which is the
-  moment `\p{Cn}` stops drifting.
 - The corpus is plain JSON with every non-ASCII character escaped, so invisible characters stay
   visible in a diff. Append lines by hand.
 - Nothing is vendored: `go test` and `go build` download `go.yaml.in/yaml/v3` on first use.

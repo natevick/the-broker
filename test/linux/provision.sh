@@ -9,8 +9,8 @@ apt-get install -y -qq --no-install-recommends \
   openssl postgresql postgresql-client zsh vim-tiny dbus-user-session rsync cron software-properties-common >/dev/null
 apt-get install -y -qq --no-install-recommends docker-cli >/dev/null 2>&1 \
   || apt-get install -y -qq --no-install-recommends docker.io >/dev/null
-go_version=1.25.5
-if ! /usr/local/go/bin/go version 2>/dev/null | grep -q "go$go_version "; then
+go_version=1.27.5
+if ! GOTOOLCHAIN=local /usr/local/go/bin/go version 2>/dev/null | grep -q "go$go_version "; then
   rm -rf /usr/local/go
   curl -fsSL "https://go.dev/dl/go$go_version.linux-$(dpkg --print-architecture).tar.gz" | tar -xz -C /usr/local
 fi

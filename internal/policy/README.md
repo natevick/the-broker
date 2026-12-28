@@ -31,7 +31,7 @@ HTTP and approval plumbing is T12 and stays out.
   refuses a token holding a line terminator, as the regex `.` does.
 - **`jscompat.ToLower`** (`internal/jscompat/lower.go`) lowers with `golang.org/x/text/cases`
   because `strings.ToLower` differs from `String.prototype.toLowerCase` on U+0130 and the final
-  sigma. `golang.org/x/text` v0.31.0 is a new dependency (v0.44.0 needs Go 1.26).
+  sigma. `golang.org/x/text` is a dependency for this.
 - **Fail-closed YAML refusals at load** (`load.go`): U+0085, U+2028, U+2029 anywhere, and a bare
   `!` token. The YAML libraries disagree on these. Everything else the two parsers disagree on is
   already refused by `jscompat.YAMLLoad` or `yaml.v3`. Decisions for the operator in

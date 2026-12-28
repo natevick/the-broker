@@ -7,7 +7,7 @@ Operator steps for the web app described in `docs/web-app.md`. Nothing here is r
 
 ## Prerequisites
 - MagicDNS and HTTPS certificates enabled for the tailnet (admin console, DNS page). `tsnet` refuses to start without them.
-- Go 1.27.3 or newer. `tailscale.com v1.104.4` requires it (1.27.3 distrusts the compromised eMudhra intermediate certificates, TS-2026-013), so `web/go.mod` says `go 1.27.3`. An older `go` fetches that toolchain itself when the module cache does not have it.
+- Go 1.27.5 or newer, which every `go.mod` in this repo asks for. It has security fixes in the HTTP, TLS and JSON code the broker uses. An older `go` fetches that toolchain itself when the module cache does not have it.
 - The system `tailscaled` running on the box. `broker-web` reads that daemon's own identity (`Status().Self`) so it can refuse the box itself, which is how the agent would arrive. It reads it at start-up, again every 60 seconds, and whenever a device it has not seen before first connects. New StableIDs and IPs are added to the refusal list and old ones are never dropped. If a refresh fails or takes longer than 5 seconds, every request is refused until one succeeds, and a request never waits on a refresh past its own deadline.
 
 - A terminal multiplexer: herdr, or rex through the `broker-rex` adapter. Everything below names herdr's commands; under rex (`BROKER_WEB_MUX=rex`) broker-web runs the same commands through `broker-rex`, and other machines come from the adapter's config instead of `herdr machine add`. See `docs/rex.md`.

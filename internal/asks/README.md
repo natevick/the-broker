@@ -20,8 +20,8 @@ what makes the port correct.
 
 ### Unicode version
 
-`\p{Cn}` depends on the Unicode version. Go 1.25 has 15.0, and `unicode_cn.go` holds the table of 16.0 (731 ranges), taken from
-Node 22.12, so a character assigned in 16.0 is accepted. `askUnsafeSweep` and `askTitleSweep` in the diff corpus run every code
+`\p{Cn}` depends on the Unicode version. Go 1.27 has 17.0, but the check uses `unicode_cn.go`, the table of 16.0 (731 ranges), taken
+from Node 22.12. A character assigned in 16.0 is accepted, and one new in 17.0 is refused. `askUnsafeSweep` and `askTitleSweep` in the diff corpus run every code
 point through `Validate`, one case per plane, and fail when the table changes.
 
 ## Link (`AllowedLink`)
